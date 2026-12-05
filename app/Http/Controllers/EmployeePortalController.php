@@ -1,0 +1,197 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ActivityLog;
+use App\Models\Employee;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+class EmployeePortalController extends Controller
+{
+    public function index(Request $request): View|RedirectResponse
+    {
+        if ($request->session()->has('employee_session.id')) {
+            $employee = Employee::find($request->session()->get('employee_session.id'));
+            if ($employee && $employee->is_active) {
+                return redirect()->route('employee.generate');
+            }
+            $request->session()->forget('employee_session');
+        }
+
+        return view('employee.verify');
+    }
+
+    public function verify(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'employee_id' => ['required', 'string', 'max:64'],
+        ]);
+
+        $needle = mb_strtolower(trim($validated['employee_id']));
+        $employee = Employee::whereRaw('LOWER(employee_id) = ?', [$needle])->first();
+
+        if (! $employee) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'employee_id' => 'Invalid Employee ID. Please check and try again.',
+                ]);
+        }
+
+        if (! $employee->is_active) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'employee_id' => 'Your account is currently deactivated. Please contact the administrator.',
+                ]);
+        }
+
+        $request->session()->put('employee_session', [
+            'id' => $employee->id,
+            'employee_id' => $employee->employee_id,
+            'full_name' => $employee->full_name,
+        ]);
+
+        return redirect()->route('employee.generate');
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        $request->session()->forget('employee_session');
+
+        return redirect()->route('employee.verify');
+    }
+
+    public function generate(Request $request): View
+    {
+        /** @var Employee $employee */
+        $employee = $request->attributes->get('employee');
+
+        $activeTab = (string) $request->query('tab', '');
+        if (! in_array($activeTab, ['create', 'posters', 'history'], true)) {
+            if ($request->has('posters_page')) {
+                $activeTab = 'posters';
+            } elseif ($request->has('history_page')) {
+                $activeTab = 'history';
+            } else {
+                $activeTab = 'create';
+            }
+        }
+
+        $myPosters = ActivityLog::where('employee_ref_id', $employee->id)
+            ->whereNotNull('image_path')
+            ->orderByDesc('created_at')
+            ->paginate(12, ['*'], 'posters_page')
+            ->withQueryString();
+
+        $myLogs = ActivityLog::where('employee_ref_id', $employee->id)
+            ->orderByDesc('created_at')
+            ->paginate(15, ['*'], 'history_page')
+            ->withQueryString();
+
+        $myStats = [
+            'total_logs' => ActivityLog::where('employee_ref_id', $employee->id)->count(),
+            'stored_posters' => ActivityLog::where('employee_ref_id', $employee->id)->whereNotNull('image_path')->count(),
+        ];
+
+        return view('employee.generate', [
+            'employee' => $employee,
+            'activeTab' => $activeTab,
+            'myPosters' => $myPosters,
+            'myLogs' => $myLogs,
+            'myStats' => $myStats,
+        ]);
+    }
+
+    public function showMyImage(Request $request, ActivityLog $activityLog): BinaryFileResponse
+    {
+        /** @var Employee $employee */
+        $employee = $request->attributes->get('employee');
+
+        if ((int) $activityLog->employee_ref_id !== (int) $employee->id) {
+            abort(403);
+        }
+
+        if (! $activityLog->image_path || ! Storage::disk('local')->exists($activityLog->image_path)) {
+            abort(404);
+        }
+
+        $fullPath = Storage::disk('local')->path($activityLog->image_path);
+
+        if ($request->boolean('download')) {
+            return response()->download($fullPath, "{$activityLog->formatted_log_id}.png", [
+                'Content-Type' => 'image/png',
+            ]);
+        }
+
+        return response()->file($fullPath, [
+            'Content-Type' => 'image/png',
+        ]);
+    }
+
+    public function logActivity(Request $request): JsonResponse
+    {
+        /** @var Employee $employee */
+        $employee = $request->attributes->get('employee');
+
+        $validated = $request->validate([
+            'doctor_name' => ['required', 'string', 'min:2', 'max:100', 'regex:/[a-zA-Z]/'],
+            'doctor_qualification' => ['nullable', 'string', 'min:2', 'max:120'],
+            'clinic_name' => ['nullable', 'string', 'min:2', 'max:120'],
+            'clinic_contact' => ['nullable', 'string', 'min:5', 'max:300'],
+            'pharmacy_name' => ['required', 'string', 'min:2', 'max:255'],
+            'pharmacies' => ['nullable', 'array', 'min:1'],
+            'pharmacies.*.name' => ['required_with:pharmacies', 'string', 'min:2', 'max:120'],
+            'pharmacies.*.address' => ['required_with:pharmacies', 'string', 'min:5', 'max:300'],
+            'pharmacies.*.phone' => ['nullable', 'string', 'regex:/^[+]?[0-9\s\-()]{7,18}$/'],
+            'org_name' => ['nullable', 'string', 'max:120'],
+            'action_taken' => ['required', 'string', Rule::in(ActivityLog::ACTIONS)],
+            'image_data' => ['nullable', 'string', 'max:10485760'],
+            'image_path' => ['nullable', 'string', 'max:255'],
+        ], [
+            'doctor_name.regex' => 'Doctor Name must contain letters.',
+            'pharmacies.*.phone.regex' => 'Pharmacy Contact Number must be a valid 7–18 digit phone number.',
+        ]);
+
+        $imagePath = null;
+        if (! empty($validated['image_data']) && preg_match('/^data:image\/png;base64,(.+)$/', $validated['image_data'], $matches)) {
+            $binary = base64_decode($matches[1], true);
+            if ($binary !== false) {
+                $relativePath = 'generated_posters/'.now()->format('Y-m-d').'/'.Str::uuid().'.png';
+                Storage::disk('local')->put($relativePath, $binary);
+                $imagePath = $relativePath;
+            }
+        } elseif (! empty($validated['image_path']) && str_starts_with($validated['image_path'], 'generated_posters/') && Storage::disk('local')->exists($validated['image_path'])) {
+            $imagePath = $validated['image_path'];
+        }
+
+        $log = ActivityLog::create([
+            'employee_ref_id' => $employee->id,
+            'employee_id_snapshot' => $employee->employee_id,
+            'employee_name_snapshot' => $employee->full_name,
+            'doctor_name' => trim($validated['doctor_name']),
+            'doctor_qualification' => isset($validated['doctor_qualification']) ? trim($validated['doctor_qualification']) : null,
+            'clinic_name' => isset($validated['clinic_name']) ? trim($validated['clinic_name']) : null,
+            'clinic_contact' => isset($validated['clinic_contact']) ? trim($validated['clinic_contact']) : null,
+            'pharmacy_name' => trim($validated['pharmacy_name']),
+            'pharmacies_details' => $validated['pharmacies'] ?? null,
+            'org_name' => isset($validated['org_name']) ? trim($validated['org_name']) : null,
+            'action_taken' => $validated['action_taken'],
+            'image_path' => $imagePath,
+            'created_at' => now(),
+        ]);
+
+        return response()->json([
+            'ok' => true,
+            'log_id' => $log->formatted_log_id,
+            'image_path' => $imagePath,
+        ], 201);
+    }
+}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 235" width="640" height="235" role="img" aria-label="Minipress XL Logo">
+  <defs>
+    <linearGradient id="swooshGrad" x1="0%" y1="40%" x2="100%" y2="60%">
+      <stop offset="0%" stop-color="#e5e9f2"/>
+      <stop offset="30%" stop-color="#c3cde0"/>
+      <stop offset="68%" stop-color="#6b7a99"/>
+      <stop offset="100%" stop-color="#091024"/>
+    </linearGradient>
+    <linearGradient id="circleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bcc8e0"/>
+      <stop offset="100%" stop-color="#9fb0d1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Swoosh Arc -->
+  <path d="M 278 36 C 110 38, 28 76, 28 118 C 28 158, 120 170, 260 170 L 580 170 L 580 162 L 260 162 C 138 162, 62 146, 62 115 C 62 78, 136 44, 278 40 Z"
+        fill="url(#swooshGrad)"/>
+
+  <!-- Top Center Periwinkle Circle + Clean Right Crescent -->
+  <circle cx="305" cy="40" r="34" fill="url(#circleGrad)"/>
+  <path d="M 342 8 C 325 22, 325 58, 342 72 L 356 72 C 338 56, 338 24, 356 8 Z" fill="#b4c2dc"/>
+
+  <!-- White Stylized Droplets/Waves Inside Circle -->
+  <path d="M 288 66 C 292 38, 314 22, 330 30 C 314 30, 300 44, 294 66 Z" fill="#ffffff"/>
+  <path d="M 297 68 C 301 46, 316 36, 328 42 C 316 43, 306 53, 302 68 Z" fill="#ffffff"/>
+  <path d="M 305 69 C 308 54, 318 48, 326 52 C 318 53, 311 60, 309 69 Z" fill="#ffffff"/>
+
+  <!-- Wordmark: Single <text> so Minipress ® XL stay perfectly aligned -->
+  <text x="128" y="142" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="68" letter-spacing="-1.5" fill="#e31e24">
+    Minipress<tspan dy="-28" font-size="18" font-weight="700" fill="#1e293b">®</tspan><tspan dy="28" dx="4" font-size="68" font-weight="900" fill="#0054a6">XL</tspan>
+  </text>
+
+  <!-- Heart + Person Silhouette Emblem (positioned to the right of XL and subtitle) -->
+  <g transform="translate(546, 160)">
+    <path d="M 0 -10 C -11 -26, -38 -20, -38 4 C -38 24, -12 38, 0 50 C 12 38, 38 24, 38 4 C 38 -20, 11 -26, 0 -10 Z"
+          fill="none" stroke="#091024" stroke-width="7.5" stroke-linejoin="round"/>
+    <rect x="-44" y="6" width="88" height="7" rx="3" fill="#091024"/>
+    <circle cx="0" cy="-3" r="6.5" fill="#091024"/>
+    <path d="M -13 12 L 13 12 L 5 26 L 11 43 L 4 43 L 0 30 L -4 43 L -11 43 L -5 26 Z" fill="#091024"/>
+  </g>
+
+  <!-- Subtitle (aligned cleanly to the left of the heart emblem) -->
+  <text x="58" y="206" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="22" letter-spacing="-0.2" fill="#525866">Prazosin Hydrochloride GITS Tablets 2.5/5 mg</text>
+</svg>
