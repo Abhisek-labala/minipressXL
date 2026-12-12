@@ -146,7 +146,7 @@
 
                 {{-- Right: Login Card --}}
                 <div class="lg:col-span-5 card-3d-stage">
-                    <div class="card-3d bg-white/95 backdrop-blur-xl rounded-3xl border border-white/80 p-7 sm:p-9">
+                    <div class="card-3d bg-white/95 backdrop-blur-xl rounded-3xl border border-white/80 p-6 sm:p-8 max-w-md mx-auto w-full">
                         <div class="mb-6">
                             <span
                                 class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#1D1B5A]/10 text-[#1D1B5A]">
