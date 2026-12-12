@@ -18,10 +18,8 @@
     <div id="inv-admin-backdrop" onclick="toggleInvAdminSidebar(false)" class="hidden fixed inset-0 z-30 bg-slate-900/60 lg:hidden"></div>
     <aside id="inv-admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#1D1B5A] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-200 ease-in-out shrink-0 shadow-xl">
         <div class="p-4 border-b border-white/10">
-            <div class="bg-white rounded-xl px-3 py-2 flex items-center justify-center gap-2 shadow-sm">
-                <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-11 w-auto object-contain">
-                <span class="h-7 w-px bg-slate-200"></span>
-                <span class="text-xs font-extrabold tracking-tight text-[#1D1B5A]">ADMIN</span>
+            <div class="bg-white rounded-xl px-3 py-2 flex items-center justify-center shadow-sm">
+                <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-12 w-auto object-contain">
             </div>
         </div>
 
