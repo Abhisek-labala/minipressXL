@@ -62,10 +62,8 @@
     {{-- Left Sidebar Menu --}}
     <aside id="emp-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#1D1B5A] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-200 ease-in-out shrink-0">
         <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
-            <div class="bg-white rounded-xl px-3 py-2 shadow-sm w-full flex items-center justify-center gap-2.5">
+            <div class="bg-white rounded-xl px-3 py-2 shadow-sm w-full flex items-center justify-center">
                 <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-12 w-auto object-contain">
-                <span class="h-8 w-px bg-slate-200"></span>
-                <img src="{{ asset('images/minipress-logo.svg') }}" alt="Minipress XL" class="h-10 w-auto object-contain">
             </div>
             <button type="button" onclick="toggleEmpSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1 cursor-pointer shrink-0">&times;</button>
         </div>
@@ -267,15 +265,6 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    {{-- Organization / Footer Branding --}}
-                    <div>
-                        <label for="org_name" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
-                            Powered By / Organization Name <span class="text-slate-400 font-normal normal-case">(Optional)</span>
-                        </label>
-                        <input id="org_name" name="org_name" type="text" maxlength="120" placeholder="e.g. Healthcare Partner Network"
-                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition">
                     </div>
 
                     {{-- Primary Actions --}}
@@ -1605,14 +1594,13 @@ document.addEventListener('click', (e) => {
         const docQual = document.getElementById('doctor_qualification').value.trim();
         const clinicName = document.getElementById('clinic_name').value.trim();
         const clinicContact = document.getElementById('clinic_contact').value.trim();
-        const orgName = document.getElementById('org_name').value.trim();
 
         return {
             doctorName: docName || (withPlaceholders ? 'Dr. Doctor Name' : ''),
             doctorQualification: docQual || (withPlaceholders && !docName ? 'Qualification / Specialization' : ''),
             clinicName: clinicName || (withPlaceholders && !docName ? 'Clinic / Hospital Name' : ''),
             clinicContact: clinicContact || (withPlaceholders && !docName ? 'Clinic Address & Phone' : ''),
-            orgName,
+            orgName: '',
             pharmacies: rawPharmacies,
         };
     }
