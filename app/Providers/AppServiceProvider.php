@@ -34,5 +34,13 @@ class AppServiceProvider extends ServiceProvider
                 ]);
             });
         });
+
+        RateLimiter::for('invitation-employee-verify', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip())->response(function () {
+                return back()->withErrors([
+                    'employee_id' => 'Too many verification attempts. Please wait a minute and try again.',
+                ]);
+            });
+        });
     }
 }

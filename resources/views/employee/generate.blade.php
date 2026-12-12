@@ -157,18 +157,8 @@
             {{-- Left: Data Entry Form --}}
             <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
                 <form id="promo-form" class="space-y-6" novalidate>
-                    {{-- 10 Designer Templates Selector + Orientation --}}
+                    {{-- Orientation --}}
                     <div class="space-y-4">
-                        <div>
-                            <div class="flex items-center justify-between mb-2.5">
-                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Choose Poster Template (11)</span>
-                                <span id="template-name-label" class="text-xs font-semibold text-[#1D1B5A]">1. Evonile Brand</span>
-                            </div>
-                            <div id="template-selector" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-2 xl:grid-cols-5 gap-2">
-                                {{-- Populated by JS --}}
-                            </div>
-                        </div>
-
                         <div>
                             <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Poster Orientation</span>
                             <div class="grid grid-cols-2 gap-2.5" id="orientation-selector">
@@ -204,9 +194,9 @@
 
                             <div>
                                 <label for="doctor_qualification" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
-                                    Qualification / Specialization <span class="text-red-500">*</span>
+                                    Qualification / Specialization <span class="text-slate-400 font-normal normal-case">(Optional)</span>
                                 </label>
-                                <input id="doctor_qualification" name="doctor_qualification" type="text" required minlength="2" maxlength="120" placeholder="e.g. MBBS, MD (General Medicine)"
+                                <input id="doctor_qualification" name="doctor_qualification" type="text" maxlength="120" placeholder="e.g. MBBS, MD (General Medicine)"
                                     class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition">
                             </div>
 
@@ -224,20 +214,6 @@
                                 </label>
                                 <textarea id="clinic_contact" name="clinic_contact" rows="2" maxlength="300" placeholder="e.g. 14 MG Road, Near Central Park • +91 98100 12345"
                                     class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition"></textarea>
-                            </div>
-
-                            <div>
-                                <label for="doctor_photo" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
-                                    Doctor Photo <span class="text-slate-400 font-normal normal-case">(Optional — replaces default avatar)</span>
-                                </label>
-                                <div class="flex items-center gap-3">
-                                    <img id="doctor-photo-thumb" alt="Doctor photo preview" class="hidden w-11 h-11 rounded-full object-cover border border-slate-300 shrink-0">
-                                    <input id="doctor_photo" type="file" accept="image/*"
-                                        class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
-                                    <button type="button" id="btn-clear-photo" class="hidden text-xs font-semibold text-red-600 hover:text-red-700 shrink-0 cursor-pointer">
-                                        Remove
-                                    </button>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -352,7 +328,7 @@
                             </svg>
                         </div>
                         <p class="text-sm font-semibold text-slate-700">Your poster preview will appear here</p>
-                        <p class="text-xs text-slate-500 mt-1">Select any of the 10 templates, fill in details, and click <strong>Generate Image</strong>.</p>
+                        <p class="text-xs text-slate-500 mt-1">Fill in the details and click <strong>Generate Image</strong>.</p>
                     </div>
 
                     <div id="print-area" class="hidden w-full flex justify-center">
@@ -569,20 +545,15 @@ document.addEventListener('click', (e) => {
     const btnAddPharmacy = document.getElementById('btn-add-pharmacy');
     const pharmaciesContainer = document.getElementById('pharmacies-container');
     const statusBanner = document.getElementById('status-banner');
-    const templateSelector = document.getElementById('template-selector');
-    const templateNameLabel = document.getElementById('template-name-label');
     const orientationButtons = document.querySelectorAll('.orientation-btn');
     const previewDimensionsLabel = document.getElementById('preview-dimensions-label');
     const printPageStyle = document.getElementById('print-page-style');
-    const doctorPhotoInput = document.getElementById('doctor_photo');
-    const doctorPhotoThumb = document.getElementById('doctor-photo-thumb');
-    const btnClearPhoto = document.getElementById('btn-clear-photo');
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
     const TEMPLATES = [
         {
             id: 'evonile-brand',
-            name: '1. Evonile Brand',
+            name: 'Evonile Brand',
             short: 'Evonile',
             swatch: 'from-[#1D1B5A] to-[#EC008C]',
             bgTop: '#f5f3ff',
@@ -599,201 +570,10 @@ document.addEventListener('click', (e) => {
             footerEnd: '#EC008C',
             headerStyle: 'teal-banner',
         },
-        {
-            id: 'teal-clinical',
-            name: '2. Teal Clinical',
-            short: 'Teal',
-            swatch: 'from-teal-600 to-cyan-400',
-            bgTop: '#f0fdfa',
-            bgBottom: '#ecfeff',
-            wave1: '#99f6e4',
-            wave2: '#0d9488',
-            primaryDark: '#0f2942',
-            accent: '#0d9488',
-            accentSoft: '#ccfbf1',
-            cardBorder: '#5eead4',
-            tabBg: '#0f2942',
-            tabAccent: '#2dd4bf',
-            footerStart: '#0f2942',
-            footerEnd: '#0d9488',
-            headerStyle: 'teal-banner',
-        },
-        {
-            id: 'sky-doctor',
-            name: '2. Sky Blue Care',
-            short: 'Sky Blue',
-            swatch: 'from-sky-600 to-blue-800',
-            bgTop: '#f0f9ff',
-            bgBottom: '#e0f2fe',
-            wave1: '#bae6fd',
-            wave2: '#0284c7',
-            primaryDark: '#0c356a',
-            accent: '#0284c7',
-            accentSoft: '#e0f2fe',
-            cardBorder: '#38bdf8',
-            tabBg: '#0c356a',
-            tabAccent: '#0d9488',
-            footerStart: '#0c356a',
-            footerEnd: '#0284c7',
-            headerStyle: 'sky-sweep',
-        },
-        {
-            id: 'emerald-wellness',
-            name: '3. Emerald Wellness',
-            short: 'Emerald',
-            swatch: 'from-emerald-700 to-teal-400',
-            bgTop: '#f0fdf4',
-            bgBottom: '#dcfce7',
-            wave1: '#a7f3d0',
-            wave2: '#059669',
-            primaryDark: '#064e3b',
-            accent: '#059669',
-            accentSoft: '#d1fae5',
-            cardBorder: '#34d399',
-            tabBg: '#064e3b',
-            tabAccent: '#10b981',
-            footerStart: '#064e3b',
-            footerEnd: '#0f766e',
-            headerStyle: 'teal-banner',
-        },
-        {
-            id: 'royal-navy',
-            name: '4. Royal Navy',
-            short: 'Royal',
-            swatch: 'from-slate-900 to-blue-600',
-            bgTop: '#f8fafc',
-            bgBottom: '#eff6ff',
-            wave1: '#bfdbfe',
-            wave2: '#1d4ed8',
-            primaryDark: '#0f172a',
-            accent: '#2563eb',
-            accentSoft: '#dbeafe',
-            cardBorder: '#60a5fa',
-            tabBg: '#0f172a',
-            tabAccent: '#3b82f6',
-            footerStart: '#0f172a',
-            footerEnd: '#1e40af',
-            headerStyle: 'sky-sweep',
-        },
-        {
-            id: 'coral-teal',
-            name: '5. Coral & Teal',
-            short: 'Coral',
-            swatch: 'from-rose-500 to-teal-600',
-            bgTop: '#fff1f2',
-            bgBottom: '#f0fdfa',
-            wave1: '#fecdd3',
-            wave2: '#0d9488',
-            primaryDark: '#1e293b',
-            accent: '#e11d48',
-            accentSoft: '#ffe4e6',
-            cardBorder: '#fda4af',
-            tabBg: '#1e293b',
-            tabAccent: '#f43f5e',
-            footerStart: '#1e293b',
-            footerEnd: '#0f766e',
-            headerStyle: 'teal-banner',
-        },
-        {
-            id: 'indigo-pulse',
-            name: '6. Indigo Pulse',
-            short: 'Indigo',
-            swatch: 'from-indigo-900 to-violet-500',
-            bgTop: '#eef2ff',
-            bgBottom: '#f5f3ff',
-            wave1: '#c7d2fe',
-            wave2: '#4f46e5',
-            primaryDark: '#1e1b4b',
-            accent: '#4f46e5',
-            accentSoft: '#e0e7ff',
-            cardBorder: '#818cf8',
-            tabBg: '#1e1b4b',
-            tabAccent: '#7c3aed',
-            footerStart: '#1e1b4b',
-            footerEnd: '#4338ca',
-            headerStyle: 'sky-sweep',
-        },
-        {
-            id: 'amber-clinic',
-            name: '7. Warm Amber',
-            short: 'Amber',
-            swatch: 'from-amber-600 to-slate-800',
-            bgTop: '#fffbeb',
-            bgBottom: '#fef3c7',
-            wave1: '#fde68a',
-            wave2: '#d97706',
-            primaryDark: '#1c1917',
-            accent: '#d97706',
-            accentSoft: '#fef3c7',
-            cardBorder: '#fbbf24',
-            tabBg: '#1c1917',
-            tabAccent: '#f59e0b',
-            footerStart: '#1c1917',
-            footerEnd: '#b45309',
-            headerStyle: 'teal-banner',
-        },
-        {
-            id: 'mint-minimal',
-            name: '8. Mint Minimalist',
-            short: 'Mint',
-            swatch: 'from-teal-500 to-emerald-300',
-            bgTop: '#ffffff',
-            bgBottom: '#f0fdfa',
-            wave1: '#ccfbf1',
-            wave2: '#14b8a6',
-            primaryDark: '#134e4a',
-            accent: '#0d9488',
-            accentSoft: '#ccfbf1',
-            cardBorder: '#99f6e4',
-            tabBg: '#134e4a',
-            tabAccent: '#2dd4bf',
-            footerStart: '#134e4a',
-            footerEnd: '#0d9488',
-            headerStyle: 'sky-sweep',
-        },
-        {
-            id: 'crimson-care',
-            name: '9. Crimson Care',
-            short: 'Crimson',
-            swatch: 'from-red-700 to-rose-500',
-            bgTop: '#fef2f2',
-            bgBottom: '#fff1f2',
-            wave1: '#fecaca',
-            wave2: '#dc2626',
-            primaryDark: '#450a0a',
-            accent: '#dc2626',
-            accentSoft: '#fee2e2',
-            cardBorder: '#f87171',
-            tabBg: '#450a0a',
-            tabAccent: '#ef4444',
-            footerStart: '#450a0a',
-            footerEnd: '#b91c1c',
-            headerStyle: 'teal-banner',
-        },
-        {
-            id: 'oceanic-grad',
-            name: '10. Oceanic Wave',
-            short: 'Oceanic',
-            swatch: 'from-cyan-500 to-blue-700',
-            bgTop: '#ecfeff',
-            bgBottom: '#dbeafe',
-            wave1: '#a5f3fc',
-            wave2: '#0891b2',
-            primaryDark: '#083344',
-            accent: '#0891b2',
-            accentSoft: '#cffafe',
-            cardBorder: '#22d3ee',
-            tabBg: '#083344',
-            tabAccent: '#06b6d4',
-            footerStart: '#083344',
-            footerEnd: '#0369a1',
-            headerStyle: 'sky-sweep',
-        },
     ];
 
     let activeTemplateId = TEMPLATES[0].id;
     let activeOrientation = 'portrait';
-    let doctorPhotoImg = null;
     let generatedDataUrl = null;
     let lastStoredImagePath = null;
     let lastFormData = null;
@@ -811,28 +591,49 @@ document.addEventListener('click', (e) => {
         brandLogoImg.onerror = () => resolve(false);
     });
 
-    function drawBrandLogoBadge(c, x, y, w, h, tpl) {
+    function drawEvonileLogo(c, cx, topY, tpl) {
+        c.save();
+        // Tilted 3x3 diamond dot-matrix mark
+        const dotCoords = [
+            { dx: 0, dy: -2, color: tpl.primaryDark },
+            { dx: -1, dy: -1, color: tpl.primaryDark },
+            { dx: 1, dy: -1, color: tpl.accent },
+            { dx: -2, dy: 0, color: tpl.accent },
+            { dx: 0, dy: 0, color: tpl.primaryDark },
+            { dx: 2, dy: 0, color: tpl.primaryDark },
+            { dx: -1, dy: 1, color: tpl.primaryDark },
+            { dx: 1, dy: 1, color: tpl.accent },
+            { dx: 0, dy: 2, color: tpl.primaryDark },
+            { dx: 0, dy: -3, color: tpl.accent },
+            { dx: -1, dy: -2, color: tpl.primaryDark },
+            { dx: 1, dy: -2, color: tpl.primaryDark },
+        ];
+        const stepX = 13;
+        const stepY = 12;
+        const markCy = topY + 34;
+        dotCoords.forEach((pt) => {
+            c.fillStyle = pt.color;
+            c.beginPath();
+            c.arc(cx + pt.dx * stepX, markCy + pt.dy * stepY, 5.5, 0, Math.PI * 2);
+            c.fill();
+        });
+
+        c.textAlign = 'center';
+        c.textBaseline = 'top';
+        c.fillStyle = tpl.primaryDark;
+        c.font = '800 54px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+        c.fillText('Evonile', cx, topY + 74);
+
+        c.fillStyle = '#334155';
+        c.font = '500 18px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+        c.fillText('Where potential peaks', cx, topY + 136);
+        c.restore();
+    }
+
+    function drawBrandLogoClean(c, x, y, w, h) {
         if (!brandLogoLoaded) return false;
         c.save();
-        c.shadowColor = 'rgba(15, 23, 42, 0.10)';
-        c.shadowBlur = 22;
-        c.shadowOffsetY = 8;
-        roundRectPath(c, x, y, w, h, 24);
-        c.fillStyle = '#ffffff';
-        c.fill();
-        c.restore();
-
-        c.save();
-        roundRectPath(c, x, y, w, h, 24);
-        c.strokeStyle = tpl.cardBorder;
-        c.lineWidth = 2.5;
-        c.stroke();
-
-        const padX = 20;
-        const padY = 14;
-        const availW = w - padX * 2;
-        const availH = h - padY * 2;
-        const scale = Math.min(availW / brandLogoImg.width, availH / brandLogoImg.height);
+        const scale = Math.min(w / brandLogoImg.width, h / brandLogoImg.height);
         const drawW = brandLogoImg.width * scale;
         const drawH = brandLogoImg.height * scale;
         c.drawImage(
@@ -844,6 +645,10 @@ document.addEventListener('click', (e) => {
         );
         c.restore();
         return true;
+    }
+
+    function drawBrandLogoBadge(c, x, y, w, h, tpl) {
+        return drawBrandLogoClean(c, x, y, w, h);
     }
 
     orientationButtons.forEach((btn) => {
@@ -867,70 +672,6 @@ document.addEventListener('click', (e) => {
             if (typeof updateLivePreview === 'function') updateLivePreview();
         });
     });
-
-    doctorPhotoInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
-        if (!allowedTypes.includes(file.type)) {
-            doctorPhotoInput.value = '';
-            showBanner('Doctor photo must be a PNG, JPEG, or WEBP image.', 'error');
-            return;
-        }
-        if (file.size > 5 * 1024 * 1024) {
-            doctorPhotoInput.value = '';
-            showBanner('Doctor photo must be 5 MB or smaller.', 'error');
-            return;
-        }
-        hideBanner();
-        const reader = new FileReader();
-        reader.onload = () => {
-            const img = new Image();
-            img.onload = async () => {
-                doctorPhotoImg = img;
-                doctorPhotoThumb.src = reader.result;
-                doctorPhotoThumb.classList.remove('hidden');
-                btnClearPhoto.classList.remove('hidden');
-                if (typeof updateLivePreview === 'function') updateLivePreview();
-            };
-            img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-    });
-
-    btnClearPhoto.addEventListener('click', async () => {
-        doctorPhotoInput.value = '';
-        doctorPhotoImg = null;
-        doctorPhotoThumb.removeAttribute('src');
-        doctorPhotoThumb.classList.add('hidden');
-        btnClearPhoto.classList.add('hidden');
-        if (typeof updateLivePreview === 'function') updateLivePreview();
-    });
-
-    function renderTemplateButtons() {
-        templateSelector.innerHTML = '';
-        TEMPLATES.forEach((tpl, idx) => {
-            const selected = tpl.id === activeTemplateId;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.dataset.templateId = tpl.id;
-            btn.className = selected
-                ? 'flex items-center gap-1.5 rounded-xl border-2 border-[#EC008C] bg-[#fdf2f8] px-2.5 py-2 text-left transition cursor-pointer shadow-xs'
-                : 'flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-2 text-left transition cursor-pointer';
-            btn.innerHTML = `
-                <span class="w-4 h-4 rounded-full bg-gradient-to-br ${tpl.swatch} shrink-0 ring-2 ring-white shadow-xs"></span>
-                <span class="text-[11px] font-semibold text-slate-800 truncate">${idx + 1}. ${tpl.short}</span>
-            `;
-            btn.addEventListener('click', async () => {
-                activeTemplateId = tpl.id;
-                templateNameLabel.textContent = tpl.name;
-                renderTemplateButtons();
-                if (typeof updateLivePreview === 'function') updateLivePreview();
-            });
-            templateSelector.appendChild(btn);
-        });
-    }
-    renderTemplateButtons();
 
     function showBanner(message, type = 'info') {
         const styles = {
@@ -1263,65 +1004,231 @@ document.addEventListener('click', (e) => {
         return renderPortrait(data, tpl);
     }
 
+    function drawNumberTeardrop(c, cx, cy, num, tpl, fontBase) {
+        c.save();
+        c.fillStyle = '#B8C8EB';
+        c.beginPath();
+        const r = 24;
+        // Teardrop / pin pointing down
+        c.arc(cx, cy - 4, r, Math.PI * 0.85, Math.PI * 0.15, false);
+        c.quadraticCurveTo(cx + 12, cy + 16, cx, cy + 32);
+        c.quadraticCurveTo(cx - 12, cy + 16, cx - r * Math.cos(Math.PI * 0.15), cy - 4 + r * Math.sin(Math.PI * 0.15));
+        c.closePath();
+        c.fill();
+
+        c.fillStyle = '#ffffff';
+        c.font = `800 22px ${fontBase}`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(String(num), cx, cy - 3);
+        c.restore();
+    }
+
+    function drawPharmacyCounterScene(c, x, y, tpl) {
+        c.save();
+        // Two rounded blue-purple wall shelves on the left
+        const shelfColors = ['#5B63B7', '#6E74C6'];
+        [0, 1].forEach((row) => {
+            const sy = y + row * 94;
+            roundRectPath(c, x, sy, 275, 76, 38);
+            c.fillStyle = shelfColors[row];
+            c.fill();
+
+            // Shelf base bar
+            roundRectPath(c, x + 22, sy + 56, 230, 8, 4);
+            c.fillStyle = '#9BA3E0';
+            c.fill();
+
+            // Medicine bottles & boxes on shelf
+            c.fillStyle = '#ffffff';
+            c.fillRect(x + 48, sy + 24, 14, 32);
+            c.fillRect(x + 68, sy + 18, 16, 38);
+            c.fillRect(x + 92, sy + 28, 24, 28);
+            c.fillStyle = '#E2E8F0';
+            c.fillRect(x + 124, sy + 34, 28, 22);
+            c.fillStyle = '#ffffff';
+            c.fillRect(x + 160, sy + 26, 22, 30);
+            c.fillRect(x + 190, sy + 20, 14, 36);
+            c.fillStyle = '#CBD5E1';
+            c.fillRect(x + 210, sy + 32, 18, 24);
+        });
+
+        // Pharmacist behind counter
+        const phX = x + 195;
+        const phY = y + 128;
+        // Head & hair
+        c.fillStyle = '#1E293B';
+        c.beginPath();
+        c.arc(phX, phY - 12, 16, Math.PI * 0.9, Math.PI * 2.1);
+        c.fill();
+        c.fillStyle = '#F3C6A5';
+        c.beginPath();
+        c.arc(phX, phY - 6, 13, 0, Math.PI * 2);
+        c.fill();
+        // White lab coat
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.moveTo(phX - 24, phY + 12);
+        c.lineTo(phX + 24, phY + 12);
+        c.lineTo(phX + 34, phY + 86);
+        c.lineTo(phX - 34, phY + 86);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = '#CBD5E1';
+        c.lineWidth = 2;
+        c.stroke();
+        // Extended arm handing prescription/box
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.moveTo(phX + 16, phY + 26);
+        c.lineTo(phX + 62, phY + 54);
+        c.lineTo(phX + 54, phY + 66);
+        c.lineTo(phX + 10, phY + 40);
+        c.closePath();
+        c.fill();
+
+        // Counter desk
+        const cntY = y + 210;
+        roundRectPath(c, x - 20, cntY, 420, 125, 10);
+        c.fillStyle = '#DCE4F7';
+        c.fill();
+        c.fillStyle = '#C7D3F0';
+        c.fillRect(x - 20, cntY, 420, 14);
+
+        // POS / Monitor on right side of counter
+        c.fillStyle = '#94A3B8';
+        c.beginPath();
+        c.moveTo(x + 335, cntY - 38);
+        c.lineTo(x + 365, cntY - 48);
+        c.lineTo(x + 372, cntY - 18);
+        c.lineTo(x + 342, cntY - 10);
+        c.closePath();
+        c.fill();
+        c.fillStyle = '#64748B';
+        c.fillRect(x + 348, cntY - 14, 8, 14);
+
+        // Customer standing in front of counter (right-center)
+        const cuX = x + 300;
+        const cuY = y + 114;
+        // Legs / dark pants
+        c.fillStyle = '#1E293B';
+        c.fillRect(cuX - 18, cuY + 120, 16, 102);
+        c.fillRect(cuX + 2, cuY + 120, 16, 102);
+        // Blue jacket torso
+        c.fillStyle = '#536FD6';
+        roundRectPath(c, cuX - 24, cuY + 18, 48, 108, 16);
+        c.fill();
+        // Arm reaching to counter
+        c.fillStyle = '#435EC4';
+        c.beginPath();
+        c.moveTo(cuX - 18, cuY + 32);
+        c.lineTo(cuX - 52, cuY + 72);
+        c.lineTo(cuX - 42, cuY + 82);
+        c.lineTo(cuX - 6, cuY + 46);
+        c.closePath();
+        c.fill();
+        // Head & dark hair
+        c.fillStyle = '#F3C6A5';
+        c.beginPath();
+        c.arc(cuX, cuY - 2, 15, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#1E293B';
+        c.beginPath();
+        c.arc(cuX + 3, cuY - 5, 16, Math.PI * 0.7, Math.PI * 2.2);
+        c.fill();
+
+        // Magenta Wi-Fi / signal arcs above counter
+        const sigX = x + 368;
+        const sigY = y + 66;
+        c.fillStyle = tpl.accent;
+        c.beginPath();
+        c.arc(sigX, sigY, 6, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = tpl.accent;
+        c.lineWidth = 6;
+        c.lineCap = 'round';
+        [18, 32, 46].forEach((rad) => {
+            c.beginPath();
+            c.arc(sigX, sigY, rad, -Math.PI * 0.55, 0.05 * Math.PI);
+            c.stroke();
+        });
+        c.restore();
+    }
+
+    function drawBottomRightStorePin(c, cx, cy, tpl) {
+        c.save();
+        // Outer soft circle
+        c.fillStyle = 'rgba(226, 230, 247, 0.65)';
+        c.beginPath();
+        c.arc(cx, cy, 146, 0, Math.PI * 2);
+        c.fill();
+
+        // Inner soft circle
+        c.fillStyle = 'rgba(213, 219, 245, 0.85)';
+        c.beginPath();
+        c.arc(cx, cy, 102, 0, Math.PI * 2);
+        c.fill();
+
+        // Large Magenta Location Pin
+        const pinY = cy - 18;
+        c.fillStyle = tpl.accent;
+        c.beginPath();
+        c.arc(cx, pinY, 54, Math.PI * 0.85, Math.PI * 0.15, false);
+        c.quadraticCurveTo(cx + 30, pinY + 52, cx, pinY + 86);
+        c.quadraticCurveTo(cx - 30, pinY + 52, cx - 54 * Math.cos(Math.PI * 0.15), pinY + 54 * Math.sin(Math.PI * 0.15));
+        c.closePath();
+        c.fill();
+
+        // White storefront icon inside pin
+        c.fillStyle = '#ffffff';
+        // Awning roof
+        c.beginPath();
+        c.moveTo(cx - 24, pinY - 12);
+        c.lineTo(cx + 24, pinY - 12);
+        c.lineTo(cx + 28, pinY - 2);
+        c.lineTo(cx - 28, pinY - 2);
+        c.closePath();
+        c.fill();
+        // Store body
+        c.fillRect(cx - 22, pinY + 2, 44, 22);
+        // Door cutout
+        c.fillStyle = tpl.accent;
+        c.fillRect(cx - 7, pinY + 10, 14, 14);
+        c.restore();
+    }
+
     function renderFooter(W, H, footerTopY, data, tpl, fontBase) {
         ctx.save();
-        ctx.fillStyle = tpl.wave1;
+        // Upper sweeping magenta wave
+        ctx.fillStyle = tpl.accent;
+        ctx.globalAlpha = 0.85;
         ctx.beginPath();
-        ctx.moveTo(0, footerTopY);
-        ctx.quadraticCurveTo(W * 0.26, footerTopY - 40, W * 0.52, footerTopY);
-        ctx.quadraticCurveTo(W * 0.78, footerTopY + 40, W, footerTopY - 15);
+        ctx.moveTo(0, H - 72);
+        ctx.quadraticCurveTo(W * 0.58, H - 60, W * 0.78, H - 115);
+        ctx.quadraticCurveTo(W * 0.92, H - 155, W, H - 225);
         ctx.lineTo(W, H);
         ctx.lineTo(0, H);
         ctx.closePath();
         ctx.fill();
+        ctx.globalAlpha = 1;
 
-        const ftrGrad = ctx.createLinearGradient(0, footerTopY + 5, W, H);
-        ftrGrad.addColorStop(0, tpl.footerStart);
-        ftrGrad.addColorStop(1, tpl.footerEnd);
-        ctx.fillStyle = ftrGrad;
+        // Lower sweeping dark navy wave
+        ctx.fillStyle = tpl.primaryDark;
         ctx.beginPath();
-        ctx.moveTo(0, footerTopY + 20);
-        ctx.quadraticCurveTo(W * 0.29, footerTopY - 25, W * 0.58, footerTopY + 20);
-        ctx.quadraticCurveTo(W * 0.82, footerTopY + 55, W, footerTopY + 10);
+        ctx.moveTo(0, H - 46);
+        ctx.quadraticCurveTo(W * 0.60, H - 38, W * 0.80, H - 96);
+        ctx.quadraticCurveTo(W * 0.93, H - 135, W, H - 195);
         ctx.lineTo(W, H);
         ctx.lineTo(0, H);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
-
-        const careY = footerTopY + 34;
-        const centerX = W / 2;
-        drawLocationPin(ctx, centerX - 240, careY + 18, '#ffffff', 1.3);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `800 34px ${fontBase}`;
-        ctx.fillText('CARE CLOSE TO YOU', centerX - 205, careY);
-
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(90, careY + 20);
-        ctx.lineTo(centerX - 280, careY + 20);
-        ctx.moveTo(centerX + 205, careY + 20);
-        ctx.lineTo(W - 90, careY + 20);
-        ctx.stroke();
-
-        const orgText = `Powered by ${data.orgName || 'Healthcare Partner Network'}`;
-        ctx.font = `italic 600 24px ${fontBase}`;
-        const orgW = Math.min(ctx.measureText(orgText).width + 90, W - 200);
-        const orgX = (W - orgW) / 2;
-        roundRectPath(ctx, orgX, footerTopY + 95, orgW, 46, 23);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        ctx.fill();
-        ctx.fillStyle = tpl.primaryDark;
-        ctx.textAlign = 'center';
-        ctx.fillText(orgText, W / 2, footerTopY + 105, orgW - 36);
-        ctx.textAlign = 'left';
     }
 
     function renderPortrait(data, tpl) {
         const pharmacies = data.pharmacies || [];
-        const extraRows = pharmacies.length > 4 ? Math.ceil(pharmacies.length / 2) - 2 : 0;
-        const extraH = extraRows * 198;
+        const extraRows = pharmacies.length > 6 ? Math.ceil((pharmacies.length - 6) / 2) : 0;
+        const extraH = extraRows * 176;
 
         const W = 1240;
         const H = 1754 + extraH;
@@ -1331,319 +1238,196 @@ document.addEventListener('click', (e) => {
 
         // 1. Soft Background Gradient
         const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-        bgGrad.addColorStop(0, '#ffffff');
-        bgGrad.addColorStop(0.45, tpl.bgTop);
+        bgGrad.addColorStop(0, tpl.bgTop);
+        bgGrad.addColorStop(0.45, '#ffffff');
         bgGrad.addColorStop(1, tpl.bgBottom);
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        // Decorative background waves & medical crosses
+        // Top lavender bar
+        ctx.fillStyle = '#E2DEFA';
+        ctx.fillRect(0, 0, W, 22);
+
+        // Soft lavender circle on right edge
         ctx.save();
-        ctx.fillStyle = tpl.wave1;
-        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = 'rgba(214, 220, 245, 0.35)';
         ctx.beginPath();
-        ctx.arc(W - 60, 140, 290, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 0.22;
-        ctx.beginPath();
-        ctx.arc(100, 420, 180, 0, Math.PI * 2);
+        ctx.arc(W + 30, 610, 210, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        drawMedicalCross(ctx, W - 120, 110, 66, 'rgba(255,255,255,0.65)');
-        drawMedicalCross(ctx, W - 210, 210, 42, 'rgba(255,255,255,0.5)');
-
-        // 2. Top Brand Row (+ YOUR HEALTH, OUR PRIORITY)
-        drawMedicalCross(ctx, 116, 104, 62, tpl.accent);
-        ctx.strokeStyle = tpl.primaryDark;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(172, 68);
-        ctx.lineTo(172, 140);
-        ctx.stroke();
-
-        ctx.textBaseline = 'top';
-        ctx.fillStyle = tpl.primaryDark;
-        ctx.font = `800 30px ${fontBase}`;
-        ctx.fillText('YOUR HEALTH,', 196, 68);
-        ctx.fillText('OUR PRIORITY', 196, 106);
-
-        // 3. Hero Title ("CONSULT YOUR DOCTOR" + Tagline Pill)
-        if (tpl.headerStyle === 'teal-banner') {
-            roundRectPath(ctx, 78, 178, 570, 76, 18);
-            ctx.fillStyle = tpl.accent;
-            ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.font = `800 46px ${fontBase}`;
-            ctx.fillText('CONSULT YOUR', 108, 192);
-
-            ctx.fillStyle = tpl.primaryDark;
-            ctx.font = `800 112px ${fontBase}`;
-            ctx.fillText('DOCTOR', 78, 266);
-
-            ctx.fillStyle = tpl.primaryDark;
-            ctx.font = `italic 600 34px ${fontBase}`;
-            ctx.fillText('Trusted care. Convenient access.', 84, 396);
-        } else {
-            ctx.fillStyle = tpl.primaryDark;
-            ctx.font = `800 66px ${fontBase}`;
-            ctx.fillText('CONSULT YOUR', 78, 176);
-
-            ctx.fillStyle = tpl.accent;
-            ctx.font = `800 112px ${fontBase}`;
-            ctx.fillText('DOCTOR', 78, 250);
-
-            roundRectPath(ctx, 78, 384, 620, 56, 28);
-            ctx.fillStyle = tpl.accent;
-            ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.font = `600 30px ${fontBase}`;
-            ctx.fillText('Trusted care. Convenient access.', 112, 397);
-        }
-
-        // Right Header Brand Logo Badge
-        if (!drawBrandLogoBadge(ctx, W - 468, 130, 392, 210, tpl)) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(W - 210, 260, 145, 0, Math.PI * 2);
-            ctx.fillStyle = tpl.accentSoft;
-            ctx.fill();
-            ctx.lineWidth = 6;
-            ctx.strokeStyle = '#ffffff';
-            ctx.stroke();
-            drawMedicalCross(ctx, W - 210, 260, 110, tpl.accent);
-            ctx.restore();
-        }
-
-        // 4. DOCTOR DETAILS CARD (y: 500 .. 950)
+        // Top-right dashed magenta curve
         ctx.save();
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.10)';
-        ctx.shadowBlur = 28;
-        ctx.shadowOffsetY = 10;
-        roundRectPath(ctx, 76, 500, 1088, 450, 32);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
+        ctx.strokeStyle = tpl.accent;
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([12, 14]);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(W * 0.48, 22);
+        ctx.bezierCurveTo(W * 0.47, 250, W * 0.65, 290, W + 10, 355);
+        ctx.stroke();
         ctx.restore();
 
-        roundRectPath(ctx, 76, 500, 1088, 450, 32);
-        ctx.strokeStyle = tpl.cardBorder;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        // Floating Pill Tab: DOCTOR DETAILS
-        roundRectPath(ctx, 130, 466, 440, 68, 34);
-        ctx.fillStyle = tpl.tabBg;
-        ctx.fill();
-        drawMedicalCross(ctx, 176, 500, 28, tpl.tabAccent);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `800 30px ${fontBase}`;
-        ctx.fillText('DOCTOR DETAILS', 214, 484);
-
-        // Doctor Avatar Illustration on Left
-        drawDoctorIllustration(ctx, 250, 735, 132, tpl);
-
-        // Vertical Divider
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(415, 570);
-        ctx.lineTo(415, 900);
-        ctx.stroke();
-
-        // Doctor Info on Right
-        ctx.fillStyle = tpl.primaryDark;
-        ctx.font = `800 50px ${fontBase}`;
-        let dy = wrapText(ctx, data.doctorName, 450, 572, 675, 58, 2);
-
-        // Qualification Pill
-        ctx.font = `700 26px ${fontBase}`;
-        const qualW = Math.min(ctx.measureText(data.doctorQualification).width + 38, 675);
-        roundRectPath(ctx, 450, dy + 8, qualW, 46, 12);
+        // Pink circle with white '+' cross on right
+        ctx.save();
         ctx.fillStyle = tpl.accentSoft;
+        ctx.beginPath();
+        ctx.arc(W - 140, 460, 68, 0, Math.PI * 2);
         ctx.fill();
+        drawMedicalCross(ctx, W - 140, 460, 58, '#ffffff');
+        ctx.restore();
+
+        // 2. Top Brand Row: Evonile (Left) & Minipress XL (Right)
+        drawEvonileLogo(ctx, 172, 74, tpl);
+        if (!drawBrandLogoClean(ctx, W - 460, 72, 392, 160)) {
+            ctx.fillStyle = tpl.primaryDark;
+            ctx.font = `800 40px ${fontBase}`;
+            ctx.fillText('Minipress XL', W - 360, 120);
+        }
+
+        // 3. Doctor Details Section (Clean Left-Aligned Typography, No Box)
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        let dy = 344;
         ctx.fillStyle = tpl.primaryDark;
-        ctx.fillText(data.doctorQualification, 469, dy + 17, 640);
-        dy += 74;
+        ctx.font = `800 44px ${fontBase}`;
+        dy = wrapText(ctx, data.doctorName, 78, dy, 820, 52, 2);
 
         if (data.clinicName) {
-            ctx.fillStyle = '#1e293b';
-            ctx.font = `700 30px ${fontBase}`;
-            dy = wrapText(ctx, data.clinicName, 450, dy + 4, 675, 38, 1);
+            ctx.fillStyle = '#334155';
+            ctx.font = `500 32px ${fontBase}`;
+            dy = wrapText(ctx, data.clinicName, 78, dy + 2, 820, 40, 2);
+        } else if (data.doctorQualification) {
+            ctx.fillStyle = '#334155';
+            ctx.font = `500 28px ${fontBase}`;
+            dy = wrapText(ctx, data.doctorQualification, 78, dy + 2, 820, 36, 2);
+        }
+
+        if (data.clinicName && data.doctorQualification) {
+            ctx.fillStyle = '#64748b';
+            ctx.font = `500 22px ${fontBase}`;
+            dy = wrapText(ctx, data.doctorQualification, 78, dy + 4, 820, 30, 1);
         }
 
         if (data.clinicContact) {
-            drawLocationPin(ctx, 464, dy + 24, tpl.accent, 1.1);
-            ctx.fillStyle = '#475569';
-            ctx.font = `500 26px ${fontBase}`;
-            wrapText(ctx, data.clinicContact, 488, dy + 8, 635, 34, 2);
+            ctx.fillStyle = '#334155';
+            ctx.font = `400 25px ${fontBase}`;
+            wrapText(ctx, data.clinicContact, 78, dy + 22, 820, 35, 3);
         }
 
-        // 5. Dotted Connector Line + Location Pin (y: 950 .. 1030)
-        ctx.save();
-        ctx.strokeStyle = tpl.accent;
-        ctx.lineWidth = 4;
-        ctx.setLineDash([10, 10]);
-        ctx.beginPath();
-        ctx.moveTo(300, 995);
-        ctx.quadraticCurveTo(620, 955, 940, 995);
-        ctx.stroke();
-        ctx.restore();
-        drawLocationPin(ctx, 620, 982, tpl.accent, 1.5);
+        // 4. Main White Rounded Pharmacies Container Card
+        const cardX = 76;
+        const cardY = 678;
+        const cardW = 1088;
+        const cardH = 980 + extraH;
 
-        // 6. NEAREST PHARMACY CARD (y: 1054 .. 1530 + extraH)
-        const phCardH = 476 + extraH;
         ctx.save();
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.10)';
+        ctx.shadowColor = 'rgba(29, 27, 90, 0.06)';
         ctx.shadowBlur = 28;
-        ctx.shadowOffsetY = 10;
-        roundRectPath(ctx, 76, 1054, 1088, phCardH, 32);
+        ctx.shadowOffsetY = 8;
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 42);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.restore();
 
-        roundRectPath(ctx, 76, 1054, 1088, phCardH, 32);
-        ctx.strokeStyle = tpl.cardBorder;
-        ctx.lineWidth = 3;
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 42);
+        ctx.strokeStyle = tpl.primaryDark;
+        ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // Floating Pill Tab: NEAREST PHARMACY
-        roundRectPath(ctx, 130, 1020, 490, 68, 34);
-        ctx.fillStyle = tpl.tabBg;
+        // Floating Magenta Header Pill on Top Border
+        const pillW = 564;
+        const pillH = 104;
+        const pillX = (W - pillW) / 2;
+        const pillY = cardY - pillH / 2;
+        roundRectPath(ctx, pillX, pillY, pillW, pillH, 24);
+        ctx.fillStyle = tpl.accent;
         ctx.fill();
-        drawMedicalCross(ctx, 176, 1054, 28, tpl.tabAccent);
+
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 30px ${fontBase}`;
-        ctx.fillText(pharmacies.length > 1 ? 'NEAREST PHARMACIES' : 'NEAREST PHARMACY', 214, 1038);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = `700 30px ${fontBase}`;
+        ctx.fillText('Minipress XL is available', W / 2, pillY + 18);
+        ctx.fillText(
+            pharmacies.length === 1 ? 'at this nearby pharmacy' : 'at these nearby pharmacies',
+            W / 2,
+            pillY + 56
+        );
+        ctx.textAlign = 'left';
 
-        if (pharmacies.length === 1) {
-            const ph = pharmacies[0];
-            drawPharmacyIllustration(ctx, 118, 1150, 260, 290, tpl);
+        // 5. Pharmacy Cards inside Main Card (2-column grid, column-major like reference: 1,2,3 left | 4,5,6 right)
+        const pCardW = 446;
+        const pCardH = 152;
+        const colX = [154, 668];
+        const startY = cardY + 96;
+        const rowStep = 180;
+        const rowsPerCol = pharmacies.length <= 1 ? 1 : Math.ceil(pharmacies.length / 2);
 
-            ctx.strokeStyle = '#e2e8f0';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(415, 1130);
-            ctx.lineTo(415, 1480);
-            ctx.stroke();
+        pharmacies.forEach((ph, idx) => {
+            const col = pharmacies.length === 1 ? 0 : Math.floor(idx / rowsPerCol);
+            const row = pharmacies.length === 1 ? 0 : idx % rowsPerCol;
+            const x = pharmacies.length === 1 ? (W - 560) / 2 : colX[col];
+            const w = pharmacies.length === 1 ? 560 : pCardW;
+            const y = startY + row * rowStep;
 
+            ctx.save();
+            ctx.shadowColor = 'rgba(29, 27, 90, 0.08)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 6;
+            roundRectPath(ctx, x, y, w, pCardH, 24);
+            ctx.fillStyle = '#F2EFFB';
+            ctx.fill();
+            ctx.restore();
+
+            // Numbered Teardrop Badge on left edge
+            drawNumberTeardrop(ctx, x - 2, y + 36, idx + 1, tpl, fontBase);
+
+            const textX = x + 64;
+            const maxTextW = w - 82;
+            ctx.textBaseline = 'top';
             ctx.fillStyle = tpl.primaryDark;
-            ctx.font = `800 46px ${fontBase}`;
-            let py = wrapText(ctx, ph.name, 450, 1146, 675, 56, 2);
+            ctx.font = `800 28px ${fontBase}`;
+            let py = wrapText(ctx, ph.name, textX, y + 20, maxTextW, 34, 1);
 
-            drawLocationPin(ctx, 464, py + 32, tpl.accent, 1.15);
-            ctx.fillStyle = '#475569';
-            ctx.font = `500 28px ${fontBase}`;
-            py = wrapText(ctx, ph.address, 490, py + 16, 635, 38, 3);
+            ctx.fillStyle = '#334155';
+            ctx.font = `500 20px ${fontBase}`;
+            py = wrapText(ctx, ph.address, textX, py + 4, maxTextW, 26, 2);
 
             if (ph.phone) {
-                roundRectPath(ctx, 450, py + 20, 410, 52, 14);
-                ctx.fillStyle = tpl.accentSoft;
-                ctx.fill();
-                ctx.fillStyle = tpl.primaryDark;
-                ctx.font = `700 26px ${fontBase}`;
-                ctx.fillText(`Call: ${ph.phone}`, 472, py + 32, 370);
+                ctx.fillStyle = '#334155';
+                ctx.font = `500 20px ${fontBase}`;
+                wrapText(ctx, `Call: ${ph.phone}`, textX, Math.min(py + 10, y + pCardH - 34), maxTextW, 24, 1);
             }
-        } else if (pharmacies.length === 2) {
-            drawPharmacyIllustration(ctx, 118, 1150, 260, 290, tpl);
+        });
 
-            ctx.strokeStyle = '#e2e8f0';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(415, 1130);
-            ctx.lineTo(415, 1480);
-            ctx.stroke();
+        // 6. Bottom-Right Dashed Loop + Storefront Pin
+        ctx.save();
+        ctx.strokeStyle = tpl.accent;
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([10, 12]);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(W - 185, H - 190);
+        ctx.bezierCurveTo(W - 220, H - 70, W * 0.72, H - 290, W * 0.56, H - 315);
+        ctx.bezierCurveTo(W * 0.44, H - 335, W * 0.44, H - 150, W * 0.46, H - 75);
+        ctx.stroke();
+        ctx.restore();
 
-            pharmacies.forEach((ph, idx) => {
-                const startY = idx === 0 ? 1126 : 1326;
-                if (idx === 1) {
-                    ctx.strokeStyle = '#e2e8f0';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(450, 1306);
-                    ctx.lineTo(1120, 1306);
-                    ctx.stroke();
-                }
+        drawBottomRightStorePin(ctx, W - 185, H - 255, tpl);
 
-                roundRectPath(ctx, 450, startY + 2, 40, 40, 12);
-                ctx.fillStyle = tpl.accentSoft;
-                ctx.fill();
-                ctx.fillStyle = tpl.primaryDark;
-                ctx.font = `800 21px ${fontBase}`;
-                ctx.fillText(String(idx + 1), 463, startY + 10);
+        // 7. Bottom-Left Pharmacy Counter Illustration
+        drawPharmacyCounterScene(ctx, 20, H - 405, tpl);
 
-                ctx.fillStyle = tpl.primaryDark;
-                ctx.font = `800 32px ${fontBase}`;
-                let py = wrapText(ctx, ph.name, 504, startY + 4, 620, 40, 1);
-
-                drawLocationPin(ctx, 464, py + 24, tpl.accent, 0.95);
-                ctx.fillStyle = '#475569';
-                ctx.font = `500 23px ${fontBase}`;
-                py = wrapText(ctx, ph.address, 486, py + 8, 638, 30, 2);
-
-                if (ph.phone) {
-                    ctx.fillStyle = tpl.accent;
-                    ctx.font = `700 23px ${fontBase}`;
-                    wrapText(ctx, `Call: ${ph.phone}`, 486, py + 6, 638, 28, 1);
-                }
-            });
-        } else {
-            drawPharmacyIllustration(ctx, 108, 1165, 220, 250, tpl);
-
-            ctx.strokeStyle = '#e2e8f0';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(356, 1130);
-            ctx.lineTo(356, 1480 + extraH);
-            ctx.stroke();
-
-            const cardW = 370;
-            const cardH = 180;
-            const colX = [384, 770];
-
-            pharmacies.forEach((ph, idx) => {
-                const col = idx % 2;
-                const row = Math.floor(idx / 2);
-                const x = colX[col];
-                const y = 1118 + row * 198;
-
-                roundRectPath(ctx, x, y, cardW, cardH, 16);
-                ctx.fillStyle = '#f8fafc';
-                ctx.fill();
-                ctx.strokeStyle = '#e2e8f0';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-
-                roundRectPath(ctx, x + 14, y + 14, 30, 30, 9);
-                ctx.fillStyle = tpl.accentSoft;
-                ctx.fill();
-                ctx.fillStyle = tpl.primaryDark;
-                ctx.font = `800 17px ${fontBase}`;
-                ctx.fillText(String(idx + 1), x + 24, y + 20);
-
-                ctx.fillStyle = tpl.primaryDark;
-                ctx.font = `700 23px ${fontBase}`;
-                let py = wrapText(ctx, ph.name, x + 54, y + 16, cardW - 68, 28, 1);
-
-                ctx.fillStyle = '#475569';
-                ctx.font = `500 19px ${fontBase}`;
-                py = wrapText(ctx, ph.address, x + 14, py + 10, cardW - 28, 24, 2);
-
-                if (ph.phone) {
-                    ctx.fillStyle = tpl.accent;
-                    ctx.font = `700 19px ${fontBase}`;
-                    wrapText(ctx, `Ph: ${ph.phone}`, x + 14, Math.min(py + 6, y + cardH - 32), cardW - 28, 22, 1);
-                }
-            });
-        }
-
-        renderFooter(W, H, 1575 + extraH, data, tpl, fontBase);
+        // 8. Sweeping Bottom Wave Footer
+        renderFooter(W, H, H - 100, data, tpl, fontBase);
         return canvas.toDataURL('image/png');
     }
 
     function renderLandscape(data, tpl) {
         const pharmacies = data.pharmacies || [];
-        const extraRows = pharmacies.length > 4 ? Math.ceil(pharmacies.length / 2) - 2 : 0;
-        const extraH = extraRows * 190;
+        const extraRows = pharmacies.length > 4 ? Math.ceil((pharmacies.length - 4) / 2) : 0;
+        const extraH = extraRows * 176;
 
         const W = 1754;
         const H = 1240 + extraH;
@@ -1653,251 +1437,153 @@ document.addEventListener('click', (e) => {
 
         // 1. Background
         const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-        bgGrad.addColorStop(0, '#ffffff');
-        bgGrad.addColorStop(0.5, tpl.bgTop);
+        bgGrad.addColorStop(0, tpl.bgTop);
+        bgGrad.addColorStop(0.45, '#ffffff');
         bgGrad.addColorStop(1, tpl.bgBottom);
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
+        // Top lavender bar
+        ctx.fillStyle = '#E2DEFA';
+        ctx.fillRect(0, 0, W, 20);
+
+        // Soft lavender circle & pink '+' on right
         ctx.save();
-        ctx.fillStyle = tpl.wave1;
-        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = 'rgba(214, 220, 245, 0.35)';
         ctx.beginPath();
-        ctx.arc(W - 80, 120, 260, 0, Math.PI * 2);
+        ctx.arc(W + 20, 380, 190, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillStyle = tpl.accentSoft;
+        ctx.beginPath();
+        ctx.arc(W - 120, 320, 56, 0, Math.PI * 2);
+        ctx.fill();
+        drawMedicalCross(ctx, W - 120, 320, 48, '#ffffff');
         ctx.restore();
 
-        // 2. Top Compact Header
-        drawMedicalCross(ctx, 108, 96, 56, tpl.accent);
-        ctx.strokeStyle = tpl.primaryDark;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(158, 62);
-        ctx.lineTo(158, 130);
-        ctx.stroke();
-
-        ctx.textBaseline = 'top';
-        ctx.fillStyle = tpl.primaryDark;
-        ctx.font = `800 26px ${fontBase}`;
-        ctx.fillText('YOUR HEALTH,', 180, 64);
-        ctx.fillText('OUR PRIORITY', 180, 96);
-
-        ctx.fillStyle = tpl.primaryDark;
-        ctx.font = `800 60px ${fontBase}`;
-        ctx.fillText('CONSULT YOUR ', 470, 56);
-        const consultW = ctx.measureText('CONSULT YOUR ').width;
-        ctx.fillStyle = tpl.accent;
-        ctx.fillText('DOCTOR', 470 + consultW, 56);
-
-        roundRectPath(ctx, 470, 132, 540, 44, 22);
-        ctx.fillStyle = tpl.accent;
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `600 24px ${fontBase}`;
-        ctx.fillText('Trusted care. Convenient access.', 504, 141);
-
-        if (!drawBrandLogoBadge(ctx, W - 446, 42, 382, 156, tpl)) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(W - 130, 115, 76, 0, Math.PI * 2);
-            ctx.fillStyle = tpl.accentSoft;
-            ctx.fill();
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = '#ffffff';
-            ctx.stroke();
-            drawMedicalCross(ctx, W - 130, 115, 60, tpl.accent);
-            ctx.restore();
+        // Top Header: Evonile Logo Left, Minipress XL Right
+        drawEvonileLogo(ctx, 172, 54, tpl);
+        if (!drawBrandLogoClean(ctx, W - 460, 52, 392, 150)) {
+            ctx.fillStyle = tpl.primaryDark;
+            ctx.font = `800 38px ${fontBase}`;
+            ctx.fillText('Minipress XL', W - 360, 100);
         }
 
-        // 3. Side-by-Side Cards
-        const cardY = 258;
-        const cardH = 740 + extraH;
-
-        // Left: Doctor Card (x: 64..824, w: 760)
-        ctx.save();
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.10)';
-        ctx.shadowBlur = 26;
-        ctx.shadowOffsetY = 10;
-        roundRectPath(ctx, 64, cardY, 760, cardH, 30);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.restore();
-        roundRectPath(ctx, 64, cardY, 760, cardH, 30);
-        ctx.strokeStyle = tpl.cardBorder;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        roundRectPath(ctx, 114, cardY - 32, 400, 64, 32);
-        ctx.fillStyle = tpl.tabBg;
-        ctx.fill();
-        drawMedicalCross(ctx, 158, cardY, 26, tpl.tabAccent);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `800 28px ${fontBase}`;
-        ctx.fillText('DOCTOR DETAILS', 194, cardY - 14);
-
-        drawDoctorIllustration(ctx, 444, cardY + 185, 128, tpl);
-
-        ctx.textAlign = 'center';
+        // Left Column: Doctor Details (Clean Typography) + Counter Illustration below
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        let dy = 285;
         ctx.fillStyle = tpl.primaryDark;
-        ctx.font = `800 44px ${fontBase}`;
-        let dy = wrapText(ctx, data.doctorName, 444, cardY + 345, 680, 52, 2);
-
-        ctx.font = `700 25px ${fontBase}`;
-        const qualW = Math.min(ctx.measureText(data.doctorQualification).width + 40, 660);
-        roundRectPath(ctx, 444 - qualW / 2, dy + 10, qualW, 44, 12);
-        ctx.fillStyle = tpl.accentSoft;
-        ctx.fill();
-        ctx.fillStyle = tpl.primaryDark;
-        ctx.fillText(data.doctorQualification, 444, dy + 19, 640);
-        dy += 74;
+        ctx.font = `800 42px ${fontBase}`;
+        dy = wrapText(ctx, data.doctorName, 76, dy, 460, 50, 2);
 
         if (data.clinicName) {
-            ctx.fillStyle = '#1e293b';
-            ctx.font = `700 28px ${fontBase}`;
-            dy = wrapText(ctx, data.clinicName, 444, dy + 6, 680, 36, 2);
+            ctx.fillStyle = '#334155';
+            ctx.font = `500 30px ${fontBase}`;
+            dy = wrapText(ctx, data.clinicName, 76, dy + 4, 460, 38, 2);
+        } else if (data.doctorQualification) {
+            ctx.fillStyle = '#334155';
+            ctx.font = `500 26px ${fontBase}`;
+            dy = wrapText(ctx, data.doctorQualification, 76, dy + 4, 460, 34, 2);
+        }
+        if (data.clinicName && data.doctorQualification) {
+            ctx.fillStyle = '#64748b';
+            ctx.font = `500 21px ${fontBase}`;
+            dy = wrapText(ctx, data.doctorQualification, 76, dy + 4, 460, 28, 1);
         }
         if (data.clinicContact) {
-            ctx.fillStyle = '#475569';
-            ctx.font = `500 24px ${fontBase}`;
-            wrapText(ctx, data.clinicContact, 444, dy + 10, 680, 32, 2);
+            ctx.fillStyle = '#334155';
+            ctx.font = `400 23px ${fontBase}`;
+            wrapText(ctx, data.clinicContact, 76, dy + 18, 460, 32, 3);
         }
+
+        drawPharmacyCounterScene(ctx, 20, H - 405, tpl);
+
+        // Right Area: White Rounded Pharmacies Card
+        const cardX = 580;
+        const cardY = 260;
+        const cardW = 1096;
+        const cardH = 820 + extraH;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(29, 27, 90, 0.06)';
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetY = 8;
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 40);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 40);
+        ctx.strokeStyle = tpl.primaryDark;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Floating Magenta Pill Header
+        const pillW = 540;
+        const pillH = 96;
+        const pillX = cardX + (cardW - pillW) / 2;
+        const pillY = cardY - pillH / 2;
+        roundRectPath(ctx, pillX, pillY, pillW, pillH, 22);
+        ctx.fillStyle = tpl.accent;
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = `700 28px ${fontBase}`;
+        ctx.fillText('Minipress XL is available', cardX + cardW / 2, pillY + 16);
+        ctx.fillText(
+            pharmacies.length === 1 ? 'at this nearby pharmacy' : 'at these nearby pharmacies',
+            cardX + cardW / 2,
+            pillY + 52
+        );
         ctx.textAlign = 'left';
 
-        // Connector between cards
-        ctx.save();
-        ctx.strokeStyle = tpl.accent;
-        ctx.lineWidth = 4;
-        ctx.setLineDash([8, 8]);
-        ctx.beginPath();
-        ctx.moveTo(824, cardY + 320);
-        ctx.lineTo(930, cardY + 320);
-        ctx.stroke();
-        ctx.restore();
-        drawLocationPin(ctx, 877, cardY + 318, tpl.accent, 1.35);
+        const pCardW = 446;
+        const pCardH = 148;
+        const colX = [cardX + 76, cardX + 576];
+        const startY = cardY + 90;
+        const rowStep = 172;
+        const rowsPerCol = pharmacies.length <= 1 ? 1 : Math.ceil(pharmacies.length / 2);
 
-        // Right: Pharmacy Card (x: 930..1690, w: 760)
-        ctx.save();
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.10)';
-        ctx.shadowBlur = 26;
-        ctx.shadowOffsetY = 10;
-        roundRectPath(ctx, 930, cardY, 760, cardH, 30);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.restore();
-        roundRectPath(ctx, 930, cardY, 760, cardH, 30);
-        ctx.strokeStyle = tpl.cardBorder;
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        pharmacies.forEach((ph, idx) => {
+            const col = pharmacies.length === 1 ? 0 : Math.floor(idx / rowsPerCol);
+            const row = pharmacies.length === 1 ? 0 : idx % rowsPerCol;
+            const x = pharmacies.length === 1 ? cardX + (cardW - 560) / 2 : colX[col];
+            const w = pharmacies.length === 1 ? 560 : pCardW;
+            const y = startY + row * rowStep;
 
-        roundRectPath(ctx, 980, cardY - 32, 460, 64, 32);
-        ctx.fillStyle = tpl.tabBg;
-        ctx.fill();
-        drawMedicalCross(ctx, 1024, cardY, 26, tpl.tabAccent);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `800 28px ${fontBase}`;
-        ctx.fillText(pharmacies.length > 1 ? 'NEAREST PHARMACIES' : 'NEAREST PHARMACY', 1060, cardY - 14);
+            ctx.save();
+            ctx.shadowColor = 'rgba(29, 27, 90, 0.08)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 6;
+            roundRectPath(ctx, x, y, w, pCardH, 22);
+            ctx.fillStyle = '#F2EFFB';
+            ctx.fill();
+            ctx.restore();
 
-        if (pharmacies.length === 1) {
-            const ph = pharmacies[0];
-            drawPharmacyIllustration(ctx, 1185, cardY + 66, 250, 260, tpl);
+            drawNumberTeardrop(ctx, x - 2, y + 36, idx + 1, tpl, fontBase);
 
-            ctx.textAlign = 'center';
+            const textX = x + 64;
+            const maxTextW = w - 82;
+            ctx.textBaseline = 'top';
             ctx.fillStyle = tpl.primaryDark;
-            ctx.font = `800 42px ${fontBase}`;
-            let py = wrapText(ctx, ph.name, 1310, cardY + 356, 680, 50, 2);
+            ctx.font = `800 26px ${fontBase}`;
+            let py = wrapText(ctx, ph.name, textX, y + 18, maxTextW, 32, 1);
 
-            ctx.fillStyle = '#475569';
-            ctx.font = `500 26px ${fontBase}`;
-            py = wrapText(ctx, ph.address, 1310, py + 14, 680, 35, 3);
+            ctx.fillStyle = '#334155';
+            ctx.font = `500 19px ${fontBase}`;
+            py = wrapText(ctx, ph.address, textX, py + 4, maxTextW, 24, 2);
 
             if (ph.phone) {
-                const phText = `Call: ${ph.phone}`;
-                ctx.font = `700 25px ${fontBase}`;
-                const pillW = Math.min(ctx.measureText(phText).width + 52, 520);
-                roundRectPath(ctx, 1310 - pillW / 2, py + 18, pillW, 48, 14);
-                ctx.fillStyle = tpl.accentSoft;
-                ctx.fill();
-                ctx.fillStyle = tpl.primaryDark;
-                ctx.fillText(phText, 1310, py + 28, pillW - 24);
+                ctx.fillStyle = '#334155';
+                ctx.font = `500 19px ${fontBase}`;
+                wrapText(ctx, `Call: ${ph.phone}`, textX, Math.min(py + 8, y + pCardH - 32), maxTextW, 22, 1);
             }
-            ctx.textAlign = 'left';
-        } else if (pharmacies.length === 2) {
-            drawPharmacyIllustration(ctx, 1200, cardY + 56, 220, 220, tpl);
+        });
 
-            pharmacies.forEach((ph, idx) => {
-                const startY = cardY + 305 + idx * 195;
-                if (idx === 1) {
-                    ctx.strokeStyle = '#e2e8f0';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(974, startY - 16);
-                    ctx.lineTo(1646, startY - 16);
-                    ctx.stroke();
-                }
-                roundRectPath(ctx, 974, startY, 36, 36, 10);
-                ctx.fillStyle = tpl.accentSoft;
-                ctx.fill();
-                ctx.fillStyle = tpl.primaryDark;
-                ctx.font = `800 20px ${fontBase}`;
-                ctx.fillText(String(idx + 1), 986, startY + 7);
-
-                ctx.fillStyle = tpl.primaryDark;
-                ctx.font = `800 30px ${fontBase}`;
-                let py = wrapText(ctx, ph.name, 1024, startY + 2, 620, 36, 1);
-
-                ctx.fillStyle = '#475569';
-                ctx.font = `500 22px ${fontBase}`;
-                py = wrapText(ctx, ph.address, 1024, py + 8, 620, 28, 2);
-
-                if (ph.phone) {
-                    ctx.fillStyle = tpl.accent;
-                    ctx.font = `700 22px ${fontBase}`;
-                    wrapText(ctx, `Call: ${ph.phone}`, 1024, py + 6, 620, 26, 1);
-                }
-            });
-        } else {
-            drawPharmacyIllustration(ctx, 1215, cardY + 50, 190, 195, tpl);
-
-            const pCardW = 326;
-            const pCardH = 172;
-            const pColX = [966, 1326];
-            pharmacies.forEach((ph, idx) => {
-                const col = idx % 2;
-                const row = Math.floor(idx / 2);
-                const x = pColX[col];
-                const y = cardY + 270 + row * 190;
-
-                roundRectPath(ctx, x, y, pCardW, pCardH, 16);
-                ctx.fillStyle = '#f8fafc';
-                ctx.fill();
-                ctx.strokeStyle = '#e2e8f0';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-
-                roundRectPath(ctx, x + 12, y + 12, 28, 28, 8);
-                ctx.fillStyle = tpl.accentSoft;
-                ctx.fill();
-                ctx.fillStyle = tpl.primaryDark;
-                ctx.font = `800 16px ${fontBase}`;
-                ctx.fillText(String(idx + 1), x + 21, y + 17);
-
-                ctx.fillStyle = tpl.primaryDark;
-                ctx.font = `700 21px ${fontBase}`;
-                let py = wrapText(ctx, ph.name, x + 48, y + 14, pCardW - 60, 26, 1);
-
-                ctx.fillStyle = '#475569';
-                ctx.font = `500 18px ${fontBase}`;
-                py = wrapText(ctx, ph.address, x + 12, py + 8, pCardW - 24, 22, 2);
-
-                if (ph.phone) {
-                    ctx.fillStyle = tpl.accent;
-                    ctx.font = `700 18px ${fontBase}`;
-                    wrapText(ctx, `Ph: ${ph.phone}`, x + 12, Math.min(py + 6, y + pCardH - 30), pCardW - 24, 20, 1);
-                }
-            });
-        }
-
-        renderFooter(W, H, 1055 + extraH, data, tpl, fontBase);
+        drawBottomRightStorePin(ctx, W - 170, H - 220, tpl);
+        renderFooter(W, H, H - 100, data, tpl, fontBase);
         return canvas.toDataURL('image/png');
     }
 
@@ -1921,7 +1607,7 @@ document.addEventListener('click', (e) => {
 
         return {
             doctorName: docName || (withPlaceholders ? 'Dr. Doctor Name' : ''),
-            doctorQualification: docQual || (withPlaceholders ? 'Qualification / Specialization' : ''),
+            doctorQualification: docQual || (withPlaceholders && !docName ? 'Qualification / Specialization' : ''),
             clinicName: clinicName || (withPlaceholders && !docName ? 'Clinic / Hospital Name' : ''),
             clinicContact: clinicContact || (withPlaceholders && !docName ? 'Clinic Address & Phone' : ''),
             orgName,
@@ -1938,8 +1624,7 @@ document.addEventListener('click', (e) => {
             if (val.length < 2) return 'Doctor Name must be at least 2 characters.';
             if (!/[a-zA-Z]/.test(val)) return 'Doctor Name must contain letters.';
         } else if (id === 'doctor_qualification') {
-            if (!val) return 'Qualification / Specialization is required.';
-            if (val.length < 2) return 'Qualification must be at least 2 characters.';
+            if (val && val.length < 2) return 'Qualification must be at least 2 characters.';
         } else if (id === 'clinic_name') {
             if (val && val.length < 2) return 'Clinic Name must be at least 2 characters.';
         } else if (id === 'clinic_contact') {
@@ -2116,11 +1801,6 @@ document.addEventListener('click', (e) => {
         const extraItems = pharmaciesContainer.querySelectorAll('.pharmacy-item:not(:first-child)');
         extraItems.forEach((el) => el.remove());
         refreshPharmacyLabels();
-        doctorPhotoInput.value = '';
-        doctorPhotoImg = null;
-        doctorPhotoThumb.removeAttribute('src');
-        doctorPhotoThumb.classList.add('hidden');
-        btnClearPhoto.classList.add('hidden');
         lastGeneratedMeta = { doctorName: '', pharmacyName: '', primaryPharmacyName: '' };
         hideBanner();
         updateLivePreview();

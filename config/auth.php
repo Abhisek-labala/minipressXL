@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\InvitationAdmin;
 use App\Models\User;
 
 return [
@@ -42,6 +43,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'invitation_admin' => [
+            'driver' => 'session',
+            'provider' => 'invitation_admins',
+        ],
     ],
 
     /*
@@ -65,6 +70,10 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+        'invitation_admins' => [
+            'driver' => 'eloquent',
+            'model' => InvitationAdmin::class,
         ],
 
         // 'users' => [

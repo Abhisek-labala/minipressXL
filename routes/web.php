@@ -5,6 +5,11 @@ use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminEmployeeController;
 use App\Http\Controllers\EmployeePortalController;
+use App\Http\Controllers\Invitation\Admin\InvitationAdminAuthController;
+use App\Http\Controllers\Invitation\Admin\InvitationAdminDashboardController;
+use App\Http\Controllers\Invitation\Admin\InvitationAdminEmployeeController;
+use App\Http\Controllers\Invitation\Admin\InvitationAdminLogController;
+use App\Http\Controllers\Invitation\InvitationPortalController;
 use Illuminate\Support\Facades\Route;
 
 // Employee Portal Routes
@@ -35,5 +40,37 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/logs/export', [AdminActivityLogController::class, 'export'])->name('logs.export');
         Route::get('/logs/{activityLog}/image', [AdminActivityLogController::class, 'showImage'])->name('logs.image');
+    });
+});
+
+// Invitation Portal Routes (Separate Employee & Admin Login and Panels)
+Route::prefix('invitation')->name('invitation.')->group(function () {
+    Route::get('/', [InvitationPortalController::class, 'index'])->name('verify');
+    Route::post('/verify', [InvitationPortalController::class, 'verify'])
+        ->middleware('throttle:invitation-employee-verify')
+        ->name('verify.submit');
+    Route::post('/logout', [InvitationPortalController::class, 'logout'])->name('logout');
+
+    Route::middleware('active.invitation.employee')->group(function () {
+        Route::get('/panel', [InvitationPortalController::class, 'panel'])->name('panel');
+        Route::post('/panel/log', [InvitationPortalController::class, 'storeInvitation'])->name('panel.store');
+        Route::get('/panel/my-images/{invitation}', [InvitationPortalController::class, 'showMyImage'])->name('my-image');
+    });
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/login', [InvitationAdminAuthController::class, 'showLogin'])->name('login');
+        Route::post('/login', [InvitationAdminAuthController::class, 'login'])->name('login.submit');
+
+        Route::middleware('invitation.admin')->group(function () {
+            Route::post('/logout', [InvitationAdminAuthController::class, 'logout'])->name('logout');
+            Route::get('/', [InvitationAdminDashboardController::class, 'index'])->name('dashboard');
+
+            Route::post('/employees', [InvitationAdminEmployeeController::class, 'store'])->name('employees.store');
+            Route::patch('/employees/{employee}/toggle-status', [InvitationAdminEmployeeController::class, 'toggleStatus'])
+                ->name('employees.toggle-status');
+
+            Route::get('/logs/export', [InvitationAdminLogController::class, 'export'])->name('logs.export');
+            Route::get('/logs/{invitation}/image', [InvitationAdminLogController::class, 'showImage'])->name('logs.image');
+        });
     });
 });

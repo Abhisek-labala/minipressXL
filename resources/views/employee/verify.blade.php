@@ -95,7 +95,11 @@
                         class="h-11 w-auto object-contain">
                 </a>
 
-                <nav class="flex items-center gap-6 text-sm font-semibold text-slate-600">
+                <nav class="flex items-center gap-3 text-sm font-semibold text-slate-600">
+                    <a href="{{ route('invitation.verify') }}"
+                        class="inline-flex items-center gap-1.5 rounded-xl border border-[#EC008C]/30 bg-[#fdf2f8] hover:bg-[#fce7f3] text-[#EC008C] font-bold px-3.5 py-2 text-xs sm:text-sm transition">
+                        Invitation Portal
+                    </a>
                     <a href="{{ route('admin.login') }}"
                         class="inline-flex items-center rounded-xl bg-gradient-to-r from-[#1D1B5A] to-[#EC008C] hover:opacity-95 text-white font-semibold px-4 py-2 text-xs sm:text-sm shadow-sm transition">
                         Admin Login
@@ -237,6 +241,13 @@
                                 Verify &amp; Continue
                             </button>
                         </form>
+
+                        <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span>Speaker &amp; Venue Invitations?</span>
+                            <a href="{{ route('invitation.verify') }}" class="font-bold text-[#EC008C] hover:underline">
+                                Open Invitation Portal &rarr;
+                            </a>
+                        </div>
                     </div>
                 </div>
             </section>

@@ -1,0 +1,198 @@
+<?php
+
+namespace App\Http\Controllers\Invitation;
+
+use App\Http\Controllers\Controller;
+use App\Models\Invitation;
+use App\Models\InvitationEmployee;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+class InvitationPortalController extends Controller
+{
+    public function index(Request $request): View|RedirectResponse
+    {
+        if ($request->session()->has('invitation_employee_session.id')) {
+            $employee = InvitationEmployee::find($request->session()->get('invitation_employee_session.id'));
+            if ($employee && $employee->is_active) {
+                return redirect()->route('invitation.panel');
+            }
+            $request->session()->forget('invitation_employee_session');
+        }
+
+        return view('invitation.verify');
+    }
+
+    public function verify(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'employee_id' => ['required', 'string', 'max:64'],
+        ]);
+
+        $needle = mb_strtolower(trim($validated['employee_id']));
+        $employee = InvitationEmployee::whereRaw('LOWER(employee_id) = ?', [$needle])->first();
+
+        if (! $employee) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'employee_id' => 'Invalid Invitation Employee ID. Please check and try again.',
+                ]);
+        }
+
+        if (! $employee->is_active) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'employee_id' => 'Your invitation portal account is currently deactivated. Please contact the administrator.',
+                ]);
+        }
+
+        $request->session()->put('invitation_employee_session', [
+            'id' => $employee->id,
+            'employee_id' => $employee->employee_id,
+            'full_name' => $employee->full_name,
+        ]);
+
+        return redirect()->route('invitation.panel');
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        $request->session()->forget('invitation_employee_session');
+
+        return redirect()->route('invitation.verify');
+    }
+
+    public function panel(Request $request): View
+    {
+        /** @var InvitationEmployee $employee */
+        $employee = $request->attributes->get('invitation_employee');
+
+        $activeTab = (string) $request->query('tab', '');
+        if (! in_array($activeTab, ['create', 'cards', 'history'], true)) {
+            if ($request->has('cards_page')) {
+                $activeTab = 'cards';
+            } elseif ($request->has('history_page')) {
+                $activeTab = 'history';
+            } else {
+                $activeTab = 'create';
+            }
+        }
+
+        $myCards = Invitation::where('employee_ref_id', $employee->id)
+            ->whereNotNull('image_path')
+            ->orderByDesc('created_at')
+            ->paginate(12, ['*'], 'cards_page')
+            ->withQueryString();
+
+        $myInvitations = Invitation::where('employee_ref_id', $employee->id)
+            ->orderByDesc('created_at')
+            ->paginate(15, ['*'], 'history_page')
+            ->withQueryString();
+
+        $myStats = [
+            'total_invitations' => Invitation::where('employee_ref_id', $employee->id)->count(),
+            'stored_cards' => Invitation::where('employee_ref_id', $employee->id)->whereNotNull('image_path')->count(),
+        ];
+
+        return view('invitation.panel', [
+            'employee' => $employee,
+            'activeTab' => $activeTab,
+            'myCards' => $myCards,
+            'myInvitations' => $myInvitations,
+            'myStats' => $myStats,
+        ]);
+    }
+
+    public function showMyImage(Request $request, Invitation $invitation): BinaryFileResponse
+    {
+        /** @var InvitationEmployee $employee */
+        $employee = $request->attributes->get('invitation_employee');
+
+        if ((int) $invitation->employee_ref_id !== (int) $employee->id) {
+            abort(403);
+        }
+
+        if (! $invitation->image_path || ! Storage::disk('local')->exists($invitation->image_path)) {
+            abort(404);
+        }
+
+        $fullPath = Storage::disk('local')->path($invitation->image_path);
+
+        if ($request->boolean('download')) {
+            return response()->download($fullPath, "{$invitation->formatted_invitation_id}.png", [
+                'Content-Type' => 'image/png',
+            ]);
+        }
+
+        return response()->file($fullPath, [
+            'Content-Type' => 'image/png',
+        ]);
+    }
+
+    public function storeInvitation(Request $request): JsonResponse
+    {
+        /** @var InvitationEmployee $employee */
+        $employee = $request->attributes->get('invitation_employee');
+
+        $validated = $request->validate([
+            'event_title' => ['required', 'string', 'min:2', 'max:150'],
+            'speaker_name' => ['required', 'string', 'min:2', 'max:120'],
+            'speaker_designation' => ['nullable', 'string', 'max:150'],
+            'speaker_topic' => ['nullable', 'string', 'max:200'],
+            'venue_name' => ['required', 'string', 'min:2', 'max:150'],
+            'venue_address' => ['nullable', 'string', 'max:255'],
+            'event_date' => ['required', 'string', 'min:2', 'max:60'],
+            'event_time' => ['required', 'string', 'min:2', 'max:60'],
+            'recipient_name' => ['nullable', 'string', 'max:120'],
+            'caption_text' => ['required', 'string', 'min:5', 'max:3000'],
+            'action_taken' => ['required', 'string', Rule::in(Invitation::ACTIONS)],
+            'image_data' => ['nullable', 'string', 'max:10485760'],
+            'image_path' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $imagePath = null;
+        if (! empty($validated['image_data']) && preg_match('/^data:image\/png;base64,(.+)$/', $validated['image_data'], $matches)) {
+            $binary = base64_decode($matches[1], true);
+            if ($binary !== false) {
+                $relativePath = 'invitations/'.now()->format('Y-m-d').'/'.Str::uuid().'.png';
+                Storage::disk('local')->put($relativePath, $binary);
+                $imagePath = $relativePath;
+            }
+        } elseif (! empty($validated['image_path']) && str_starts_with($validated['image_path'], 'invitations/') && Storage::disk('local')->exists($validated['image_path'])) {
+            $imagePath = $validated['image_path'];
+        }
+
+        $invitation = Invitation::create([
+            'employee_ref_id' => $employee->id,
+            'employee_id_snapshot' => $employee->employee_id,
+            'employee_name_snapshot' => $employee->full_name,
+            'event_title' => trim($validated['event_title']),
+            'speaker_name' => trim($validated['speaker_name']),
+            'speaker_designation' => isset($validated['speaker_designation']) ? trim($validated['speaker_designation']) : null,
+            'speaker_topic' => isset($validated['speaker_topic']) ? trim($validated['speaker_topic']) : null,
+            'venue_name' => trim($validated['venue_name']),
+            'venue_address' => isset($validated['venue_address']) ? trim($validated['venue_address']) : null,
+            'event_date' => trim($validated['event_date']),
+            'event_time' => trim($validated['event_time']),
+            'recipient_name' => isset($validated['recipient_name']) ? trim($validated['recipient_name']) : null,
+            'caption_text' => trim($validated['caption_text']),
+            'action_taken' => $validated['action_taken'],
+            'image_path' => $imagePath,
+            'created_at' => now(),
+        ]);
+
+        return response()->json([
+            'ok' => true,
+            'invitation_id' => $invitation->formatted_invitation_id,
+            'image_path' => $imagePath,
+        ], 201);
+    }
+}

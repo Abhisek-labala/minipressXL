@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Middleware\EnsureActiveEmployee;
+use App\Http\Middleware\EnsureActiveInvitationEmployee;
 use App\Http\Middleware\EnsureAdminInactivityTimeout;
+use App\Http\Middleware\EnsureInvitationAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active.employee' => EnsureActiveEmployee::class,
             'admin.timeout' => EnsureAdminInactivityTimeout::class,
+            'active.invitation.employee' => EnsureActiveInvitationEmployee::class,
+            'invitation.admin' => EnsureInvitationAdmin::class,
         ]);
 
         $middleware->redirectGuestsTo('/admin/login');
