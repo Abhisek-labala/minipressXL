@@ -154,9 +154,9 @@
 
             <main class="flex-1 p-4 sm:p-8">
                 @if ($activeTab === 'create')
-                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                         {{-- Left Form --}}
-                        <div class="xl:col-span-6 space-y-5">
+                        <div class="lg:col-span-5 space-y-5">
                             {{-- Program & Speaker Card --}}
                             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-4">
                                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -176,7 +176,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Event
                                             / Program Title *</label>
-                                        <input type="text" id="inv_event_title" value="Scientific CME Symposium"
+                                        <input type="text" id="inv_event_title" value=""
                                             placeholder="e.g. Scientific CME Symposium"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
@@ -185,7 +185,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Speaker
                                             Name *</label>
-                                        <input type="text" id="inv_speaker_name" value="Dr. Arvind Mehta"
+                                        <input type="text" id="inv_speaker_name" value=""
                                             placeholder="e.g. Dr. Arvind Mehta"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
@@ -194,7 +194,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Speaker
                                             Designation</label>
-                                        <input type="text" id="inv_speaker_designation" value="MD, Senior Cardiologist"
+                                        <input type="text" id="inv_speaker_designation" value=""
                                             placeholder="e.g. MD, Senior Cardiologist"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
@@ -204,7 +204,7 @@
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Session
                                             / Topic</label>
                                         <input type="text" id="inv_speaker_topic"
-                                            value="Hypertension Management & Clinical Updates"
+                                            value=""
                                             placeholder="e.g. Hypertension Management & Clinical Updates"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
@@ -233,7 +233,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Venue
                                             Name *</label>
-                                        <input type="text" id="inv_venue_name" value="Hotel Taj Residency, Grand Hall"
+                                        <input type="text" id="inv_venue_name" value=""
                                             placeholder="e.g. Hotel Taj Residency"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
@@ -242,7 +242,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Venue
                                             Address / City</label>
-                                        <input type="text" id="inv_venue_address" value="MG Road, Bengaluru"
+                                        <input type="text" id="inv_venue_address" value=""
                                             placeholder="e.g. MG Road, Bengaluru"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
@@ -251,7 +251,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Event
                                             Date *</label>
-                                        <input type="text" id="inv_event_date" value="Saturday, 20 Dec 2026"
+                                        <input type="text" id="inv_event_date" value=""
                                             placeholder="e.g. 20 Dec 2026"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
@@ -260,7 +260,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Event
                                             Time *</label>
-                                        <input type="text" id="inv_event_time" value="7:30 PM Onwards"
+                                        <input type="text" id="inv_event_time" value=""
                                             placeholder="e.g. 7:30 PM Onwards"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
@@ -301,7 +301,7 @@
                                         Copy Caption
                                     </button>
                                     <button type="button" onclick="downloadInvitationImage()"
-                                        class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#EC008C] to-[#d1007c] hover:opacity-95 text-white font-bold px-3.5 py-2.5 text-xs sm:text-sm shadow-sm shadow-[#EC008C]/25 transition cursor-pointer">
+                                        class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#EC008C] hover:opacity-95 text-white font-bold px-3.5 py-2.5 text-xs sm:text-sm shadow-sm shadow-[#EC008C]/25 transition cursor-pointer">
                                         Download PNG
                                     </button>
                                     <button type="button" onclick="printInvitationImage()"
@@ -319,7 +319,7 @@
 
                         {{-- Right Canvas Preview --}}
                         <div
-                            class="xl:col-span-6 xl:sticky xl:top-24 studio-grid rounded-3xl border border-slate-200/90 p-5 sm:p-8 flex flex-col items-center justify-center shadow-inner">
+                            class="lg:col-span-7 lg:sticky lg:top-24 studio-grid rounded-3xl border border-slate-200/90 p-5 sm:p-8 flex flex-col items-center justify-center shadow-inner">
                             <div class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
                                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                                 HD Invitation Card (1080 &times; 1350)

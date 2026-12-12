@@ -151,7 +151,7 @@
 
             @elseif ($activeTab === 'employees')
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
                         <h2 class="text-base font-extrabold text-[#1D1B5A] mb-4">Add Invitation Employee</h2>
                         <form method="POST" action="{{ route('invitation.admin.employees.store') }}" class="space-y-4">
                             @csrf
@@ -181,7 +181,7 @@
                         </form>
                     </div>
 
-                    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                         <div class="p-4 border-b border-slate-100">
                             <form method="GET" action="{{ route('invitation.admin.dashboard') }}" class="flex flex-wrap gap-2">
                                 <input type="hidden" name="tab" value="employees">
