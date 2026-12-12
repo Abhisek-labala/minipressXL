@@ -185,8 +185,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Speaker
                                             Name *</label>
-                                        <input type="text" id="inv_speaker_name" value=""
-                                            placeholder="e.g. Dr. Arvind Mehta"
+                                        <input type="text" id="inv_speaker_name" value="" placeholder="e.g. Dr. Arvind Mehta"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
@@ -203,8 +202,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Session
                                             / Topic</label>
-                                        <input type="text" id="inv_speaker_topic"
-                                            value=""
+                                        <input type="text" id="inv_speaker_topic" value=""
                                             placeholder="e.g. Hypertension Management & Clinical Updates"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
@@ -233,8 +231,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Venue
                                             Name *</label>
-                                        <input type="text" id="inv_venue_name" value=""
-                                            placeholder="e.g. Hotel Taj Residency"
+                                        <input type="text" id="inv_venue_name" value="" placeholder="e.g. Hotel Taj Residency"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
@@ -242,8 +239,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Venue
                                             Address / City</label>
-                                        <input type="text" id="inv_venue_address" value=""
-                                            placeholder="e.g. MG Road, Bengaluru"
+                                        <input type="text" id="inv_venue_address" value="" placeholder="e.g. MG Road, Bengaluru"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
@@ -251,8 +247,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Event
                                             Date *</label>
-                                        <input type="text" id="inv_event_date" value=""
-                                            placeholder="e.g. 20 Dec 2026"
+                                        <input type="text" id="inv_event_date" value="" placeholder="e.g. 20 Dec 2026"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
@@ -260,8 +255,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Event
                                             Time *</label>
-                                        <input type="text" id="inv_event_time" value=""
-                                            placeholder="e.g. 7:30 PM Onwards"
+                                        <input type="text" id="inv_event_time" value="" placeholder="e.g. 7:30 PM Onwards"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
@@ -446,14 +440,44 @@
             }
         }
 
-        function copyTextValue(text, btn) {
-            navigator.clipboard.writeText(text).then(() => {
-                if (btn) {
-                    const orig = btn.textContent;
-                    btn.textContent = 'Copied!';
-                    setTimeout(() => { btn.textContent = orig; }, 1800);
+        function writeToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+            }
+            return fallbackCopy(text);
+        }
+
+        function fallbackCopy(text) {
+            return new Promise((resolve, reject) => {
+                const ta = document.createElement('textarea');
+                ta.value = text || '';
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '-9999px';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                try {
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    if (ok) resolve();
+                    else reject(new Error('execCommand copy failed'));
+                } catch (err) {
+                    document.body.removeChild(ta);
+                    reject(err);
                 }
             });
+        }
+
+        function copyTextValue(text, btn) {
+                writeToClipboard(text).then(() => {
+                    if (btn) {
+                        const orig = btn.textContent;
+                        btn.textContent = 'Copied!';
+                        setTimeout(() => { btn.textContent = orig; }, 1800);
+                    }
+            }).catch((err) => console.error('Copy failed:', err));
         }
 
         @if ($activeTab === 'create')
@@ -832,18 +856,18 @@
 
             function copyCaption() {
                 const btn = document.getElementById('btn-copy-caption');
-                navigator.clipboard.writeText(fields.captionText.value).then(() => {
-                    if (btn) {
-                        const orig = btn.textContent;
-                        btn.textContent = 'Copied!';
-                        setTimeout(() => { btn.textContent = orig; }, 1800);
-                    }
-                    const msgEl = document.getElementById('inv_status_msg');
-                    msgEl.textContent = 'Caption copied to clipboard! Ready to paste.';
-                    msgEl.classList.remove('hidden', 'text-rose-700');
-                    msgEl.classList.add('text-emerald-700');
-                    persistInvitation('Copied');
-                });
+                    writeToClipboard(fields.captionText.value).then(() => {
+                        if (btn) {
+                            const orig = btn.textContent;
+                            btn.textContent = 'Copied!';
+                            setTimeout(() => { btn.textContent = orig; }, 1800);
+                        }
+                        const msgEl = document.getElementById('inv_status_msg');
+                        msgEl.textContent = 'Caption copied to clipboard! Ready to paste.';
+                        msgEl.classList.remove('hidden', 'text-rose-700');
+                        msgEl.classList.add('text-emerald-700');
+                        persistInvitation('Copied');
+                }).catch((err) => console.error('Copy failed:', err));
             }
 
             function downloadInvitationImage() {

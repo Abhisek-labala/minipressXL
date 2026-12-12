@@ -362,13 +362,38 @@ function toggleInvAdminSidebar(open) {
 }
 
 function copyAdminCaption(text, btn) {
-    navigator.clipboard.writeText(text).then(() => {
+    const fallback = () => new Promise((resolve, reject) => {
+        const ta = document.createElement('textarea');
+        ta.value = text || '';
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) resolve();
+            else reject(new Error('execCommand copy failed'));
+        } catch (err) {
+            document.body.removeChild(ta);
+            reject(err);
+        }
+    });
+
+    const op = (navigator.clipboard && window.isSecureContext)
+        ? navigator.clipboard.writeText(text).catch(fallback)
+        : fallback();
+
+    op.then(() => {
         if (btn) {
             const orig = btn.textContent;
             btn.textContent = 'Copied!';
             setTimeout(() => { btn.textContent = orig; }, 1800);
         }
-    });
+    }).catch((err) => console.error('Copy failed:', err));
 }
 </script>
 @endpush
