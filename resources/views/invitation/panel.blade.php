@@ -51,7 +51,7 @@
 
         {{-- Left Sidebar --}}
         <aside id="inv-sidebar"
-            class="fixed inset-y-0 left-0 z-40 w-64 bg-gradient-to-b from-[#1D1B5A] to-[#13113d] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-200 ease-in-out shrink-0 shadow-xl">
+            class="fixed inset-y-0 left-0 z-40 w-64 bg-[#1D1B5A] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-200 ease-in-out shrink-0 shadow-xl">
             <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
                 <div class="bg-white rounded-xl px-3 py-2.5 shadow-sm w-full flex items-center justify-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#EC008C]"></span>
@@ -66,7 +66,7 @@
                 <p class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Workspace</p>
 
                 <a href="{{ route('invitation.panel', ['tab' => 'create']) }}"
-                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ $activeTab === 'create' ? 'bg-gradient-to-r from-[#EC008C] to-[#d1007c] text-white shadow-md shadow-[#EC008C]/25' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ $activeTab === 'create' ? 'bg-[#EC008C] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                     </svg>
@@ -74,7 +74,7 @@
                 </a>
 
                 <a href="{{ route('invitation.panel', ['tab' => 'cards']) }}"
-                    class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ $activeTab === 'cards' ? 'bg-gradient-to-r from-[#EC008C] to-[#d1007c] text-white shadow-md shadow-[#EC008C]/25' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+                    class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ $activeTab === 'cards' ? 'bg-[#EC008C] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
@@ -90,7 +90,7 @@
                 </a>
 
                 <a href="{{ route('invitation.panel', ['tab' => 'history']) }}"
-                    class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ $activeTab === 'history' ? 'bg-gradient-to-r from-[#EC008C] to-[#d1007c] text-white shadow-md shadow-[#EC008C]/25' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+                    class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ $activeTab === 'history' ? 'bg-[#EC008C] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
