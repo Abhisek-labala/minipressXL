@@ -90,13 +90,8 @@
         <header class="relative z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
                 <a href="{{ route('invitation.verify') }}" class="flex items-center gap-3">
-                    <div
-                        class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1D1B5A] to-[#EC008C] flex items-center justify-center text-white shadow-sm">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-10 w-auto object-contain">
+                    <span class="h-6 w-px bg-slate-200 hidden sm:block"></span>
                     <div>
                         <span class="text-base font-extrabold text-[#1D1B5A] tracking-tight">Invitation <span
                                 class="text-[#EC008C]">Studio</span></span>
@@ -148,10 +143,13 @@
                 <div class="lg:col-span-5 card-3d-stage">
                     <div class="card-3d bg-white/95 backdrop-blur-xl rounded-3xl border border-white/80 p-6 sm:p-8 max-w-md mx-auto w-full">
                         <div class="mb-6">
-                            <span
-                                class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#1D1B5A]/10 text-[#1D1B5A]">
-                                Employee Sign In
-                            </span>
+                            <div class="flex items-center justify-between gap-3">
+                                <span
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#1D1B5A]/10 text-[#1D1B5A]">
+                                    Employee Sign In
+                                </span>
+                                <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-9 w-auto object-contain">
+                            </div>
                             <h2 class="mt-3 text-2xl font-extrabold text-[#1D1B5A] tracking-tight">Enter Invitation Panel
                             </h2>
                             <p class="mt-1 text-sm text-slate-500">Verify your Invitation Employee ID to start creating

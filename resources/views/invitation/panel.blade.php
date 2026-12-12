@@ -53,9 +53,10 @@
         <aside id="inv-sidebar"
             class="fixed inset-y-0 left-0 z-40 w-64 bg-[#1D1B5A] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-200 ease-in-out shrink-0 shadow-xl">
             <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
-                <div class="bg-white rounded-xl px-3 py-2.5 shadow-sm w-full flex items-center justify-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#EC008C]"></span>
-                    <span class="text-sm font-extrabold tracking-tight text-[#1D1B5A]">INVITATION <span
+                <div class="bg-white rounded-xl px-3 py-2 shadow-sm w-full flex items-center justify-center gap-2">
+                    <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-9 w-auto object-contain">
+                    <span class="h-6 w-px bg-slate-200"></span>
+                    <span class="text-xs font-extrabold tracking-tight text-[#1D1B5A]">INVITATION <span
                             class="text-[#EC008C]">STUDIO</span></span>
                 </div>
                 <button type="button" onclick="toggleInvSidebar(false)"
@@ -462,6 +463,13 @@
             const canvas = document.getElementById('invitation-canvas');
             const ctx = canvas.getContext('2d');
             let speakerPhotoImg = null;
+            const evonileLogoImg = new Image();
+            evonileLogoImg.src = @json(asset('images/evonile-logo.svg'));
+            let evonileLogoLoaded = false;
+            evonileLogoImg.onload = () => {
+                evonileLogoLoaded = true;
+                renderInvitationCard();
+            };
             let captionManuallyEdited = false;
             let lastSavedPath = null;
 
@@ -587,6 +595,12 @@
                 barGrad.addColorStop(1, '#D4AF6A');
                 ctx.fillStyle = barGrad;
                 ctx.fill();
+
+                if (evonileLogoLoaded) {
+                    const logoH = 66;
+                    const logoW = (evonileLogoImg.width / evonileLogoImg.height) * logoH;
+                    ctx.drawImage(evonileLogoImg, 96, 98, logoW, logoH);
+                }
 
                 ctx.textAlign = 'center';
 

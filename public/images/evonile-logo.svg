@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 120" width="280" height="120" role="img" aria-label="Evonile — Where potential peaks">
+  <!-- Tilted Diamond Dot-Matrix Brand Mark -->
+  <g transform="translate(140, 28)">
+    <circle cx="0" cy="-21" r="4.2" fill="#EC008C"/>
+    <circle cx="-10" cy="-14" r="4.2" fill="#1D1B5A"/>
+    <circle cx="10" cy="-14" r="4.2" fill="#1D1B5A"/>
+    <circle cx="-19" cy="-7" r="4.2" fill="#EC008C"/>
+    <circle cx="0" cy="-7" r="4.2" fill="#1D1B5A"/>
+    <circle cx="19" cy="-7" r="4.2" fill="#EC008C"/>
+    <circle cx="-10" cy="0" r="4.2" fill="#1D1B5A"/>
+    <circle cx="10" cy="0" r="4.2" fill="#1D1B5A"/>
+    <circle cx="0" cy="7" r="4.2" fill="#1D1B5A"/>
+    <circle cx="-10" cy="14" r="3.6" fill="#EC008C"/>
+    <circle cx="10" cy="14" r="3.6" fill="#1D1B5A"/>
+    <circle cx="0" cy="21" r="3.6" fill="#1D1B5A"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="140" y="88" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="38" letter-spacing="-0.8" fill="#1D1B5A">Evonile</text>
+  <!-- Tagline -->
+  <text x="140" y="108" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-weight="500" font-size="13" letter-spacing="0.2" fill="#334155">Where potential peaks</text>
+</svg>

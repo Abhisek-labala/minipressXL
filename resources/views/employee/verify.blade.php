@@ -91,8 +91,11 @@
         <header class="relative z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-2.5 flex items-center justify-between gap-4">
                 <a href="{{ route('employee.verify') }}" class="flex items-center gap-3">
-                    <img src="{{ asset('images/minipress-logo.svg') }}" alt="Minipress XL"
+                    <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile"
                         class="h-11 w-auto object-contain">
+                    <span class="h-7 w-px bg-slate-200 hidden sm:block"></span>
+                    <img src="{{ asset('images/minipress-logo.svg') }}" alt="Minipress XL"
+                        class="h-10 w-auto object-contain hidden sm:block">
                 </a>
 
                 <nav class="flex items-center gap-3 text-sm font-semibold text-slate-600">
