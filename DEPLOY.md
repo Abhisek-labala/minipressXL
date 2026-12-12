@@ -1,11 +1,11 @@
 # Deploying to DigitalOcean
 
-This guide covers deploying the **Minipress XL — Doctor & Pharmacy Promotional Image Generator Portal** (Laravel 12 + PostgreSQL + Blade + Vite) to a **DigitalOcean Droplet (Ubuntu 24.04 LTS)** with Nginx, PHP-FPM, PostgreSQL, and free HTTPS via Let's Encrypt.
+This guide covers deploying the **Minipress XL — Doctor & Pharmacy Promotional Image Generator Portal** (Laravel 12 + PostgreSQL + Blade + Vite) to a **DigitalOcean Droplet (Ubuntu 24.04 / 26.04 LTS)** with Nginx, PHP-FPM, PostgreSQL, and free HTTPS via Let's Encrypt.
 
 ---
 
 ## 1. Create Droplet & Point Domain
-1. In DigitalOcean, create an **Ubuntu 24.04 (LTS)** Droplet (recommended minimum: **2 GB RAM / 1 vCPU** for smooth Composer/Vite builds and PostgreSQL).
+1. In DigitalOcean, create an **Ubuntu 24.04 / 26.04 (LTS)** Droplet (recommended minimum: **2 GB RAM / 1 vCPU** for smooth Composer/Vite builds and PostgreSQL).
 2. Point your domain's DNS `A` record (e.g., `promo.yourdomain.com`) to the Droplet's public IPv4 address.
 3. SSH into your Droplet:
    ```bash
@@ -14,18 +14,16 @@ This guide covers deploying the **Minipress XL — Doctor & Pharmacy Promotional
 
 ---
 
-## 2. Install Nginx, PHP 8.3, Composer, Node.js & PostgreSQL
+## 2. Install Nginx, PHP, Composer, Node.js & PostgreSQL
 
 ```bash
 apt update && apt upgrade -y
 
 # Install Nginx, Git, Unzip, Certbot
-apt install -y nginx git unzip curl software-properties-common certbot python3-certbot-nginx
+apt install -y nginx git unzip curl certbot python3-certbot-nginx
 
-# Install PHP 8.3 and required Laravel + PostgreSQL + GD + Zip extensions
-add-apt-repository -y ppa:ondrej/php
-apt update
-apt install -y php8.3-fpm php8.3-cli php8.3-pgsql php8.3-mbstring php8.3-xml php8.3-curl php8.3-zip php8.3-gd php8.3-bcmath
+# Install PHP-FPM and required Laravel + PostgreSQL + GD + Zip extensions
+apt install -y php-fpm php-cli php-pgsql php-mbstring php-xml php-curl php-zip php-gd php-bcmath
 
 # Install Composer
 curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
@@ -44,7 +42,7 @@ apt install -y postgresql postgresql-contrib
 
 ```bash
 sudo -u postgres psql <<'SQL'
-CREATE USER doctor_retail_user WITH PASSWORD 'CHANGE_TO_STRONG_PASSWORD';
+CREATE USER doctor_retail_user WITH PASSWORD 'MiniPressXl@2026Image';
 CREATE DATABASE doctor_retail OWNER doctor_retail_user;
 GRANT ALL PRIVILEGES ON DATABASE doctor_retail TO doctor_retail_user;
 SQL
@@ -134,7 +132,7 @@ Create `/etc/nginx/sites-available/doctor_retail`:
 ```nginx
 server {
     listen 80;
-    server_name promo.yourdomain.com;
+    server_name 139.59.66.189;
     root /var/www/doctor_retail/public;
 
     index index.php;
@@ -154,7 +152,7 @@ server {
     error_page 404 /index.php;
 
     location ~ \.php$ {
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/run/php/php-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
     }
@@ -199,7 +197,7 @@ php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
-systemctl reload php8.3-fpm
+systemctl reload php*-fpm
 ```
 
 ---
