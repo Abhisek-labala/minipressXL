@@ -55,7 +55,7 @@
         <div id="tilt-card" class="card-3d bg-white/95 backdrop-blur-xl rounded-3xl border border-white/60 p-6 sm:p-8">
             <div class="text-center mb-6 card-3d-pop">
                 <div class="inline-block bg-white rounded-2xl px-4 py-2 shadow-md shadow-[#1D1B5A]/10 border border-slate-100 mb-3">
-                    <img src="{{ asset('images/minipress-logo.svg') }}" alt="Minipress XL" class="h-14 w-auto mx-auto object-contain">
+                    <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-14 w-auto mx-auto object-contain">
                 </div>
                 <h1 class="text-2xl font-extrabold text-[#1D1B5A] tracking-tight">Administrator Login</h1>
                 <p class="text-sm text-slate-500 mt-1">Sign in to manage employees and view activity reports.</p>
