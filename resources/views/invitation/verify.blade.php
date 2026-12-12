@@ -89,15 +89,8 @@
         {{-- Top Navigation Bar --}}
         <header class="relative z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
-                <a href="{{ route('invitation.verify') }}" class="flex items-center gap-3">
-                    <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-10 w-auto object-contain">
-                    <span class="h-6 w-px bg-slate-200 hidden sm:block"></span>
-                    <div>
-                        <span class="text-base font-extrabold text-[#1D1B5A] tracking-tight">Invitation <span
-                                class="text-[#EC008C]">Studio</span></span>
-                        <span class="hidden sm:block text-[11px] font-semibold text-slate-400">Speaker &amp; Venue
-                            Invitations</span>
-                    </div>
+                <a href="{{ route('invitation.verify') }}" class="flex items-center">
+                    <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-14 sm:h-16 w-auto object-contain">
                 </a>
 
                 <nav class="flex items-center gap-3">
@@ -148,7 +141,7 @@
                                     class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#1D1B5A]/10 text-[#1D1B5A]">
                                     Employee Sign In
                                 </span>
-                                <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-9 w-auto object-contain">
+                                <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-12 w-auto object-contain">
                             </div>
                             <h2 class="mt-3 text-2xl font-extrabold text-[#1D1B5A] tracking-tight">Enter Invitation Panel
                             </h2>

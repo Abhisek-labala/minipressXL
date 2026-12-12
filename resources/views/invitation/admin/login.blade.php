@@ -54,14 +54,14 @@
     <div class="card-3d-stage relative z-10 w-full max-w-md">
         <div class="card-3d bg-white/95 backdrop-blur-xl rounded-3xl border border-white/60 p-6 sm:p-8">
             <div class="text-center mb-6">
-                <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1D1B5A] to-[#EC008C] flex items-center justify-center text-white shadow-lg shadow-[#EC008C]/25 mb-3">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
+                <div class="inline-block bg-white rounded-2xl px-4 py-2 shadow-md shadow-[#1D1B5A]/10 border border-slate-100 mb-3">
+                    <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-14 w-auto mx-auto object-contain">
                 </div>
-                <span class="inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-pink-50 text-[#EC008C]">
-                    Invitation Admin
-                </span>
+                <div>
+                    <span class="inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-pink-50 text-[#EC008C]">
+                        Invitation Admin
+                    </span>
+                </div>
                 <h1 class="mt-2 text-2xl font-extrabold text-[#1D1B5A] tracking-tight">Administrator Login</h1>
                 <p class="text-sm text-slate-500 mt-1">Manage invitation employees, speaker logs, and card gallery.</p>
             </div>

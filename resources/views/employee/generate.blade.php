@@ -63,9 +63,9 @@
     <aside id="emp-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#1D1B5A] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-200 ease-in-out shrink-0">
         <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
             <div class="bg-white rounded-xl px-3 py-2 shadow-sm w-full flex items-center justify-center gap-2.5">
-                <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-10 w-auto object-contain">
-                <span class="h-7 w-px bg-slate-200"></span>
-                <img src="{{ asset('images/minipress-logo.svg') }}" alt="Minipress XL" class="h-9 w-auto object-contain">
+                <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-12 w-auto object-contain">
+                <span class="h-8 w-px bg-slate-200"></span>
+                <img src="{{ asset('images/minipress-logo.svg') }}" alt="Minipress XL" class="h-10 w-auto object-contain">
             </div>
             <button type="button" onclick="toggleEmpSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1 cursor-pointer shrink-0">&times;</button>
         </div>

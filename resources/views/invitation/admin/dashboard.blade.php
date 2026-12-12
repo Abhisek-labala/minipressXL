@@ -15,11 +15,12 @@
 
 @section('content')
 <div class="min-h-screen bg-slate-100 flex">
-    <aside class="w-64 bg-gradient-to-b from-[#1D1B5A] to-[#13113d] text-slate-200 flex flex-col shrink-0 hidden lg:flex sticky top-0 h-screen shadow-xl">
+    <aside class="w-64 bg-[#1D1B5A] text-slate-200 flex flex-col shrink-0 hidden lg:flex sticky top-0 h-screen shadow-xl">
         <div class="p-4 border-b border-white/10">
-            <div class="bg-white rounded-xl px-3 py-2.5 text-center flex items-center justify-center gap-2 shadow-sm">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#EC008C]"></span>
-                <span class="text-sm font-extrabold tracking-tight text-[#1D1B5A]">INVITATION <span class="text-[#EC008C]">ADMIN</span></span>
+            <div class="bg-white rounded-xl px-3 py-2 flex items-center justify-center gap-2 shadow-sm">
+                <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-11 w-auto object-contain">
+                <span class="h-7 w-px bg-slate-200"></span>
+                <span class="text-xs font-extrabold tracking-tight text-[#1D1B5A]">ADMIN</span>
             </div>
         </div>
 
