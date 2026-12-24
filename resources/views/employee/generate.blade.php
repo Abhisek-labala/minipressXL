@@ -63,7 +63,7 @@
     <aside id="emp-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#1D1B5A] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-200 ease-in-out shrink-0">
         <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
             <div class="bg-white rounded-xl px-3 py-2 shadow-sm w-full flex items-center justify-center">
-                <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-12 w-auto object-contain">
+                <img src="{{ asset('images/evonil_logo.png') }}" alt="Evonile" class="h-12 w-auto object-contain">
             </div>
             <button type="button" onclick="toggleEmpSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1 cursor-pointer shrink-0">&times;</button>
         </div>
@@ -172,6 +172,47 @@
                                     <span class="w-4 h-3 rounded-xs border-2 border-current"></span>
                                     Landscape (Wide)
                                 </button>
+                            </div>
+                        </div>
+
+                        {{-- Brand Logos Multi-Select Dropdown (Max 3) --}}
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Brand Logos</span>
+                                <span id="brand-logo-count" class="text-[11px] font-semibold text-[#EC008C]">1 / 3 selected</span>
+                            </div>
+                            <div class="relative" id="brand-dropdown-wrapper">
+                                <button type="button" id="brand-dropdown-btn"
+                                    class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white hover:border-[#EC008C]/60 px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 focus:outline-none transition cursor-pointer">
+                                    <span id="brand-dropdown-label" class="truncate text-left font-medium">
+                                        {{ optional($brandLogos->firstWhere('id', $defaultBrandId))->name ?? 'Select Brand Logos' }}
+                                    </span>
+                                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+
+                                <div id="brand-dropdown-menu"
+                                    class="hidden absolute left-0 right-0 mt-1.5 z-30 rounded-xl border border-slate-200 bg-white shadow-xl py-1.5 max-h-60 overflow-y-auto">
+                                    @forelse ($brandLogos as $brandLogo)
+                                        <label class="flex items-center gap-3 px-3.5 py-2 hover:bg-slate-50 cursor-pointer select-none">
+                                            <input type="checkbox"
+                                                name="brand_logo_ids[]"
+                                                value="{{ $brandLogo->id }}"
+                                                data-brand-name="{{ $brandLogo->name }}"
+                                                @checked($brandLogo->id === $defaultBrandId)
+                                                class="brand-logo-checkbox h-4 w-4 rounded border-slate-300 text-[#EC008C] focus:ring-[#EC008C]">
+                                            <img src="{{ $brandLogo->image_url }}" alt="{{ $brandLogo->name }}"
+                                                class="h-6 w-12 object-contain shrink-0 bg-white rounded border border-slate-100 p-0.5">
+                                            <span class="text-sm font-medium text-slate-800 truncate">{{ $brandLogo->name }}</span>
+                                        </label>
+                                    @empty
+                                        <div class="px-3.5 py-2.5 text-xs text-slate-500">No active brand logos configured.</div>
+                                    @endforelse
+                                    <div class="px-3.5 pt-1.5 pb-1 border-t border-slate-100 text-[11px] text-slate-400">
+                                        Select up to 3 brand logos to display on the poster.
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -289,7 +330,6 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <div>
                         <h2 class="text-base font-bold text-slate-900">Live Poster Preview</h2>
-                        <p id="preview-dimensions-label" class="text-xs text-slate-500">High-resolution 1240&times;1754 PNG &bull; Print-ready for A5 / A4</p>
                     </div>
 
                     <div class="flex items-center gap-2.5">
@@ -570,19 +610,144 @@ document.addEventListener('click', (e) => {
     let lastFormData = null;
     let lastGeneratedMeta = { doctorName: '', pharmacyName: '', primaryPharmacyName: '' };
 
-    const brandLogoImg = new Image();
-    brandLogoImg.src = "{{ asset('images/minipress-logo.svg') }}";
-    let brandLogoLoaded = false;
-    const brandLogoReady = new Promise((resolve) => {
-        brandLogoImg.onload = () => {
-            brandLogoLoaded = true;
+    const brandLogoCatalog = @json($brandLogoCatalog);
+    const defaultBrandLogoId = @json($defaultBrandId);
+    const MAX_BRAND_LOGOS = 3;
+
+    function computeLogoCrop(img) {
+        try {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            if (!w || !h || w > 2500 || h > 2500) return null;
+            const off = document.createElement('canvas');
+            off.width = w;
+            off.height = h;
+            const octx = off.getContext('2d', { willReadFrequently: true });
+            if (!octx) return null;
+            octx.drawImage(img, 0, 0, w, h);
+            const data = octx.getImageData(0, 0, w, h).data;
+            let minX = w, minY = h, maxX = -1, maxY = -1;
+            for (let y = 0; y < h; y++) {
+                const rowOffset = y * w * 4;
+                for (let x = 0; x < w; x++) {
+                    const i = rowOffset + x * 4;
+                    const a = data[i + 3];
+                    if (a > 12 && (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245)) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            if (maxX <= minX || maxY <= minY) return null;
+            return { sx: minX, sy: minY, sw: maxX - minX + 1, sh: maxY - minY + 1 };
+        } catch (_) {
+            return null;
+        }
+    }
+
+    const brandLogoAssets = new Map();
+    const brandLogoReady = Promise.all(brandLogoCatalog.map((item) => new Promise((resolve) => {
+        const img = new Image();
+        const entry = { ...item, img, loaded: false, crop: null };
+        img.onload = () => {
+            entry.loaded = true;
+            entry.crop = computeLogoCrop(img);
             resolve(true);
             if (typeof updateLivePreview === 'function') updateLivePreview();
         };
-        brandLogoImg.onerror = () => resolve(false);
+        img.onerror = () => resolve(false);
+        img.src = item.image_url;
+        brandLogoAssets.set(String(item.id), entry);
+    })));
+
+    const brandDropdownWrapper = document.getElementById('brand-dropdown-wrapper');
+    const brandDropdownBtn = document.getElementById('brand-dropdown-btn');
+    const brandDropdownMenu = document.getElementById('brand-dropdown-menu');
+    const brandDropdownLabel = document.getElementById('brand-dropdown-label');
+    const brandLogoCount = document.getElementById('brand-logo-count');
+    const brandCheckboxes = Array.from(document.querySelectorAll('.brand-logo-checkbox'));
+
+    function getSelectedBrandLogos() {
+        return brandCheckboxes
+            .filter((cb) => cb.checked)
+            .slice(0, MAX_BRAND_LOGOS)
+            .map((cb) => brandLogoAssets.get(String(cb.value)))
+            .filter(Boolean);
+    }
+
+    function syncBrandDropdownUI() {
+        const checked = brandCheckboxes.filter((cb) => cb.checked);
+        const atLimit = checked.length >= MAX_BRAND_LOGOS;
+
+        brandCheckboxes.forEach((cb) => {
+            cb.disabled = atLimit && !cb.checked;
+            const row = cb.closest('label');
+            if (row) {
+                row.classList.toggle('opacity-50', cb.disabled);
+                row.classList.toggle('cursor-not-allowed', cb.disabled);
+            }
+        });
+
+        if (brandLogoCount) {
+            brandLogoCount.textContent = `${checked.length} / ${MAX_BRAND_LOGOS} selected`;
+        }
+        if (brandDropdownLabel) {
+            brandDropdownLabel.textContent = checked.length > 0
+                ? checked.map((cb) => cb.dataset.brandName).join(', ')
+                : 'Select Brand Logos (optional)';
+        }
+    }
+
+    if (brandDropdownBtn && brandDropdownMenu) {
+        brandDropdownBtn.addEventListener('click', () => {
+            brandDropdownMenu.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+            if (brandDropdownWrapper && !brandDropdownWrapper.contains(e.target)) {
+                brandDropdownMenu.classList.add('hidden');
+            }
+        });
+    }
+
+    brandCheckboxes.forEach((cb) => {
+        cb.addEventListener('change', () => {
+            const checked = brandCheckboxes.filter((el) => el.checked);
+            if (checked.length > MAX_BRAND_LOGOS) {
+                cb.checked = false;
+            }
+            syncBrandDropdownUI();
+            if (typeof updateLivePreview === 'function') updateLivePreview();
+        });
+    });
+
+    syncBrandDropdownUI();
+
+    const evonileLogoImg = new Image();
+    let evonileLogoLoaded = false;
+    const evonileLogoReady = new Promise((resolve) => {
+        evonileLogoImg.onload = () => {
+            evonileLogoLoaded = true;
+            resolve(true);
+            if (typeof updateLivePreview === 'function') updateLivePreview();
+        };
+        evonileLogoImg.onerror = () => resolve(false);
+        evonileLogoImg.src = "{{ asset('images/evonil_logo.png') }}";
     });
 
     function drawEvonileLogo(c, cx, topY, tpl) {
+        if (evonileLogoLoaded && evonileLogoImg.width > 0 && evonileLogoImg.height > 0) {
+            c.save();
+            const maxW = 210;
+            const maxH = 156;
+            const scale = Math.min(maxW / evonileLogoImg.width, maxH / evonileLogoImg.height);
+            const drawW = evonileLogoImg.width * scale;
+            const drawH = evonileLogoImg.height * scale;
+            c.drawImage(evonileLogoImg, cx - drawW / 2, topY, drawW, drawH);
+            c.restore();
+            return;
+        }
         c.save();
         // Tilted 3x3 diamond dot-matrix mark
         const dotCoords = [
@@ -621,46 +786,96 @@ document.addEventListener('click', (e) => {
         c.restore();
     }
 
-    function drawBrandLogoClean(c, x, y, w, h) {
-        if (!brandLogoLoaded) return false;
-        c.save();
-        const scale = Math.min(w / brandLogoImg.width, h / brandLogoImg.height);
-        const drawW = brandLogoImg.width * scale;
-        const drawH = brandLogoImg.height * scale;
-        c.drawImage(
-            brandLogoImg,
-            x + (w - drawW) / 2,
-            y + (h - drawH) / 2,
-            drawW,
-            drawH
-        );
-        c.restore();
-        return true;
+    function drawSingleBrandLogo(c, entry, x, y, w, h, tpl) {
+        if (entry && entry.loaded && entry.img.width > 0 && entry.img.height > 0) {
+            c.save();
+            const sx = entry.crop ? entry.crop.sx : 0;
+            const sy = entry.crop ? entry.crop.sy : 0;
+            const sw = entry.crop ? entry.crop.sw : entry.img.width;
+            const sh = entry.crop ? entry.crop.sh : entry.img.height;
+            const scale = Math.min(w / sw, h / sh);
+            const drawW = sw * scale;
+            const drawH = sh * scale;
+            c.drawImage(
+                entry.img,
+                sx,
+                sy,
+                sw,
+                sh,
+                x + (w - drawW) / 2,
+                y + (h - drawH) / 2,
+                drawW,
+                drawH
+            );
+            c.restore();
+            return true;
+        }
+        if (entry && entry.name) {
+            c.save();
+            c.fillStyle = tpl.primaryDark;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.font = '800 34px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+            c.fillText(entry.name, x + w / 2, y + h / 2, w);
+            c.restore();
+            return true;
+        }
+        return false;
     }
 
-    function drawBrandLogoBadge(c, x, y, w, h, tpl) {
-        return drawBrandLogoClean(c, x, y, w, h);
+    function drawSelectedBrandLogos(c, W, orientation, tpl) {
+        const selected = getSelectedBrandLogos();
+        if (selected.length === 0) return;
+
+        if (orientation === 'portrait') {
+            if (selected.length === 1) {
+                drawSingleBrandLogo(c, selected[0], W - 460, 72, 392, 160, tpl);
+            } else if (selected.length === 2) {
+                drawSingleBrandLogo(c, selected[0], W - 430, 64, 360, 128, tpl);
+                drawSingleBrandLogo(c, selected[1], W - 430, 208, 360, 120, tpl);
+            } else {
+                drawSingleBrandLogo(c, selected[0], W - 430, 40, 360, 102, tpl);
+                drawSingleBrandLogo(c, selected[1], W - 430, 152, 360, 102, tpl);
+                drawSingleBrandLogo(c, selected[2], W - 430, 264, 360, 102, tpl);
+            }
+            return;
+        }
+
+        // Landscape
+        if (selected.length === 1) {
+            drawSingleBrandLogo(c, selected[0], W - 460, 52, 392, 150, tpl);
+        } else {
+            const areaX = W - 660;
+            const areaW = 596;
+            const gap = 20;
+            const slotW = (areaW - gap * (selected.length - 1)) / selected.length;
+            selected.forEach((entry, idx) => {
+                drawSingleBrandLogo(c, entry, areaX + idx * (slotW + gap), 56, slotW, 130, tpl);
+            });
+        }
     }
 
     orientationButtons.forEach((btn) => {
         btn.addEventListener('click', async () => {
-            activeOrientation = btn.dataset.orientation;
+            activeOrientation = btn.dataset.orientation || 'portrait';
             orientationButtons.forEach((b) => {
                 const selected = b.dataset.orientation === activeOrientation;
                 b.className = selected
                     ? 'orientation-btn flex items-center justify-center gap-2 rounded-xl border-2 border-[#EC008C] bg-[#fdf2f8] px-3 py-2 text-xs font-semibold text-[#1D1B5A] transition cursor-pointer'
                     : 'orientation-btn flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition cursor-pointer';
             });
-            printPageStyle.textContent = `@page { size: A5 ${activeOrientation}; margin: 6mm; }`;
-            previewDimensionsLabel.textContent = activeOrientation === 'landscape'
-                ? 'High-resolution 1754×1240 Landscape PNG • Print-ready'
-                : 'High-resolution 1240×1754 Portrait PNG • Print-ready for A5 / A4';
-
-            if (lastFormData) {
-                generatedDataUrl = await renderCanvas(lastFormData);
-                previewImg.src = generatedDataUrl;
+            if (printPageStyle) {
+                printPageStyle.textContent = `@page { size: A5 ${activeOrientation}; margin: 6mm; }`;
             }
-            if (typeof updateLivePreview === 'function') updateLivePreview();
+            if (previewDimensionsLabel) {
+                previewDimensionsLabel.textContent = activeOrientation === 'landscape'
+                    ? 'High-resolution 1754×1240 Landscape PNG • Print-ready'
+                    : 'High-resolution 1240×1754 Portrait PNG • Print-ready for A5 / A4';
+            }
+
+            if (typeof updateLivePreview === 'function') {
+                await updateLivePreview();
+            }
         });
     });
 
@@ -679,6 +894,8 @@ document.addEventListener('click', (e) => {
         statusBanner.classList.add('hidden');
     }
 
+    const MAX_PHARMACIES = 6;
+
     function refreshPharmacyLabels() {
         const items = pharmaciesContainer.querySelectorAll('.pharmacy-item');
         items.forEach((item, idx) => {
@@ -687,12 +904,22 @@ document.addEventListener('click', (e) => {
             const removeBtn = item.querySelector('.btn-remove-pharmacy');
             removeBtn.classList.toggle('hidden', items.length === 1);
         });
+        const atMax = items.length >= MAX_PHARMACIES;
+        btnAddPharmacy.disabled = atMax;
+        btnAddPharmacy.classList.toggle('opacity-50', atMax);
+        btnAddPharmacy.classList.toggle('cursor-not-allowed', atMax);
+        btnAddPharmacy.classList.toggle('cursor-pointer', !atMax);
+        btnAddPharmacy.title = atMax ? 'Maximum 6 pharmacies allowed' : '';
     }
 
     btnAddPharmacy.addEventListener('click', () => {
         const items = pharmaciesContainer.querySelectorAll('.pharmacy-item');
+        if (items.length >= MAX_PHARMACIES) return;
         const clone = items[0].cloneNode(true);
-        clone.querySelectorAll('input, textarea').forEach((el) => { el.value = ''; });
+        clone.querySelectorAll('input, textarea').forEach((el) => {
+            el.value = '';
+            delete el.dataset.touched;
+        });
         pharmaciesContainer.appendChild(clone);
         refreshPharmacyLabels();
         if (typeof updateLivePreview === 'function') updateLivePreview();
@@ -983,7 +1210,7 @@ document.addEventListener('click', (e) => {
     }
 
     async function renderCanvas(data) {
-        await brandLogoReady;
+        await Promise.all([brandLogoReady, evonileLogoReady]);
         if (document.fonts && document.fonts.ready) {
             await document.fonts.ready;
         }
@@ -1254,8 +1481,8 @@ document.addEventListener('click', (e) => {
         ctx.setLineDash([12, 14]);
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(W * 0.48, 22);
-        ctx.bezierCurveTo(W * 0.47, 250, W * 0.65, 290, W + 10, 355);
+        ctx.moveTo(W * 0.58, 22);
+        ctx.bezierCurveTo(W * 0.50, 230, W * 0.60, 480, W + 10, 415);
         ctx.stroke();
         ctx.restore();
 
@@ -1263,18 +1490,14 @@ document.addEventListener('click', (e) => {
         ctx.save();
         ctx.fillStyle = tpl.accentSoft;
         ctx.beginPath();
-        ctx.arc(W - 140, 460, 68, 0, Math.PI * 2);
+        ctx.arc(W - 140, 560, 68, 0, Math.PI * 2);
         ctx.fill();
-        drawMedicalCross(ctx, W - 140, 460, 58, '#ffffff');
+        drawMedicalCross(ctx, W - 140, 560, 58, '#ffffff');
         ctx.restore();
 
-        // 2. Top Brand Row: Evonile (Left) & Minipress XL (Right)
+        // 2. Top Brand Row: Evonile (Left) & Selected Brand Logos (Right)
         drawEvonileLogo(ctx, 172, 74, tpl);
-        if (!drawBrandLogoClean(ctx, W - 460, 72, 392, 160)) {
-            ctx.fillStyle = tpl.primaryDark;
-            ctx.font = `800 40px ${fontBase}`;
-            ctx.fillText('Minipress XL', W - 360, 120);
-        }
+        drawSelectedBrandLogos(ctx, W, 'portrait', tpl);
 
         // 3. Doctor Details Section (Clean Left-Aligned Typography, No Box)
         ctx.textAlign = 'left';
@@ -1310,7 +1533,7 @@ document.addEventListener('click', (e) => {
         const cardX = 76;
         const cardY = 678;
         const cardW = 1088;
-        const cardH = 980 + extraH;
+        const cardH = 652 + extraH;
 
         ctx.save();
         ctx.shadowColor = 'rgba(29, 27, 90, 0.06)';
@@ -1335,11 +1558,16 @@ document.addEventListener('click', (e) => {
         ctx.fillStyle = tpl.accent;
         ctx.fill();
 
+        const selectedBrands = getSelectedBrandLogos();
+        const pillHeading = selectedBrands.length === 1
+            ? `${selectedBrands[0].name} is available`
+            : 'Our Brands are available';
+
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         ctx.font = `700 30px ${fontBase}`;
-        ctx.fillText('Minipress XL is available', W / 2, pillY + 18);
+        ctx.fillText(pillHeading, W / 2, pillY + 18);
         ctx.fillText(
             pharmacies.length === 1 ? 'at this nearby pharmacy' : 'at these nearby pharmacies',
             W / 2,
@@ -1451,13 +1679,9 @@ document.addEventListener('click', (e) => {
         drawMedicalCross(ctx, W - 120, 320, 48, '#ffffff');
         ctx.restore();
 
-        // Top Header: Evonile Logo Left, Minipress XL Right
+        // Top Header: Evonile Logo Left, Selected Brand Logos Right
         drawEvonileLogo(ctx, 172, 54, tpl);
-        if (!drawBrandLogoClean(ctx, W - 460, 52, 392, 150)) {
-            ctx.fillStyle = tpl.primaryDark;
-            ctx.font = `800 38px ${fontBase}`;
-            ctx.fillText('Minipress XL', W - 360, 100);
-        }
+        drawSelectedBrandLogos(ctx, W, 'landscape', tpl);
 
         // Left Column: Doctor Details (Clean Typography) + Counter Illustration below
         ctx.textAlign = 'left';
@@ -1518,11 +1742,16 @@ document.addEventListener('click', (e) => {
         ctx.fillStyle = tpl.accent;
         ctx.fill();
 
+        const selectedBrands = getSelectedBrandLogos();
+        const pillHeading = selectedBrands.length === 1
+            ? `${selectedBrands[0].name} is available`
+            : 'Our Brands are available';
+
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         ctx.font = `700 28px ${fontBase}`;
-        ctx.fillText('Minipress XL is available', cardX + cardW / 2, pillY + 16);
+        ctx.fillText(pillHeading, cardX + cardW / 2, pillY + 16);
         ctx.fillText(
             pharmacies.length === 1 ? 'at this nearby pharmacy' : 'at these nearby pharmacies',
             cardX + cardW / 2,
@@ -1704,8 +1933,8 @@ document.addEventListener('click', (e) => {
                     primaryPharmacyName: strictData.pharmacies[0].name,
                 };
             }
-        } catch (_) {
-            // Ignore transient render errors during typing
+        } catch (err) {
+            console.error('Preview render error:', err);
         }
     }
 
@@ -1784,6 +2013,10 @@ document.addEventListener('click', (e) => {
 
     btnReset.addEventListener('click', () => {
         form.reset();
+        brandCheckboxes.forEach((cb) => {
+            cb.checked = String(cb.value) === String(defaultBrandLogoId);
+        });
+        syncBrandDropdownUI();
         form.querySelectorAll('input, textarea').forEach((el) => {
             delete el.dataset.touched;
             setFieldError(el, '');

@@ -12,7 +12,7 @@
         {{-- Brand Logo Only --}}
         <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
             <div class="bg-white rounded-xl px-3 py-2 shadow-sm w-full flex items-center justify-center">
-                <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-12 w-auto object-contain">
+                <img src="{{ asset('images/evonil_logo.png') }}" alt="Evonile" class="h-12 w-auto object-contain">
             </div>
             <button type="button" onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1 cursor-pointer shrink-0">&times;</button>
         </div>
@@ -61,6 +61,17 @@
                 </span>
                 <span class="text-xs px-2 py-0.5 rounded-full {{ $activeTab === 'gallery' ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-300' }}">{{ $stats['stored_images'] }}</span>
             </a>
+
+            <a href="{{ route('admin.dashboard', ['tab' => 'brands']) }}"
+                class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ $activeTab === 'brands' ? 'bg-[#EC008C] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+                <span class="flex items-center gap-3">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                    </svg>
+                    Brand Logos
+                </span>
+                <span class="text-xs px-2 py-0.5 rounded-full {{ $activeTab === 'brands' ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-300' }}">{{ $stats['total_brand_logos'] }}</span>
+            </a>
         </nav>
     </aside>
 
@@ -79,6 +90,7 @@
                         @case('employees') Employee Management @break
                         @case('logs') Activity Tracking &amp; Reporting @break
                         @case('gallery') Generated Posters Gallery @break
+                        @case('brands') Brand Logos Management @break
                         @default Dashboard Overview
                     @endswitch
                 </h1>
@@ -518,6 +530,101 @@
                         </div>
                         <div>{{ $galleryLogs->links() }}</div>
                     @endif
+                </section>
+            @endif
+
+            {{-- TAB: BRAND LOGOS --}}
+            @if ($activeTab === 'brands')
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-6 space-y-6">
+                        @if (session('brand_logo_success'))
+                            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                                {{ session('brand_logo_success') }}
+                            </div>
+                        @endif
+
+                        @if ($errors->any())
+                            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                                {{ $errors->first() }}
+                            </div>
+                        @endif
+
+                        {{-- Upload Brand Logo Form --}}
+                        <form method="POST" action="{{ route('admin.brand-logos.store') }}" enctype="multipart/form-data" class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+                            @csrf
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">Add New Brand Logo</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                                <div>
+                                    <label for="brand_logo_name" class="block text-xs font-semibold text-slate-600 mb-1">Brand Name *</label>
+                                    <input id="brand_logo_name" name="name" type="text" required value="{{ old('name') }}" placeholder="e.g. Minipress XL"
+                                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#EC008C] focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="brand_logo_file" class="block text-xs font-semibold text-slate-600 mb-1">Logo Image (PNG, JPG, SVG, WebP) *</label>
+                                    <input id="brand_logo_file" name="logo" type="file" required accept=".png,.jpg,.jpeg,.svg,.webp"
+                                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#1D1B5A]/10 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-[#1D1B5A] focus:border-[#EC008C] focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="brand_logo_status" class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                                    <select id="brand_logo_status" name="is_active" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#EC008C] focus:outline-none">
+                                        <option value="1" selected>Active (Visible on Portal)</option>
+                                        <option value="0">Inactive (Hidden)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <button type="submit" class="w-full rounded-lg bg-gradient-to-r from-[#1D1B5A] to-[#EC008C] hover:opacity-95 text-white font-semibold px-4 py-2 text-sm shadow-xs transition cursor-pointer">
+                                        Upload Logo
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        {{-- Brand Logos Grid --}}
+                        @if ($brandLogos->isEmpty())
+                            <div class="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
+                                No brand logos added yet. Upload a logo above to display it on the Employee Portal.
+                            </div>
+                        @else
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                                @foreach ($brandLogos as $brandLogo)
+                                    <div class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-4 shadow-xs">
+                                        <div class="h-28 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center p-4">
+                                            <img src="{{ $brandLogo->image_url }}" alt="{{ $brandLogo->name }}" class="max-h-20 w-auto object-contain">
+                                        </div>
+                                        <div class="space-y-3">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <p class="text-sm font-bold text-slate-900 truncate">{{ $brandLogo->name }}</p>
+                                                @if ($brandLogo->is_active)
+                                                    <span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Active</span>
+                                                @else
+                                                    <span class="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Inactive</span>
+                                                @endif
+                                            </div>
+                                            <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                                                <form method="POST" action="{{ route('admin.brand-logos.toggle-status', $brandLogo) }}" class="flex-1">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit"
+                                                        class="w-full rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold py-1.5 transition cursor-pointer">
+                                                        {{ $brandLogo->is_active ? 'Hide' : 'Show' }}
+                                                    </button>
+                                                </form>
+                                                <form method="POST" action="{{ route('admin.brand-logos.destroy', $brandLogo) }}"
+                                                    onsubmit="return confirm('Delete brand logo \'{{ addslashes($brandLogo->name) }}\'?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                        class="rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold px-3 py-1.5 transition cursor-pointer">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
                 </section>
             @endif
         </main>

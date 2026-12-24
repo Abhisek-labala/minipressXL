@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminBrandLogoController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminEmployeeController;
 use App\Http\Controllers\EmployeePortalController;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 // Employee Portal Routes
 Route::get('/', [EmployeePortalController::class, 'index'])->name('employee.verify');
+Route::get('/brand-logos/{brandLogo}/image', [EmployeePortalController::class, 'showBrandLogo'])->name('brand-logos.image');
 Route::post('/verify-employee', [EmployeePortalController::class, 'verify'])
     ->middleware('throttle:employee-verify')
     ->name('employee.verify.submit');
@@ -37,6 +39,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/employees', [AdminEmployeeController::class, 'store'])->name('employees.store');
         Route::patch('/employees/{employee}/toggle-status', [AdminEmployeeController::class, 'toggleStatus'])
             ->name('employees.toggle-status');
+
+        Route::post('/brand-logos', [AdminBrandLogoController::class, 'store'])->name('brand-logos.store');
+        Route::patch('/brand-logos/{brandLogo}/toggle-status', [AdminBrandLogoController::class, 'toggleStatus'])
+            ->name('brand-logos.toggle-status');
+        Route::delete('/brand-logos/{brandLogo}', [AdminBrandLogoController::class, 'destroy'])
+            ->name('brand-logos.destroy');
 
         Route::get('/logs/export', [AdminActivityLogController::class, 'export'])->name('logs.export');
         Route::get('/logs/{activityLog}/image', [AdminActivityLogController::class, 'showImage'])->name('logs.image');

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Minipress XL — Doctor & Pharmacy Promotional Portal')
+@section('title', 'Evonile — Availability Poster Studio')
 
 @push('styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,11 +91,8 @@
         <header class="relative z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-2.5 flex items-center justify-between gap-4">
                 <a href="{{ route('employee.verify') }}" class="flex items-center gap-3">
-                    <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile"
+                    <img src="{{ asset('images/evonil_logo.png') }}" alt="Evonile"
                         class="h-14 sm:h-16 w-auto object-contain">
-                    <span class="h-8 w-px bg-slate-200 hidden sm:block"></span>
-                    <img src="{{ asset('images/minipress-logo.svg') }}" alt="Minipress XL"
-                        class="h-12 w-auto object-contain hidden sm:block">
                 </a>
 
                 <nav class="flex items-center gap-3 text-sm font-semibold text-slate-600">
@@ -115,91 +112,27 @@
         <main class="relative z-10 flex-1 flex items-center">
             <section
                 class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                {{-- Left: Brand Story + 3D Packshot Showcase --}}
+                {{-- Left: Brand Story + Logo Showcase --}}
                 <div class="lg:col-span-7 space-y-6">
-                    <div
-                        class="inline-flex items-center gap-2 rounded-full bg-[#fdf2f8] border border-[#EC008C]/25 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#EC008C]">
-                        <span class="w-2 h-2 rounded-full bg-[#EC008C]"></span>
-                        Minipress XL &bull; Field Promotional Studio
-                    </div>
-
                     <h1 class="text-3xl sm:text-5xl font-extrabold text-[#1D1B5A] tracking-tight leading-[1.12]">
-                        Create Doctor &amp; Pharmacy
-                        <span class="bg-gradient-to-r from-[#1D1B5A] to-[#EC008C] bg-clip-text text-transparent">Promotional
-                            Posters</span>
+                        Create
+                        <span class="bg-gradient-to-r from-[#1D1B5A] to-[#EC008C] bg-clip-text text-transparent">Availability
+                            Poster</span>
                         in Seconds.
                     </h1>
 
-                    <p class="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
-                        Empower field representatives to generate high-resolution, print-ready Doctor &amp; Nearest Pharmacy
-                        posters with 11 curated templates, live preview, and instant PNG download.
-                    </p>
-
-                    {{-- 3D Packshot Showcase (2.5 mg & 5 mg) --}}
-                    <div
-                        class="packshot-float bg-white/90 backdrop-blur rounded-3xl border border-slate-200/80 shadow-xl shadow-[#1D1B5A]/10 p-5 sm:p-6 max-w-xl">
-                        <div class="flex flex-col sm:flex-row items-center gap-6">
-                            {{-- Vector 3D Packshot SVG --}}
-                            <svg viewBox="0 0 340 165" class="w-64 sm:w-72 h-auto shrink-0 drop-shadow-lg" role="img"
-                                aria-label="Minipress XL 5 mg and 2.5 mg Packshots">
-                                <!-- 5 mg Box (Left, slightly larger) -->
-                                <g transform="translate(8, 12)">
-                                    <polygon points="0,18 32,4 32,126 0,140" fill="#94a3b8" />
-                                    <polygon points="32,4 148,0 116,14 0,18" fill="#f8fafc" stroke="#e2e8f0" />
-                                    <rect x="32" y="4" width="116" height="122" rx="3" fill="#ffffff" stroke="#cbd5e1" />
-                                    <rect x="32" y="4" width="26" height="122" fill="#1e3a8a" />
-                                    <rect x="136" y="14" width="12" height="34" fill="#db2777" />
-                                    <text x="64" y="34" font-family="Arial, sans-serif" font-weight="800" font-size="9"
-                                        fill="#0f172a">PRAZOSIN</text>
-                                    <text x="64" y="45" font-family="Arial, sans-serif" font-weight="800" font-size="9"
-                                        fill="#0f172a">HYDROCHLORIDE</text>
-                                    <text x="64" y="56" font-family="Arial, sans-serif" font-weight="800" font-size="9"
-                                        fill="#0f172a">GITS TABLETS</text>
-                                    <text x="64" y="72" font-family="Arial, sans-serif" font-weight="800" font-size="9"
-                                        fill="#1e3a8a">MINIPRESS XL</text>
-                                    <text x="64" y="84" font-family="Arial, sans-serif" font-weight="700" font-size="8.5"
-                                        fill="#e11d48">GITS Tablets 5 mg</text>
-                                    <text x="64" y="116" font-family="Arial, sans-serif" font-size="6.5" fill="#64748b">10
-                                        Strips of 30 tablets each</text>
-                                </g>
-                                <!-- 2.5 mg Box (Right) -->
-                                <g transform="translate(174, 28)">
-                                    <polygon points="0,14 26,2 26,108 0,120" fill="#cbd5e1" />
-                                    <polygon points="26,2 128,0 102,12 0,14" fill="#f8fafc" stroke="#e2e8f0" />
-                                    <rect x="26" y="2" width="102" height="106" rx="3" fill="#ffffff" stroke="#cbd5e1" />
-                                    <rect x="26" y="2" width="22" height="106" fill="#1e3a8a" />
-                                    <rect x="118" y="10" width="10" height="28" fill="#0ea5e9" />
-                                    <text x="54" y="28" font-family="Arial, sans-serif" font-weight="800" font-size="8"
-                                        fill="#0f172a">PRAZOSIN</text>
-                                    <text x="54" y="38" font-family="Arial, sans-serif" font-weight="800" font-size="8"
-                                        fill="#0f172a">HYDROCHLORIDE</text>
-                                    <text x="54" y="48" font-family="Arial, sans-serif" font-weight="800" font-size="8"
-                                        fill="#0f172a">GITS TABLETS</text>
-                                    <text x="54" y="63" font-family="Arial, sans-serif" font-weight="800" font-size="8"
-                                        fill="#1e3a8a">MINIPRESS XL</text>
-                                    <text x="54" y="74" font-family="Arial, sans-serif" font-weight="700" font-size="7.5"
-                                        fill="#0284c7">GITS Tablets 2.5 mg</text>
-                                    <text x="54" y="99" font-family="Arial, sans-serif" font-size="6" fill="#64748b">10
-                                        Strips of 30 tablets each</text>
-                                </g>
-                            </svg>
-
-                            <div class="space-y-2 text-center sm:text-left">
-                                <img src="{{ asset('images/minipress-logo.svg') }}" alt="Minipress XL"
-                                    class="h-12 w-auto mx-auto sm:mx-0 object-contain">
-                                <p class="text-xs font-semibold text-slate-500">Available in 2.5 mg &amp; 5 mg GITS Tablets
-                                </p>
-                                <div class="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-1">
-                                    <span
-                                        class="text-[11px] font-semibold bg-[#1D1B5A]/10 text-[#1D1B5A] px-2.5 py-0.5 rounded-full">11
-                                        Templates</span>
-                                    <span
-                                        class="text-[11px] font-semibold bg-[#fdf2f8] text-[#EC008C] px-2.5 py-0.5 rounded-full">Portrait
-                                        &amp; Landscape</span>
-                                </div>
+                    {{-- Brand Logo Showcase --}}
+                    @if ($brandLogos->isNotEmpty())
+                        <div
+                            class="packshot-float bg-white/90 backdrop-blur rounded-3xl border border-slate-200/80 shadow-xl shadow-[#1D1B5A]/10 p-6 sm:p-8 max-w-xl">
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-6">
+                                @foreach ($brandLogos as $brandLogo)
+                                    <img src="{{ $brandLogo->image_url }}" alt="{{ $brandLogo->name }}"
+                                        class="h-14 sm:h-16 w-auto object-contain">
+                                @endforeach
                             </div>
                         </div>
-                    </div>
+                    @endif
                 </div>
 
                 {{-- Right: 3D Employee Verification Card --}}
@@ -207,11 +140,6 @@
                     <div id="emp-tilt-card"
                         class="card-3d bg-white/95 backdrop-blur-xl rounded-3xl border border-white/80 p-6 sm:p-8 max-w-md mx-auto w-full">
                         <div class="text-center mb-6">
-                            <div
-                                class="inline-block bg-white rounded-2xl px-4 py-2 shadow-md shadow-[#1D1B5A]/10 border border-slate-100 mb-3">
-                                <img src="{{ asset('images/minipress-logo.svg') }}" alt="Minipress XL"
-                                    class="h-13 w-auto mx-auto object-contain">
-                            </div>
                             <h2 class="text-2xl font-extrabold text-[#1D1B5A] tracking-tight">Employee Portal</h2>
                             <p class="text-sm text-slate-500 mt-1">Enter your unique Employee ID to access the studio.</p>
                         </div>
@@ -245,7 +173,8 @@
                             </button>
                         </form>
 
-                        <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <div
+                            class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                             <span>Speaker &amp; Venue Invitations?</span>
                             <a href="{{ route('invitation.verify') }}" class="font-bold text-[#EC008C] hover:underline">
                                 Open Invitation Portal &rarr;

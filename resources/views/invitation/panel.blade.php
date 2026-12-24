@@ -54,7 +54,7 @@
             class="fixed inset-y-0 left-0 z-40 w-64 bg-[#1D1B5A] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-200 ease-in-out shrink-0 shadow-xl">
             <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
                 <div class="bg-white rounded-xl px-3 py-2 shadow-sm w-full flex items-center justify-center">
-                    <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-12 w-auto object-contain">
+                    <img src="{{ asset('images/evonil_logo.png') }}" alt="Evonile" class="h-12 w-auto object-contain">
                 </div>
                 <button type="button" onclick="toggleInvSidebar(false)"
                     class="lg:hidden text-slate-400 hover:text-white p-1 cursor-pointer shrink-0">&times;</button>
@@ -471,12 +471,12 @@
         }
 
         function copyTextValue(text, btn) {
-                writeToClipboard(text).then(() => {
-                    if (btn) {
-                        const orig = btn.textContent;
-                        btn.textContent = 'Copied!';
-                        setTimeout(() => { btn.textContent = orig; }, 1800);
-                    }
+            writeToClipboard(text).then(() => {
+                if (btn) {
+                    const orig = btn.textContent;
+                    btn.textContent = 'Copied!';
+                    setTimeout(() => { btn.textContent = orig; }, 1800);
+                }
             }).catch((err) => console.error('Copy failed:', err));
         }
 
@@ -485,7 +485,7 @@
             const ctx = canvas.getContext('2d');
             let speakerPhotoImg = null;
             const evonileLogoImg = new Image();
-            evonileLogoImg.src = @json(asset('images/evonile-logo.svg'));
+            evonileLogoImg.src = @json(asset('images/evonil_logo.png'));
             let evonileLogoLoaded = false;
             evonileLogoImg.onload = () => {
                 evonileLogoLoaded = true;
@@ -856,17 +856,17 @@
 
             function copyCaption() {
                 const btn = document.getElementById('btn-copy-caption');
-                    writeToClipboard(fields.captionText.value).then(() => {
-                        if (btn) {
-                            const orig = btn.textContent;
-                            btn.textContent = 'Copied!';
-                            setTimeout(() => { btn.textContent = orig; }, 1800);
-                        }
-                        const msgEl = document.getElementById('inv_status_msg');
-                        msgEl.textContent = 'Caption copied to clipboard! Ready to paste.';
-                        msgEl.classList.remove('hidden', 'text-rose-700');
-                        msgEl.classList.add('text-emerald-700');
-                        persistInvitation('Copied');
+                writeToClipboard(fields.captionText.value).then(() => {
+                    if (btn) {
+                        const orig = btn.textContent;
+                        btn.textContent = 'Copied!';
+                        setTimeout(() => { btn.textContent = orig; }, 1800);
+                    }
+                    const msgEl = document.getElementById('inv_status_msg');
+                    msgEl.textContent = 'Caption copied to clipboard! Ready to paste.';
+                    msgEl.classList.remove('hidden', 'text-rose-700');
+                    msgEl.classList.add('text-emerald-700');
+                    persistInvitation('Copied');
                 }).catch((err) => console.error('Copy failed:', err));
             }
 

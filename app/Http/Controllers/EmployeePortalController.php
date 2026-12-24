@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\BrandLogo;
 use App\Models\Employee;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +26,31 @@ class EmployeePortalController extends Controller
             $request->session()->forget('employee_session');
         }
 
-        return view('employee.verify');
+        $brandLogos = BrandLogo::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return view('employee.verify', [
+            'brandLogos' => $brandLogos,
+        ]);
+    }
+
+    public function showBrandLogo(BrandLogo $brandLogo): BinaryFileResponse
+    {
+        if (! str_starts_with($brandLogo->image_path, 'brand_logos/') || ! Storage::disk('local')->exists($brandLogo->image_path)) {
+            abort(404);
+        }
+
+        $fullPath = Storage::disk('local')->path($brandLogo->image_path);
+        $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+        $mimeType = $ext === 'svg'
+            ? 'image/svg+xml'
+            : (Storage::disk('local')->mimeType($brandLogo->image_path) ?: 'application/octet-stream');
+
+        return response()->file($fullPath, [
+            'Content-Type' => $mimeType,
+        ]);
     }
 
     public function verify(Request $request): RedirectResponse
@@ -101,12 +126,29 @@ class EmployeePortalController extends Controller
             'stored_posters' => ActivityLog::where('employee_ref_id', $employee->id)->whereNotNull('image_path')->count(),
         ];
 
+        $brandLogos = BrandLogo::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $defaultBrandLogo = $brandLogos->first(fn (BrandLogo $b) => str_contains(mb_strtolower($b->name), 'minipress'))
+            ?? $brandLogos->first();
+
+        $brandLogoCatalog = $brandLogos->map(fn (BrandLogo $b) => [
+            'id' => $b->id,
+            'name' => $b->name,
+            'image_url' => $b->image_url,
+        ])->values();
+
         return view('employee.generate', [
             'employee' => $employee,
             'activeTab' => $activeTab,
             'myPosters' => $myPosters,
             'myLogs' => $myLogs,
             'myStats' => $myStats,
+            'brandLogos' => $brandLogos,
+            'defaultBrandId' => $defaultBrandLogo?->id,
+            'brandLogoCatalog' => $brandLogoCatalog,
         ]);
     }
 
@@ -147,7 +189,7 @@ class EmployeePortalController extends Controller
             'clinic_name' => ['nullable', 'string', 'min:2', 'max:120'],
             'clinic_contact' => ['nullable', 'string', 'min:5', 'max:300'],
             'pharmacy_name' => ['required', 'string', 'min:2', 'max:255'],
-            'pharmacies' => ['nullable', 'array', 'min:1'],
+            'pharmacies' => ['nullable', 'array', 'min:1', 'max:6'],
             'pharmacies.*.name' => ['required_with:pharmacies', 'string', 'min:2', 'max:120'],
             'pharmacies.*.address' => ['required_with:pharmacies', 'string', 'min:5', 'max:300'],
             'pharmacies.*.phone' => ['nullable', 'string', 'regex:/^[+]?[0-9\s\-()]{7,18}$/'],

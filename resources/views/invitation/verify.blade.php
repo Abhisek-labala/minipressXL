@@ -90,7 +90,8 @@
         <header class="relative z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
                 <a href="{{ route('invitation.verify') }}" class="flex items-center">
-                    <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-14 sm:h-16 w-auto object-contain">
+                    <img src="{{ asset('images/evonil_logo.png') }}" alt="Evonile"
+                        class="h-14 sm:h-16 w-auto object-contain">
                 </a>
 
                 <nav class="flex items-center gap-3">
@@ -134,14 +135,16 @@
 
                 {{-- Right: Login Card --}}
                 <div class="lg:col-span-5 card-3d-stage">
-                    <div class="card-3d bg-white/95 backdrop-blur-xl rounded-3xl border border-white/80 p-6 sm:p-8 max-w-md mx-auto w-full">
+                    <div
+                        class="card-3d bg-white/95 backdrop-blur-xl rounded-3xl border border-white/80 p-6 sm:p-8 max-w-md mx-auto w-full">
                         <div class="mb-6">
                             <div class="flex items-center justify-between gap-3">
                                 <span
                                     class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#1D1B5A]/10 text-[#1D1B5A]">
                                     Employee Sign In
                                 </span>
-                                <img src="{{ asset('images/evonile-logo.svg') }}" alt="Evonile" class="h-12 w-auto object-contain">
+                                <img src="{{ asset('images/evonil_logo.png') }}" alt="Evonile"
+                                    class="h-12 w-auto object-contain">
                             </div>
                             <h2 class="mt-3 text-2xl font-extrabold text-[#1D1B5A] tracking-tight">Enter Invitation Panel
                             </h2>
