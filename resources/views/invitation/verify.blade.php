@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Invitation Portal — Speaker & Venue Invitations')
+@section('title', 'Evonile — Invitation Portal')
 
 @push('styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">

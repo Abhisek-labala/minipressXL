@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Invitation Admin Panel — Dashboard')
+@section('title', 'Evonile — Invitation Admin Panel')
 
 @push('styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">

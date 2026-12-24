@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Evonile — Availability Poster Studio')
+@section('title', 'Evonile — Employee Portal')
 
 @push('styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">

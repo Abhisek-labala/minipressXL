@@ -126,15 +126,21 @@ class AdminActivityLogController extends Controller
         }
 
         $fullPath = Storage::disk('local')->path($activityLog->image_path);
+        $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION)) ?: 'png';
+        $mimeType = match ($ext) {
+            'webp' => 'image/webp',
+            'jpg', 'jpeg' => 'image/jpeg',
+            default => 'image/png',
+        };
 
         if ($request->boolean('download')) {
-            return response()->download($fullPath, "{$activityLog->formatted_log_id}.png", [
-                'Content-Type' => 'image/png',
+            return response()->download($fullPath, "{$activityLog->formatted_log_id}.{$ext}", [
+                'Content-Type' => $mimeType,
             ]);
         }
 
         return response()->file($fullPath, [
-            'Content-Type' => 'image/png',
+            'Content-Type' => $mimeType,
         ]);
     }
 }

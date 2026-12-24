@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Admin Panel — Promotional Image Portal')
+@section('title', 'Evonile — Admin Panel')
 
 @section('content')
 <div class="min-h-screen bg-slate-100 flex">
@@ -112,11 +112,6 @@
                             <p class="text-xs font-bold text-slate-900 truncate">{{ auth()->user()->name }}</p>
                             <p class="text-[11px] text-slate-500 truncate">{{ auth()->user()->email }}</p>
                         </div>
-                        <a href="{{ route('employee.verify') }}" target="_blank"
-                            class="flex items-center justify-between px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
-                            <span>Employee Portal</span>
-                            <span>&nearr;</span>
-                        </a>
                         <form method="POST" action="{{ route('admin.logout') }}" class="border-t border-slate-100 mt-1 pt-1">
                             @csrf
                             <button type="submit" class="w-full text-left px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer">

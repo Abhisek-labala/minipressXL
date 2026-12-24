@@ -166,15 +166,21 @@ class EmployeePortalController extends Controller
         }
 
         $fullPath = Storage::disk('local')->path($activityLog->image_path);
+        $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION)) ?: 'png';
+        $mimeType = match ($ext) {
+            'webp' => 'image/webp',
+            'jpg', 'jpeg' => 'image/jpeg',
+            default => 'image/png',
+        };
 
         if ($request->boolean('download')) {
-            return response()->download($fullPath, "{$activityLog->formatted_log_id}.png", [
-                'Content-Type' => 'image/png',
+            return response()->download($fullPath, "{$activityLog->formatted_log_id}.{$ext}", [
+                'Content-Type' => $mimeType,
             ]);
         }
 
         return response()->file($fullPath, [
-            'Content-Type' => 'image/png',
+            'Content-Type' => $mimeType,
         ]);
     }
 
@@ -203,11 +209,37 @@ class EmployeePortalController extends Controller
         ]);
 
         $imagePath = null;
-        if (! empty($validated['image_data']) && preg_match('/^data:image\/png;base64,(.+)$/', $validated['image_data'], $matches)) {
-            $binary = base64_decode($matches[1], true);
+        if (! empty($validated['image_data']) && preg_match('/^data:image\/(png|webp|jpeg);base64,(.+)$/', $validated['image_data'], $matches)) {
+            $binary = base64_decode($matches[2], true);
             if ($binary !== false) {
-                $relativePath = 'generated_posters/'.now()->format('Y-m-d').'/'.Str::uuid().'.png';
-                Storage::disk('local')->put($relativePath, $binary);
+                $ext = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
+                $storedBinary = $binary;
+
+                if (function_exists('imagecreatefromstring')) {
+                    $gdImage = @imagecreatefromstring($binary);
+                    if ($gdImage !== false) {
+                        ob_start();
+                        if (function_exists('imagewebp') && imagewebp($gdImage, null, 80)) {
+                            $compressed = ob_get_clean();
+                            if ($compressed !== false && $compressed !== '') {
+                                $storedBinary = $compressed;
+                                $ext = 'webp';
+                            }
+                        } elseif (function_exists('imagejpeg') && imagejpeg($gdImage, null, 82)) {
+                            $compressed = ob_get_clean();
+                            if ($compressed !== false && $compressed !== '') {
+                                $storedBinary = $compressed;
+                                $ext = 'jpg';
+                            }
+                        } else {
+                            ob_end_clean();
+                        }
+                        imagedestroy($gdImage);
+                    }
+                }
+
+                $relativePath = 'generated_posters/'.now()->format('Y-m-d').'/'.Str::uuid().'.'.$ext;
+                Storage::disk('local')->put($relativePath, $storedBinary);
                 $imagePath = $relativePath;
             }
         } elseif (! empty($validated['image_path']) && str_starts_with($validated['image_path'], 'generated_posters/') && Storage::disk('local')->exists($validated['image_path'])) {

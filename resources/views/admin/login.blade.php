@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Admin Login — Promotional Image Portal')
+@section('title', 'Evonile — Admin Login')
 
 @push('styles')
     <style>

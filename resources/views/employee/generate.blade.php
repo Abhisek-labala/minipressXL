@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Generate Promotional Image — Employee Workspace')
+@section('title', 'Evonile — Create Availability Poster')
 
 @push('styles')
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1180,7 +1180,7 @@ document.addEventListener('click', (e) => {
                 pharmacies: lastGeneratedMeta.pharmacies,
                 org_name: lastGeneratedMeta.orgName,
                 action_taken: actionTaken,
-                image_data: lastStoredImagePath ? null : generatedDataUrl,
+                image_data: lastStoredImagePath ? null : (canvas.toDataURL('image/webp', 0.80) || generatedDataUrl),
                 image_path: lastStoredImagePath,
             }),
         });

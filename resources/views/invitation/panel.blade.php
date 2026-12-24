@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Invitation Workspace — Employee Panel')
+@section('title', 'Evonile — Invitation Workspace')
 
 @push('styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">
