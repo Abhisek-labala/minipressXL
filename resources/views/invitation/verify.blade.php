@@ -188,5 +188,17 @@
                 </div>
             </section>
         </main>
+
+        {{-- Footer --}}
+        <footer class="bg-[#1D1B5A] text-slate-300 py-5 text-xs">
+            <div
+                class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+                <span></span>
+                <span>Designed and Developed by <a href="https://nltechsolutions.in/" target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-bold text-white hover:text-[#EC008C] underline-offset-2 transition">NL Tech
+                        Solutions</a></span>
+            </div>
+        </footer>
     </div>
 @endsection
