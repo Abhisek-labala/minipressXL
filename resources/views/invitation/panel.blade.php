@@ -538,7 +538,10 @@
 
         @if ($activeTab === 'create')
             const canvas = document.getElementById('invitation-canvas');
-            const ctx = canvas.getContext('2d');
+            let ctx = canvas.getContext('2d');
+            const CARD_LOGICAL_SIZE = 1080;
+            const EXPORT_SIZE = 3840;
+            const MAX_EXPORT_BYTES = 500 * 1024; // 500 KB max output size
             let speakerPhotoImg = null;
             const cpdLogoImg = new Image();
             cpdLogoImg.src = @json(asset('images/cpd-gurukul-logo.png'));
@@ -1300,9 +1303,7 @@
                 return endY;
             }
 
-            function renderInvitationCard() {
-                const W = canvas.width;
-                const H = canvas.height;
+            function renderInvitationCard(W = canvas.width, H = canvas.height, isExport = false) {
                 const CRIMSON = '#AD0912';
                 const leftX = 70;
                 const mt = getSelectedMeetingType();
@@ -1459,9 +1460,81 @@
 
                 drawBottomPulseLine(W);
 
-                if (!captionManuallyEdited) {
+                if (!isExport && !captionManuallyEdited) {
                     fields.captionText.value = buildAutoCaption();
                 }
+            }
+
+            function estimateDataUrlBytes(dataUrl) {
+                const base64 = (dataUrl || '').split(',')[1] || '';
+                const padding = base64.endsWith('==') ? 2 : (base64.endsWith('=') ? 1 : 0);
+                return Math.floor((base64.length * 3) / 4) - padding;
+            }
+
+            function renderExportCanvas(size) {
+                const exportCanvas = document.createElement('canvas');
+                exportCanvas.width = size;
+                exportCanvas.height = size;
+                const exportCtx = exportCanvas.getContext('2d');
+                const scale = size / CARD_LOGICAL_SIZE;
+                exportCtx.imageSmoothingEnabled = true;
+                exportCtx.imageSmoothingQuality = 'high';
+                exportCtx.scale(scale, scale);
+
+                const prevCtx = ctx;
+                ctx = exportCtx;
+                try {
+                    renderInvitationCard(CARD_LOGICAL_SIZE, CARD_LOGICAL_SIZE, true);
+                } finally {
+                    ctx = prevCtx;
+                }
+                return exportCanvas;
+            }
+
+            function exportInvitationImage(targetSize = EXPORT_SIZE) {
+                // Step 1: Try full 4K PNG first (use lossless PNG if it already fits within 500 KB)
+                const sizes = [targetSize, 2880, 2160, 1620, 1080].filter((s, i, arr) => s <= targetSize && arr.indexOf(s) === i);
+
+                for (let idx = 0; idx < sizes.length; idx++) {
+                    const size = sizes[idx];
+                    const exportCanvas = renderExportCanvas(size);
+
+                    if (idx === 0) {
+                        const pngUrl = exportCanvas.toDataURL('image/png');
+                        const pngBytes = estimateDataUrlBytes(pngUrl);
+                        if (pngBytes <= MAX_EXPORT_BYTES) {
+                            return { dataUrl: pngUrl, ext: 'png', bytes: pngBytes, size };
+                        }
+                    }
+
+                    // Binary search highest JPEG quality that stays <= 500 KB
+                    let low = 0.50;
+                    let high = 0.95;
+                    let bestUrl = null;
+                    let bestBytes = Infinity;
+
+                    for (let attempt = 0; attempt < 8; attempt++) {
+                        const mid = (low + high) / 2;
+                        const jpgUrl = exportCanvas.toDataURL('image/jpeg', mid);
+                        const bytes = estimateDataUrlBytes(jpgUrl);
+                        if (bytes <= MAX_EXPORT_BYTES) {
+                            bestUrl = jpgUrl;
+                            bestBytes = bytes;
+                            low = mid;
+                        } else {
+                            high = mid;
+                        }
+                    }
+
+                    if (bestUrl) {
+                        return { dataUrl: bestUrl, ext: 'jpg', bytes: bestBytes, size };
+                    }
+                }
+
+                // Final fallback if even 1080p JPEG q=0.50 exceeds 500 KB
+                const fallbackCanvas = renderExportCanvas(1080);
+                const fallbackUrl = fallbackCanvas.toDataURL('image/jpeg', 0.45);
+                return { dataUrl: fallbackUrl, ext: 'jpg', bytes: estimateDataUrlBytes(fallbackUrl), size: 1080 };
             }
 
             if (meetingTypeSelect) {
@@ -1510,7 +1583,7 @@
                 reader.readAsDataURL(file);
             });
 
-            async function persistInvitation(actionTaken) {
+            async function persistInvitation(actionTaken, preRenderedDataUrl = null) {
                 const msgEl = document.getElementById('inv_status_msg');
                 const mt = getSelectedMeetingType();
                 const payload = {
@@ -1529,7 +1602,7 @@
                     recipient_name: fields.recipientName.value.trim() || null,
                     caption_text: fields.captionText.value.trim(),
                     action_taken: actionTaken,
-                    image_data: lastSavedPath ? null : canvas.toDataURL('image/png'),
+                    image_data: lastSavedPath ? null : (preRenderedDataUrl || exportInvitationImage().dataUrl),
                     image_path: lastSavedPath,
                 };
 
@@ -1576,17 +1649,19 @@
             }
 
             function downloadInvitationImage() {
+                const exported = exportInvitationImage();
                 const link = document.createElement('a');
-                link.download = `invitation-${Date.now()}.png`;
-                link.href = canvas.toDataURL('image/png');
+                link.download = `invitation-4k-${Date.now()}.${exported.ext}`;
+                link.href = exported.dataUrl;
                 link.click();
-                persistInvitation('Downloaded');
+                persistInvitation('Downloaded', exported.dataUrl);
             }
 
             function printInvitationImage() {
+                const exported = exportInvitationImage();
                 const printImg = document.getElementById('print-only-img');
-                printImg.src = canvas.toDataURL('image/png');
-                persistInvitation('Printed');
+                printImg.src = exported.dataUrl;
+                persistInvitation('Printed', exported.dataUrl);
                 setTimeout(() => window.print(), 150);
             }
 

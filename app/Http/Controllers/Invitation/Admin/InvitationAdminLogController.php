@@ -123,8 +123,15 @@ class InvitationAdminLogController extends Controller
             abort(404);
         }
 
+        $ext = strtolower(pathinfo($invitation->image_path, PATHINFO_EXTENSION)) ?: 'png';
+        $mime = match ($ext) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'webp' => 'image/webp',
+            default => 'image/png',
+        };
+
         return response()->file(Storage::disk('local')->path($invitation->image_path), [
-            'Content-Type' => 'image/png',
+            'Content-Type' => $mime,
         ]);
     }
 }

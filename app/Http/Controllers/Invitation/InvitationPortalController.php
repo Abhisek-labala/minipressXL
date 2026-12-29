@@ -129,15 +129,21 @@ class InvitationPortalController extends Controller
         }
 
         $fullPath = Storage::disk('local')->path($invitation->image_path);
+        $ext = strtolower(pathinfo($invitation->image_path, PATHINFO_EXTENSION)) ?: 'png';
+        $mime = match ($ext) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'webp' => 'image/webp',
+            default => 'image/png',
+        };
 
         if ($request->boolean('download')) {
-            return response()->download($fullPath, "{$invitation->formatted_invitation_id}.png", [
-                'Content-Type' => 'image/png',
+            return response()->download($fullPath, "{$invitation->formatted_invitation_id}.{$ext}", [
+                'Content-Type' => $mime,
             ]);
         }
 
         return response()->file($fullPath, [
-            'Content-Type' => 'image/png',
+            'Content-Type' => $mime,
         ]);
     }
 
@@ -162,7 +168,7 @@ class InvitationPortalController extends Controller
             'recipient_name' => ['nullable', 'string', 'max:120'],
             'caption_text' => ['required', 'string', 'min:5', 'max:3000'],
             'action_taken' => ['required', 'string', Rule::in(Invitation::ACTIONS)],
-            'image_data' => ['nullable', 'string', 'max:10485760'],
+            'image_data' => ['nullable', 'string', 'max:2097152'],
             'image_path' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -171,10 +177,11 @@ class InvitationPortalController extends Controller
             : null;
 
         $imagePath = null;
-        if (! empty($validated['image_data']) && preg_match('/^data:image\/png;base64,(.+)$/', $validated['image_data'], $matches)) {
-            $binary = base64_decode($matches[1], true);
+        if (! empty($validated['image_data']) && preg_match('/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/', $validated['image_data'], $matches)) {
+            $binary = base64_decode($matches[2], true);
             if ($binary !== false) {
-                $relativePath = 'invitations/'.now()->format('Y-m-d').'/'.Str::uuid().'.png';
+                $ext = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
+                $relativePath = 'invitations/'.now()->format('Y-m-d').'/'.Str::uuid().'.'.$ext;
                 Storage::disk('local')->put($relativePath, $binary);
                 $imagePath = $relativePath;
             }
