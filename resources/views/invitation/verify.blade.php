@@ -113,11 +113,6 @@
                 class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 {{-- Left: Story & Card Preview --}}
                 <div class="lg:col-span-7 space-y-6">
-                    <div
-                        class="inline-flex items-center gap-2 rounded-full bg-[#fdf2f8] border border-[#EC008C]/25 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#EC008C]">
-                        <span class="w-2 h-2 rounded-full bg-[#EC008C]"></span>
-                        Speaker &amp; Venue Invitation Portal
-                    </div>
 
                     <h1 class="text-3xl sm:text-5xl font-extrabold text-[#1D1B5A] tracking-tight leading-[1.12]">
                         Design Speaker

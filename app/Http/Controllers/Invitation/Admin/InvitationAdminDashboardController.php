@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Invitation\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Invitation;
 use App\Models\InvitationEmployee;
+use App\Models\InvitationMeetingType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -45,10 +46,13 @@ class InvitationAdminDashboardController extends Controller
             ->withQueryString();
 
         $recentInvitations = Invitation::orderByDesc('created_at')->limit(5)->get();
+        $meetingTypes = InvitationMeetingType::orderBy('sort_order')->orderBy('id')->get();
 
         $activeTab = (string) $request->query('tab', '');
-        if (! in_array($activeTab, ['overview', 'employees', 'logs', 'gallery'], true)) {
-            if ($request->session()->has('employee_success') || $request->hasAny(['emp_page', 'emp_search', 'emp_status'])) {
+        if (! in_array($activeTab, ['overview', 'employees', 'meeting_types', 'logs', 'gallery'], true)) {
+            if ($request->session()->has('meeting_type_success')) {
+                $activeTab = 'meeting_types';
+            } elseif ($request->session()->has('employee_success') || $request->hasAny(['emp_page', 'emp_search', 'emp_status'])) {
                 $activeTab = 'employees';
             } elseif ($request->hasAny(['log_page', 'date_from', 'date_to', 'log_employee_id', 'action_taken', 'speaker_search'])) {
                 $activeTab = 'logs';
@@ -64,6 +68,7 @@ class InvitationAdminDashboardController extends Controller
             'active_employees' => InvitationEmployee::where('is_active', true)->count(),
             'total_invitations' => Invitation::count(),
             'stored_images' => Invitation::whereNotNull('image_path')->count(),
+            'active_meeting_types' => $meetingTypes->where('is_active', true)->count(),
         ];
 
         $allEmployees = InvitationEmployee::orderBy('employee_id')->get(['employee_id', 'full_name']);
@@ -72,6 +77,7 @@ class InvitationAdminDashboardController extends Controller
             'activeTab' => $activeTab,
             'employees' => $employees,
             'allEmployees' => $allEmployees,
+            'meetingTypes' => $meetingTypes,
             'logs' => $logs,
             'galleryInvitations' => $galleryInvitations,
             'recentInvitations' => $recentInvitations,

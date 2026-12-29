@@ -5,7 +5,8 @@
 @push('styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
     <style>
         body {
@@ -166,18 +167,40 @@
                                         <h2 class="text-sm font-extrabold text-[#1D1B5A] uppercase tracking-wide">Program &amp;
                                             Speaker</h2>
                                     </div>
-                                    <span
-                                        class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Live
-                                        Preview</span>
+                                    <div class="flex items-center gap-2">
+
+                                        <span
+                                            class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Live
+                                            Preview</span>
+                                    </div>
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="sm:col-span-2">
+                                        <label for="inv_meeting_type"
+                                            class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Meeting
+                                            Type *</label>
+                                        <select id="inv_meeting_type"
+                                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
+                                            @forelse ($meetingTypes as $mt)
+                                                @php
+                                                    $defaultSelected = $meetingTypes->contains(fn ($t) => strcasecmp($t->name, 'Round Table Meeting') === 0)
+                                                        ? strcasecmp($mt->name, 'Round Table Meeting') === 0
+                                                        : $loop->first;
+                                                @endphp
+                                                <option value="{{ $mt->id }}" @selected($defaultSelected)>{{ $mt->name }}</option>
+                                            @empty
+                                                <option value="">Round Table Meeting</option>
+                                            @endforelse
+                                        </select>
+                                    </div>
+
                                     <div class="sm:col-span-2">
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Event
                                             / Program Title *</label>
                                         <input type="text" id="inv_event_title" value=""
-                                            placeholder="e.g. Scientific CME Symposium"
+                                            placeholder="e.g. RTM | Round Table Meeting"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
@@ -185,7 +208,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Speaker
                                             Name *</label>
-                                        <input type="text" id="inv_speaker_name" value="" placeholder="e.g. Dr. Arvind Mehta"
+                                        <input type="text" id="inv_speaker_name" value="" placeholder="e.g. Dr. Ravikiran"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
@@ -194,8 +217,27 @@
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Speaker
                                             Designation</label>
                                         <input type="text" id="inv_speaker_designation" value=""
-                                            placeholder="e.g. MD, Senior Cardiologist"
+                                            placeholder="e.g. MD, DM – Nephrology, NH Medical College"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
+                                    </div>
+
+                                    <div id="inv_chairperson_fields" class="sm:col-span-2 hidden grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-rose-50/60 border border-rose-200/80 p-3.5">
+                                        <div>
+                                            <label
+                                                class="block text-xs font-bold uppercase tracking-wider text-[#AD0912] mb-1.5">Chairperson
+                                                Name</label>
+                                            <input type="text" id="inv_chairperson_name" value="" placeholder="e.g. Dr. Rajesh Khanna"
+                                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                class="block text-xs font-bold uppercase tracking-wider text-[#AD0912] mb-1.5">Chairperson
+                                                Designation</label>
+                                            <input type="text" id="inv_chairperson_designation" value=""
+                                                placeholder="e.g. Prof. & HOD, Medicine"
+                                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
+                                        </div>
                                     </div>
 
                                     <div class="sm:col-span-2">
@@ -203,14 +245,20 @@
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Session
                                             / Topic</label>
                                         <input type="text" id="inv_speaker_topic" value=""
-                                            placeholder="e.g. Hypertension Management & Clinical Updates"
+                                            placeholder="e.g. Beyond BP Control: Managing Resistant Hypertension and Preserving Renal Function"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
                                     <div class="sm:col-span-2">
-                                        <label
-                                            class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Speaker
-                                            Photo (Optional)</label>
+                                        <div class="flex items-center justify-between mb-1.5">
+                                            <label
+                                                class="block text-xs font-bold uppercase tracking-wider text-slate-600">Speaker
+                                                Photo (Optional)</label>
+                                            <button type="button" id="btn_clear_speaker_photo" onclick="clearSpeakerPhoto()"
+                                                class="hidden text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">
+                                                Remove Photo
+                                            </button>
+                                        </div>
                                         <input type="file" id="inv_speaker_photo" accept="image/*"
                                             class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#1D1B5A]/10 file:text-[#1D1B5A] hover:file:bg-[#1D1B5A]/15 cursor-pointer">
                                     </div>
@@ -231,7 +279,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Venue
                                             Name *</label>
-                                        <input type="text" id="inv_venue_name" value="" placeholder="e.g. Hotel Taj Residency"
+                                        <input type="text" id="inv_venue_name" value="" placeholder="e.g. NH Medical College"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
@@ -239,7 +287,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Venue
                                             Address / City</label>
-                                        <input type="text" id="inv_venue_address" value="" placeholder="e.g. MG Road, Bengaluru"
+                                        <input type="text" id="inv_venue_address" value="" placeholder="e.g. Bengaluru"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
@@ -247,7 +295,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Event
                                             Date *</label>
-                                        <input type="text" id="inv_event_date" value="" placeholder="e.g. 20 Dec 2026"
+                                        <input type="text" id="inv_event_date" value="" placeholder="e.g. 04 December 2026"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
@@ -255,7 +303,7 @@
                                         <label
                                             class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Event
                                             Time *</label>
-                                        <input type="text" id="inv_event_time" value="" placeholder="e.g. 7:30 PM Onwards"
+                                        <input type="text" id="inv_event_time" value="" placeholder="e.g. 01:00 PM"
                                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
                                     </div>
 
@@ -314,13 +362,10 @@
                         {{-- Right Canvas Preview --}}
                         <div
                             class="lg:col-span-7 lg:sticky lg:top-24 studio-grid rounded-3xl border border-slate-200/90 p-5 sm:p-8 flex flex-col items-center justify-center shadow-inner">
-                            <div class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                HD Invitation Card (1080 &times; 1350)
-                            </div>
+
                             <div
-                                class="w-full max-w-[460px] bg-white rounded-3xl shadow-2xl shadow-[#1D1B5A]/20 overflow-hidden border border-white">
-                                <canvas id="invitation-canvas" width="1080" height="1350" class="w-full h-auto block"></canvas>
+                                class="w-full max-w-[490px] bg-white rounded-2xl shadow-2xl shadow-[#1D1B5A]/15 overflow-hidden border border-slate-200">
+                                <canvas id="invitation-canvas" width="1080" height="1080" class="w-full h-auto block"></canvas>
                             </div>
                         </div>
                     </div>
@@ -339,9 +384,9 @@
                             @foreach ($myCards as $card)
                                 <div
                                     class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
-                                    <div class="aspect-[4/5] bg-slate-100 overflow-hidden">
+                                    <div class="aspect-square bg-white border-b border-slate-100 overflow-hidden">
                                         <img src="{{ route('invitation.my-image', $card) }}" alt="{{ $card->event_title }}"
-                                            class="w-full h-full object-cover">
+                                            class="w-full h-full object-contain">
                                     </div>
                                     <div class="p-4 flex-1 flex flex-col justify-between gap-3">
                                         <div>
@@ -352,6 +397,9 @@
                                                     class="text-[11px] text-slate-400">{{ $card->created_at?->format('d M Y, h:i A') }}</span>
                                             </div>
                                             <h3 class="mt-1 font-bold text-slate-900 text-sm">{{ $card->speaker_name }}</h3>
+                                            @if ($card->meeting_type_name)
+                                                <p class="text-[11px] font-bold text-[#AD0912]">{{ $card->meeting_type_name }}</p>
+                                            @endif
                                             <p class="text-xs text-slate-500">{{ $card->venue_name }} &bull; {{ $card->event_date }}</p>
                                         </div>
                                         <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
@@ -392,7 +440,15 @@
                                             </td>
                                             <td class="px-4 py-3">
                                                 <p class="font-bold text-slate-900">{{ $item->speaker_name }}</p>
-                                                <p class="text-xs text-slate-500">{{ $item->event_title }}</p>
+                                                @if ($item->chairperson_name)
+                                                    <p class="text-xs text-slate-700">Chair: {{ $item->chairperson_name }}</p>
+                                                @endif
+                                                <p class="text-xs text-slate-500">
+                                                    @if ($item->meeting_type_name)
+                                                        <span class="font-semibold text-[#AD0912]">{{ $item->meeting_type_name }}</span> &bull;
+                                                    @endif
+                                                    {{ $item->event_title }}
+                                                </p>
                                             </td>
                                             <td class="px-4 py-3">
                                                 <p class="font-medium text-slate-800">{{ $item->venue_name }}</p>
@@ -484,6 +540,14 @@
             const canvas = document.getElementById('invitation-canvas');
             const ctx = canvas.getContext('2d');
             let speakerPhotoImg = null;
+            const cpdLogoImg = new Image();
+            cpdLogoImg.src = @json(asset('images/cpd-gurukul-logo.png'));
+            let cpdLogoLoaded = false;
+            cpdLogoImg.onload = () => {
+                cpdLogoLoaded = true;
+                renderInvitationCard();
+            };
+
             const evonileLogoImg = new Image();
             evonileLogoImg.src = @json(asset('images/evonil_logo.png'));
             let evonileLogoLoaded = false;
@@ -491,13 +555,29 @@
                 evonileLogoLoaded = true;
                 renderInvitationCard();
             };
+
+            const roundTableImg = new Image();
+            roundTableImg.src = @json(asset('images/rtm-round-table.png'));
+            let roundTableLoaded = false;
+            roundTableImg.onload = () => {
+                roundTableLoaded = true;
+                renderInvitationCard();
+            };
+            const meetingTypesCatalog = @json($meetingTypes);
+            const meetingTypeSelect = document.getElementById('inv_meeting_type');
+            const chairpersonFieldsWrap = document.getElementById('inv_chairperson_fields');
+
             let captionManuallyEdited = false;
+            let eventTitleManuallyEdited = false;
             let lastSavedPath = null;
 
             const fields = {
+                meetingType: meetingTypeSelect,
                 eventTitle: document.getElementById('inv_event_title'),
                 speakerName: document.getElementById('inv_speaker_name'),
                 speakerDesignation: document.getElementById('inv_speaker_designation'),
+                chairpersonName: document.getElementById('inv_chairperson_name'),
+                chairpersonDesignation: document.getElementById('inv_chairperson_designation'),
                 speakerTopic: document.getElementById('inv_speaker_topic'),
                 venueName: document.getElementById('inv_venue_name'),
                 venueAddress: document.getElementById('inv_venue_address'),
@@ -507,12 +587,56 @@
                 captionText: document.getElementById('inv_caption_text'),
             };
 
+            function getSelectedMeetingType() {
+                const selectedId = meetingTypeSelect ? String(meetingTypeSelect.value) : '';
+                const found = meetingTypesCatalog.find(t => String(t.id) === selectedId);
+                if (found) return found;
+                return {
+                    id: null,
+                    name: 'Round Table Meeting',
+                    short_code: 'RTM',
+                    hero_title: 'ROUND TABLE MEETING',
+                    requires_chairperson: false,
+                    show_round_table: true,
+                };
+            }
+
+            function syncMeetingTypeUI(syncEventTitle = true) {
+                const mt = getSelectedMeetingType();
+                if (chairpersonFieldsWrap) {
+                    const showChair = Boolean(mt.requires_chairperson);
+                    chairpersonFieldsWrap.classList.toggle('hidden', !showChair);
+                    chairpersonFieldsWrap.classList.toggle('grid', showChair);
+                }
+                if (syncEventTitle && !eventTitleManuallyEdited) {
+                    fields.eventTitle.value = mt.name || '';
+                }
+                if (fields.eventTitle) {
+                    fields.eventTitle.placeholder = mt.short_code
+                        ? `e.g. ${mt.short_code} | ${mt.name}`
+                        : `e.g. ${mt.name}`;
+                }
+            }
+
+            function clearSpeakerPhoto() {
+                const photoInput = document.getElementById('inv_speaker_photo');
+                if (photoInput) photoInput.value = '';
+                speakerPhotoImg = null;
+                const clearBtn = document.getElementById('btn_clear_speaker_photo');
+                if (clearBtn) clearBtn.classList.add('hidden');
+                lastSavedPath = null;
+                renderInvitationCard();
+            }
+
             function buildAutoCaption() {
+                const mt = getSelectedMeetingType();
                 const recipient = fields.recipientName.value.trim();
                 const greeting = recipient ? `Dear ${recipient},` : 'Dear Doctor,';
-                const title = fields.eventTitle.value.trim() || 'Scientific CME Symposium';
+                const title = fields.eventTitle.value.trim() || mt.name || 'Round Table Meeting';
                 const speaker = fields.speakerName.value.trim() || 'Distinguished Speaker';
-                const desig = fields.speakerDesignation.value.trim();
+                const desig = fields.speakerDesignation.value.trim().replace(/\n+/g, ', ');
+                const chair = fields.chairpersonName ? fields.chairpersonName.value.trim() : '';
+                const chairDesig = fields.chairpersonDesignation ? fields.chairpersonDesignation.value.trim().replace(/\n+/g, ', ') : '';
                 const topic = fields.speakerTopic.value.trim();
                 const venue = fields.venueName.value.trim() || 'Venue TBA';
                 const address = fields.venueAddress.value.trim();
@@ -526,6 +650,9 @@
                     '',
                     `🎙 *Speaker:* ${speaker}${desig ? ` (${desig})` : ''}`,
                 ];
+                if (mt.requires_chairperson && chair) {
+                    lines.push(`👤 *Chairperson:* ${chair}${chairDesig ? ` (${chairDesig})` : ''}`);
+                }
                 if (topic) lines.push(`📌 *Topic:* ${topic}`);
                 lines.push(`📍 *Venue:* ${venue}${address ? `, ${address}` : ''}`);
                 lines.push(`📅 *Date:* ${date}`);
@@ -540,23 +667,41 @@
                 fields.captionText.value = buildAutoCaption();
             }
 
-            function wrapText(context, text, x, y, maxWidth, lineHeight, maxLines = 4) {
-                const words = text.split(/\s+/);
-                let line = '';
-                let lines = [];
-                for (let i = 0; i < words.length; i++) {
-                    const testLine = line ? line + ' ' + words[i] : words[i];
-                    if (context.measureText(testLine).width > maxWidth && line) {
-                        lines.push(line);
-                        line = words[i];
-                        if (lines.length >= maxLines) break;
-                    } else {
-                        line = testLine;
+            function getWrappedLines(context, text, maxWidth, maxLines = 4) {
+                const paragraphs = String(text || '').split(/\r?\n/);
+                const lines = [];
+                for (const para of paragraphs) {
+                    const words = para.trim().split(/\s+/).filter(Boolean);
+                    if (words.length === 0) continue;
+                    let line = '';
+                    for (let i = 0; i < words.length; i++) {
+                        const testLine = line ? `${line} ${words[i]}` : words[i];
+                        if (context.measureText(testLine).width > maxWidth && line) {
+                            lines.push(line);
+                            line = words[i];
+                            if (lines.length >= maxLines) break;
+                        } else {
+                            line = testLine;
+                        }
                     }
+                    if (line && lines.length < maxLines) lines.push(line);
+                    if (lines.length >= maxLines) break;
                 }
-                if (line && lines.length < maxLines) lines.push(line);
+                return lines;
+            }
+
+            function drawWrappedLines(context, lines, x, y, lineHeight) {
                 lines.forEach((l, idx) => context.fillText(l, x, y + idx * lineHeight));
                 return lines.length * lineHeight;
+            }
+
+            function drawTrackedText(context, text, x, y, spacing) {
+                let cursorX = x;
+                for (let i = 0; i < text.length; i++) {
+                    const ch = text[i];
+                    context.fillText(ch, cursorX, y);
+                    cursorX += context.measureText(ch).width + (i < text.length - 1 ? spacing : 0);
+                }
             }
 
             function drawRoundedRect(x, y, w, h, r) {
@@ -569,221 +714,773 @@
                 ctx.closePath();
             }
 
+            function drawHeaderBranding(W) {
+                const NAVY = '#0A125C';
+                const rightEdge = W - 44;
+                const centerY = 48;
+
+                ctx.save();
+
+                // Right Logo: Official Evonile application logo PNG
+                let dividerX = rightEdge - 140;
+                if (evonileLogoLoaded && evonileLogoImg.width > 0) {
+                    const evonileH = 66;
+                    const evonileW = Math.round(evonileH * (evonileLogoImg.width / evonileLogoImg.height));
+                    const evonileX = rightEdge - evonileW;
+                    const evonileY = Math.round(centerY - evonileH / 2);
+                    ctx.drawImage(evonileLogoImg, evonileX, evonileY, evonileW, evonileH);
+                    dividerX = evonileX - 18;
+                } else {
+                    ctx.textBaseline = 'middle';
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = NAVY;
+                    ctx.font = '800 28px "Plus Jakarta Sans", "Montserrat", sans-serif';
+                    ctx.fillText('Evonile', rightEdge, centerY - 6);
+                    dividerX = rightEdge - 118;
+                }
+
+                // Thin vertical divider line
+                ctx.strokeStyle = '#64748B';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(dividerX, centerY - 26);
+                ctx.lineTo(dividerX, centerY + 26);
+                ctx.stroke();
+
+                // Left Logo: Official CPD Gurukul PNG (with clean vector fallback while loading)
+                if (cpdLogoLoaded && cpdLogoImg.width > 0) {
+                    const logoH = 52;
+                    const logoW = Math.round(logoH * (cpdLogoImg.width / cpdLogoImg.height));
+                    const logoX = dividerX - 18 - logoW;
+                    const logoY = Math.round(centerY - logoH / 2);
+                    ctx.drawImage(cpdLogoImg, logoX, logoY, logoW, logoH);
+                } else {
+                    const cpdCenterX = dividerX - 68;
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = NAVY;
+                    ctx.font = '800 31px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText('CPD', cpdCenterX, 22);
+
+                    const badgeW = 102;
+                    const badgeH = 21;
+                    const badgeX = cpdCenterX - badgeW / 2;
+                    const badgeY = 53;
+                    drawRoundedRect(badgeX, badgeY, badgeW, badgeH, 2);
+                    ctx.fillStyle = NAVY;
+                    ctx.fill();
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '800 13px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('GURUKUL', cpdCenterX, badgeY + badgeH / 2 + 0.5);
+                }
+                ctx.restore();
+            }
+
+            function splitLinesForStackedTitle(text) {
+                const words = text.trim().toUpperCase().split(/\s+/).filter(Boolean);
+                if (words.length <= 3) return words;
+                const lines = [];
+                const perLine = Math.ceil(words.length / 3);
+                for (let i = 0; i < words.length; i += perLine) {
+                    lines.push(words.slice(i, i + perLine).join(' '));
+                }
+                return lines.slice(0, 3);
+            }
+
+            function drawHeroTitle(W) {
+                const CRIMSON = '#AD0912';
+                const DIVIDER = '#6B141A';
+                const mt = getSelectedMeetingType();
+                const rawTitle = fields.eventTitle.value.trim();
+                const matchesSelectedName = !rawTitle || rawTitle.toLowerCase() === (mt.name || '').toLowerCase();
+
+                let badge = null;
+                let stackedLines = null;
+                let fullTitleText = null;
+
+                if (rawTitle.includes('|')) {
+                    const idx = rawTitle.indexOf('|');
+                    const left = rawTitle.slice(0, idx).trim().toUpperCase();
+                    const right = rawTitle.slice(idx + 1).trim();
+                    badge = left || (mt.short_code ? mt.short_code.toUpperCase() : 'RTM');
+                    stackedLines = right ? splitLinesForStackedTitle(right) : splitLinesForStackedTitle(mt.hero_title || mt.name || 'ROUND TABLE MEETING');
+                } else if (matchesSelectedName) {
+                    const heroHeadline = (mt.hero_title || mt.name || 'ROUND TABLE MEETING').trim();
+                    if (mt.short_code) {
+                        badge = mt.short_code.trim().toUpperCase();
+                        stackedLines = splitLinesForStackedTitle(heroHeadline);
+                    } else {
+                        fullTitleText = heroHeadline;
+                    }
+                } else if (/^rtm\b/i.test(rawTitle)) {
+                    badge = 'RTM';
+                    const rest = rawTitle.replace(/^rtm[\s\-:|–—]*/i, '').trim();
+                    stackedLines = rest ? splitLinesForStackedTitle(rest) : ['ROUND', 'TABLE', 'MEETING'];
+                } else if (mt.short_code) {
+                    badge = mt.short_code.trim().toUpperCase();
+                    stackedLines = splitLinesForStackedTitle(rawTitle);
+                } else {
+                    fullTitleText = rawTitle;
+                }
+
+                ctx.save();
+                if (badge && stackedLines) {
+                    const maxTotalW = W - 140;
+                    let badgeFontSize = badge.length <= 3 ? 196 : Math.max(96, Math.round(196 * (3 / badge.length)));
+                    let stackFontSize = stackedLines.length <= 2 ? 78 : 63;
+
+                    for (let attempt = 0; attempt < 12; attempt++) {
+                        ctx.font = `900 ${badgeFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                        const bW = ctx.measureText(badge).width;
+                        ctx.font = `900 ${stackFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                        const sW = Math.max(...stackedLines.map(l => ctx.measureText(l).width));
+                        if (bW + 56 + sW <= maxTotalW) break;
+                        badgeFontSize = Math.round(badgeFontSize * 0.92);
+                        stackFontSize = Math.round(stackFontSize * 0.92);
+                    }
+
+                    ctx.font = `900 ${badgeFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const badgeW = ctx.measureText(badge).width;
+                    ctx.font = `900 ${stackFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const stackW = Math.max(...stackedLines.map(l => ctx.measureText(l).width));
+
+                    const gap = 28;
+                    const totalW = badgeW + gap * 2 + stackW;
+                    const startX = (W - totalW) / 2;
+                    const heroCenterY = 194;
+
+                    ctx.fillStyle = CRIMSON;
+                    ctx.font = `900 ${badgeFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(badge, startX, heroCenterY + 6);
+
+                    const lineX = startX + badgeW + gap;
+                    const lineHalfH = 78;
+                    ctx.strokeStyle = DIVIDER;
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.moveTo(lineX, heroCenterY - lineHalfH);
+                    ctx.lineTo(lineX, heroCenterY + lineHalfH);
+                    ctx.stroke();
+
+                    const stackX = lineX + gap;
+                    const lineH = Math.round(stackFontSize * 0.92);
+                    const blockH = lineH * (stackedLines.length - 1);
+                    const firstLineY = heroCenterY - blockH / 2 + 2;
+                    ctx.fillStyle = CRIMSON;
+                    ctx.font = `900 ${stackFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    stackedLines.forEach((line, i) => {
+                        ctx.fillText(line, stackX, firstLineY + i * lineH);
+                    });
+                } else {
+                    const upperTitle = (fullTitleText || rawTitle || 'DEPARTMENTAL MEETING').toUpperCase();
+                    let fontSize = 76;
+                    let lines = [];
+                    for (; fontSize >= 40; fontSize -= 4) {
+                        ctx.font = `900 ${fontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                        lines = getWrappedLines(ctx, upperTitle, W - 144, 3);
+                        if (lines.length <= 2) break;
+                    }
+                    const lineH = Math.round(fontSize * 1.06);
+                    const blockH = lineH * (lines.length - 1);
+                    const startY = 194 - blockH / 2 + 4;
+                    ctx.fillStyle = CRIMSON;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    lines.forEach((line, i) => {
+                        ctx.fillText(line, W / 2, startY + i * lineH);
+                    });
+                }
+                ctx.restore();
+            }
+
+            function drawCalendarIcon(x, y, size) {
+                ctx.save();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.lineWidth = 3.2;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const padTop = size * 0.14;
+                drawRoundedRect(x, y + padTop, size, size - padTop, 9);
+                ctx.stroke();
+
+                const hdrY = y + padTop + size * 0.23;
+                ctx.beginPath();
+                ctx.moveTo(x, hdrY);
+                ctx.lineTo(x + size, hdrY);
+                ctx.stroke();
+
+                const r1 = x + size * 0.28;
+                const r2 = x + size * 0.72;
+                ctx.beginPath();
+                ctx.moveTo(r1, y + 2);
+                ctx.lineTo(r1, y + padTop + 5);
+                ctx.moveTo(r2, y + 2);
+                ctx.lineTo(r2, y + padTop + 5);
+                ctx.stroke();
+
+                const cols = [0.22, 0.41, 0.59, 0.78];
+                const rows = [0.53, 0.70, 0.85];
+                rows.forEach((ry) => {
+                    cols.forEach((cx) => {
+                        ctx.beginPath();
+                        ctx.arc(x + size * cx, y + size * ry, 2.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                });
+                ctx.restore();
+            }
+
+            function drawClockIcon(x, y, size) {
+                ctx.save();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.lineWidth = 3.4;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const cx = x + size / 2;
+                const cy = y + size / 2;
+                const r = size * 0.46;
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.stroke();
+
+                [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach((ang) => {
+                    ctx.beginPath();
+                    ctx.moveTo(cx + Math.cos(ang) * (r - 6), cy + Math.sin(ang) * (r - 6));
+                    ctx.lineTo(cx + Math.cos(ang) * (r - 2), cy + Math.sin(ang) * (r - 2));
+                    ctx.stroke();
+                });
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - r * 0.46);
+                ctx.lineTo(cx, cy);
+                ctx.lineTo(cx + r * 0.42, cy);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawVenuePinIcon(x, y, size) {
+                ctx.save();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 3.4;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const cx = x + size / 2;
+                const cy = y + size * 0.38;
+                const r = size * 0.33;
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, Math.PI * 0.85, Math.PI * 0.15, false);
+                ctx.quadraticCurveTo(cx + r * 0.72, y + size * 0.72, cx, y + size * 0.96);
+                ctx.quadraticCurveTo(cx - r * 0.72, y + size * 0.72, cx + Math.cos(Math.PI * 0.85) * r, cy + Math.sin(Math.PI * 0.85) * r);
+                ctx.closePath();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 0.40, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawSpeakerIcon(x, y, size) {
+                ctx.save();
+                ctx.strokeStyle = '#AD0912';
+                ctx.lineWidth = 3.0;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const cx = x + size * 0.5;
+                ctx.beginPath();
+                ctx.arc(cx, y + size * 0.30, size * 0.22, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x + size * 0.10, y + size * 0.94);
+                ctx.bezierCurveTo(
+                    x + size * 0.10, y + size * 0.60,
+                    x + size * 0.90, y + size * 0.60,
+                    x + size * 0.90, y + size * 0.94
+                );
+                ctx.closePath();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawTopicClipboardIcon(x, y, size) {
+                ctx.save();
+                ctx.strokeStyle = '#AD0912';
+                ctx.fillStyle = '#AD0912';
+                ctx.lineWidth = 2.8;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const w = size * 0.82;
+                const h = size * 0.92;
+                const bx = x + (size - w) / 2;
+                const by = y + size * 0.08;
+
+                drawRoundedRect(bx, by, w, h, 6);
+                ctx.stroke();
+
+                const clipW = w * 0.46;
+                const clipH = size * 0.14;
+                drawRoundedRect(x + (size - clipW) / 2, y, clipW, clipH, 3);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#AD0912';
+                [0.40, 0.58, 0.76].forEach((ry) => {
+                    const rowY = y + size * ry;
+                    ctx.beginPath();
+                    ctx.arc(bx + w * 0.24, rowY, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(bx + w * 0.40, rowY);
+                    ctx.lineTo(bx + w * 0.80, rowY);
+                    ctx.stroke();
+                });
+                ctx.restore();
+            }
+
+            function drawCrimsonBanner(W) {
+                const bannerY = 302;
+                const bannerH = 144;
+                ctx.save();
+                ctx.fillStyle = '#AD0912';
+                ctx.fillRect(0, bannerY, W, bannerH);
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+                ctx.lineWidth = 2;
+                [394, 720].forEach((dx) => {
+                    ctx.beginPath();
+                    ctx.moveTo(dx, bannerY + 24);
+                    ctx.lineTo(dx, bannerY + bannerH - 24);
+                    ctx.stroke();
+                });
+
+                const dateVal = fields.eventDate.value.trim() || '04 December 2026';
+                const timeVal = fields.eventTime.value.trim() || '01:00 PM';
+                const venueName = fields.venueName.value.trim() || 'Venue Name';
+                const venueAddr = fields.venueAddress.value.trim();
+
+                const drawBannerColumn = (colX, colW, iconFn, label, valueText, subText = '') => {
+                    const iconSize = 54;
+                    const iconX = colX;
+                    const iconY = bannerY + (bannerH - iconSize) / 2;
+                    iconFn(iconX, iconY, iconSize);
+
+                    const textX = iconX + iconSize + 18;
+                    const maxTextW = Math.max(120, colW - iconSize - 24);
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                    ctx.font = '600 18px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                    drawTrackedText(ctx, label, textX, bannerY + 24, 1.5);
+
+                    let valFontSize = 27;
+                    let lines = [];
+                    for (; valFontSize >= 20; valFontSize -= 2) {
+                        ctx.font = `700 ${valFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                        lines = getWrappedLines(ctx, valueText, maxTextW, 2);
+                        if (lines.length <= 2 && lines.every(l => ctx.measureText(l).width <= maxTextW)) break;
+                    }
+                    const lineH = Math.round(valFontSize * 1.15);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = `700 ${valFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const usedH = drawWrappedLines(ctx, lines, textX, bannerY + 51, lineH);
+
+                    if (subText && lines.length === 1) {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+                        ctx.font = '500 17px "Plus Jakarta Sans", sans-serif';
+                        const subLines = getWrappedLines(ctx, subText, maxTextW, 1);
+                        drawWrappedLines(ctx, subLines, textX, bannerY + 51 + usedH + 3, 20);
+                    }
+                };
+
+                drawBannerColumn(68, 314, drawCalendarIcon, 'DATE', dateVal);
+                drawBannerColumn(428, 280, drawClockIcon, 'TIME', timeVal);
+                drawBannerColumn(754, 284, drawVenuePinIcon, 'VENUE', venueName, venueAddr);
+                ctx.restore();
+            }
+
+            function drawBottomPulseLine(W) {
+                const y = 1012;
+                ctx.save();
+                ctx.strokeStyle = '#AD0912';
+                ctx.lineWidth = 3.5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(906, y);
+                ctx.lineTo(912, y - 9);
+                ctx.lineTo(918, y);
+                ctx.lineTo(926, y);
+                ctx.lineTo(931, y + 12);
+                ctx.lineTo(941, y - 36);
+                ctx.lineTo(950, y + 26);
+                ctx.lineTo(958, y);
+                ctx.lineTo(963, y);
+                ctx.lineTo(969, y - 10);
+                ctx.lineTo(975, y);
+                ctx.lineTo(W, y);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawChairpersonIcon(x, y, size) {
+                ctx.save();
+                ctx.strokeStyle = '#AD0912';
+                ctx.lineWidth = 3.0;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const cx = x + size * 0.5;
+                ctx.beginPath();
+                ctx.arc(cx, y + size * 0.28, size * 0.20, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x + size * 0.14, y + size * 0.90);
+                ctx.bezierCurveTo(
+                    x + size * 0.14, y + size * 0.56,
+                    x + size * 0.86, y + size * 0.56,
+                    x + size * 0.86, y + size * 0.90
+                );
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x + size * 0.08, y + size * 0.94);
+                ctx.lineTo(x + size * 0.92, y + size * 0.94);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawTopicSection(leftX, topicStartY, maxTopicW, maxBottomY) {
+                const CRIMSON = '#AD0912';
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+
+                drawTopicClipboardIcon(leftX, topicStartY, 34);
+                ctx.fillStyle = CRIMSON;
+                ctx.font = '700 23px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                drawTrackedText(ctx, 'TOPIC', leftX + 48, topicStartY + 6, 3.6);
+
+                let topicCursorY = topicStartY + 56;
+                const topicRaw = fields.speakerTopic.value.trim() || 'Beyond BP Control: Managing Resistant Hypertension & Renal Care';
+                const colonIdx = topicRaw.indexOf(':');
+
+                if (colonIdx > 0 && colonIdx < topicRaw.length - 1) {
+                    const topicHead = topicRaw.slice(0, colonIdx + 1).trim();
+                    const topicBody = topicRaw.slice(colonIdx + 1).trim();
+
+                    let headSize = 33;
+                    let headLines = [];
+                    for (; headSize >= 24; headSize -= 2) {
+                        ctx.font = `800 ${headSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                        headLines = getWrappedLines(ctx, topicHead, maxTopicW, 2);
+                        if (headLines.length <= 2) break;
+                    }
+                    ctx.fillStyle = CRIMSON;
+                    ctx.font = `800 ${headSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const headUsedH = drawWrappedLines(ctx, headLines, leftX, topicCursorY, Math.round(headSize * 1.18));
+                    topicCursorY += headUsedH + 4;
+
+                    let bodySize = 27;
+                    let bodyLines = [];
+                    for (; bodySize >= 20; bodySize -= 2) {
+                        ctx.font = `500 ${bodySize}px "Plus Jakarta Sans", "Montserrat", sans-serif`;
+                        bodyLines = getWrappedLines(ctx, topicBody, maxTopicW, 3);
+                        if (topicCursorY + bodyLines.length * Math.round(bodySize * 1.32) <= maxBottomY) break;
+                    }
+                    ctx.fillStyle = '#292524';
+                    ctx.font = `500 ${bodySize}px "Plus Jakarta Sans", "Montserrat", sans-serif`;
+                    drawWrappedLines(ctx, bodyLines, leftX, topicCursorY, Math.round(bodySize * 1.32));
+                } else {
+                    let topicSize = 30;
+                    let topicLines = [];
+                    for (; topicSize >= 21; topicSize -= 2) {
+                        ctx.font = `700 ${topicSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                        topicLines = getWrappedLines(ctx, topicRaw, maxTopicW, 4);
+                        if (topicCursorY + topicLines.length * Math.round(topicSize * 1.25) <= maxBottomY) break;
+                    }
+                    ctx.fillStyle = CRIMSON;
+                    ctx.font = `700 ${topicSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    drawWrappedLines(ctx, topicLines, leftX, topicCursorY, Math.round(topicSize * 1.25));
+                }
+                ctx.restore();
+            }
+
+            function drawSpeakerBlock(x, y, maxW, includePhoto, largePhotoSide = false) {
+                const CRIMSON = '#AD0912';
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+
+                drawSpeakerIcon(x, y, 34);
+                ctx.fillStyle = CRIMSON;
+                ctx.font = '700 23px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                drawTrackedText(ctx, 'SPEAKER', x + 48, y + 7, 3.6);
+
+                const contentY = y + 54;
+                const speakerName = fields.speakerName.value.trim() || 'Speaker Name';
+                const speakerDesig = fields.speakerDesignation.value.trim();
+
+                let textX = x;
+                let textMaxW = maxW;
+
+                if (includePhoto && speakerPhotoImg && !largePhotoSide) {
+                    const r = 44;
+                    const photoCx = x + r;
+                    const photoCy = contentY + r + 4;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(photoCx, photoCy, r + 4, 0, Math.PI * 2);
+                    ctx.strokeStyle = CRIMSON;
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(photoCx, photoCy, r, 0, Math.PI * 2);
+                    ctx.clip();
+                    const scale = Math.max((r * 2) / speakerPhotoImg.width, (r * 2) / speakerPhotoImg.height);
+                    const dw = speakerPhotoImg.width * scale;
+                    const dh = speakerPhotoImg.height * scale;
+                    ctx.drawImage(speakerPhotoImg, photoCx - dw / 2, photoCy - dh / 2, dw, dh);
+                    ctx.restore();
+
+                    textX = x + r * 2 + 18;
+                    textMaxW = maxW - (r * 2 + 18);
+                }
+
+                let nameSize = maxW > 520 ? 52 : 46;
+                let nameLines = [];
+                for (; nameSize >= 30; nameSize -= 2) {
+                    ctx.font = `800 ${nameSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    nameLines = getWrappedLines(ctx, speakerName, textMaxW, 2);
+                    if (nameLines.length <= 2 && nameLines.every(l => ctx.measureText(l).width <= textMaxW)) break;
+                }
+                ctx.fillStyle = '#1C1917';
+                ctx.font = `800 ${nameSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                const nameUsedH = drawWrappedLines(ctx, nameLines, textX, contentY, Math.round(nameSize * 1.12));
+
+                let endY = contentY + nameUsedH;
+                if (speakerDesig) {
+                    ctx.fillStyle = '#292524';
+                    ctx.font = '500 25px "Plus Jakarta Sans", "Montserrat", sans-serif';
+                    const desigLines = getWrappedLines(ctx, speakerDesig, textMaxW, 3);
+                    const desigUsedH = drawWrappedLines(ctx, desigLines, textX, endY + 8, 33);
+                    endY += 8 + desigUsedH;
+                }
+
+                if (includePhoto && speakerPhotoImg && !largePhotoSide) {
+                    endY = Math.max(endY, contentY + 92);
+                }
+
+                ctx.restore();
+                return endY;
+            }
+
             function renderInvitationCard() {
                 const W = canvas.width;
                 const H = canvas.height;
+                const CRIMSON = '#AD0912';
+                const leftX = 70;
+                const mt = getSelectedMeetingType();
+                const hasChairperson = Boolean(mt.requires_chairperson);
+                const showRoundTable = Boolean(mt.show_round_table);
 
-                // Rich deep royal gradient background
-                const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-                bgGrad.addColorStop(0, '#141242');
-                bgGrad.addColorStop(0.5, '#1D1B5A');
-                bgGrad.addColorStop(1, '#4A1259');
-                ctx.fillStyle = bgGrad;
+                ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, W, H);
 
-                // Subtle ambient glow orbs
-                ctx.fillStyle = 'rgba(236, 0, 140, 0.18)';
-                ctx.beginPath();
-                ctx.arc(W - 60, 110, 230, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = 'rgba(226, 192, 125, 0.12)';
-                ctx.beginPath();
-                ctx.arc(80, H - 100, 240, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Soft card shadow + main white card
-                ctx.save();
-                ctx.shadowColor = 'rgba(9, 8, 34, 0.45)';
-                ctx.shadowBlur = 40;
-                ctx.shadowOffsetY = 18;
-                drawRoundedRect(58, 58, W - 116, H - 116, 40);
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fill();
-                ctx.restore();
-
-                // Subtle champagne gold inner border
-                drawRoundedRect(74, 74, W - 148, H - 148, 30);
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = 'rgba(212, 175, 106, 0.45)';
-                ctx.stroke();
-
-                // Top gradient ribbon
-                drawRoundedRect(58, 58, W - 116, 20, 10);
-                const barGrad = ctx.createLinearGradient(58, 0, W - 58, 0);
-                barGrad.addColorStop(0, '#1D1B5A');
-                barGrad.addColorStop(0.5, '#EC008C');
-                barGrad.addColorStop(1, '#D4AF6A');
-                ctx.fillStyle = barGrad;
-                ctx.fill();
-
-                if (evonileLogoLoaded) {
-                    const logoH = 66;
-                    const logoW = (evonileLogoImg.width / evonileLogoImg.height) * logoH;
-                    ctx.drawImage(evonileLogoImg, 96, 98, logoW, logoH);
-                }
-
-                ctx.textAlign = 'center';
-
-                // Invitation pill
-                drawRoundedRect(W / 2 - 205, 116, 410, 46, 23);
-                ctx.fillStyle = '#FDF2F8';
-                ctx.fill();
-                ctx.lineWidth = 1.5;
-                ctx.strokeStyle = 'rgba(236, 0, 140, 0.25)';
-                ctx.stroke();
-
-                ctx.fillStyle = '#EC008C';
-                ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
-                ctx.fillText('YOU ARE CORDIALLY INVITED', W / 2, 146);
-
                 const recipient = fields.recipientName.value.trim();
-                let cursorY = 212;
                 if (recipient) {
-                    ctx.fillStyle = '#475569';
-                    ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillText(`Dear ${recipient},`, W / 2, cursorY);
-                    cursorY += 46;
+                    ctx.save();
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    ctx.fillStyle = CRIMSON;
+                    ctx.font = '700 13px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                    drawTrackedText(ctx, 'CORDIAL INVITATION FOR', leftX, 28, 1.4);
+                    ctx.fillStyle = '#0A125C';
+                    ctx.font = '800 22px "Plus Jakarta Sans", "Montserrat", sans-serif';
+                    const recLines = getWrappedLines(ctx, recipient, 480, 1);
+                    drawWrappedLines(ctx, recLines, leftX, 47, 26);
+                    ctx.restore();
                 }
 
-                // Event Title
-                ctx.fillStyle = '#1D1B5A';
-                ctx.font = '800 46px "Plus Jakarta Sans", sans-serif';
-                const titleH = wrapText(ctx, fields.eventTitle.value.trim() || 'Scientific CME Symposium', W / 2, cursorY, W - 220, 56, 2);
-                cursorY += titleH + 18;
+                drawHeaderBranding(W);
+                drawHeroTitle(W);
+                drawCrimsonBanner(W);
 
-                // Gold divider line
-                ctx.strokeStyle = '#D4AF6A';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(W / 2 - 60, cursorY);
-                ctx.lineTo(W / 2 + 60, cursorY);
-                ctx.stroke();
-                cursorY += 28;
+                if (hasChairperson) {
+                    const colW = 435;
+                    const rightColX = 568;
+                    const speakerEndY = drawSpeakerBlock(leftX, 488, colW, true, false);
 
-                // Speaker Photo / Monogram with double halo
-                const centerX = W / 2;
-                const photoY = cursorY + 95;
-                const radius = 92;
+                    ctx.save();
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    drawChairpersonIcon(rightColX, 488, 34);
+                    ctx.fillStyle = CRIMSON;
+                    ctx.font = '700 23px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                    drawTrackedText(ctx, 'CHAIRPERSON', rightColX + 48, 495, 3.4);
 
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(centerX, photoY, radius + 11, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(212, 175, 106, 0.65)';
-                ctx.lineWidth = 3;
-                ctx.stroke();
+                    const chairName = (fields.chairpersonName ? fields.chairpersonName.value.trim() : '') || 'Chairperson Name';
+                    const chairDesig = fields.chairpersonDesignation ? fields.chairpersonDesignation.value.trim() : '';
 
-                ctx.beginPath();
-                ctx.arc(centerX, photoY, radius + 5, 0, Math.PI * 2);
-                ctx.fillStyle = '#EC008C';
-                ctx.fill();
+                    let chairSize = 44;
+                    let chairLines = [];
+                    for (; chairSize >= 30; chairSize -= 2) {
+                        ctx.font = `800 ${chairSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                        chairLines = getWrappedLines(ctx, chairName, colW, 2);
+                        if (chairLines.length <= 2 && chairLines.every(l => ctx.measureText(l).width <= colW)) break;
+                    }
+                    ctx.fillStyle = '#1C1917';
+                    ctx.font = `800 ${chairSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const chairNameUsedH = drawWrappedLines(ctx, chairLines, rightColX, 542, Math.round(chairSize * 1.12));
 
-                ctx.beginPath();
-                ctx.arc(centerX, photoY, radius, 0, Math.PI * 2);
-                ctx.clip();
+                    let chairEndY = 542 + chairNameUsedH;
+                    if (chairDesig) {
+                        ctx.fillStyle = '#292524';
+                        ctx.font = '500 25px "Plus Jakarta Sans", "Montserrat", sans-serif';
+                        const cDesigLines = getWrappedLines(ctx, chairDesig, colW, 3);
+                        const cDesigH = drawWrappedLines(ctx, cDesigLines, rightColX, chairEndY + 8, 33);
+                        chairEndY += 8 + cDesigH;
+                    }
 
-                if (speakerPhotoImg) {
-                    const scale = Math.max((radius * 2) / speakerPhotoImg.width, (radius * 2) / speakerPhotoImg.height);
-                    const dw = speakerPhotoImg.width * scale;
-                    const dh = speakerPhotoImg.height * scale;
-                    ctx.drawImage(speakerPhotoImg, centerX - dw / 2, photoY - dh / 2, dw, dh);
+                    const rowMaxEnd = Math.max(speakerEndY, chairEndY, 680);
+                    ctx.strokeStyle = '#E2E8F0';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(540, 492);
+                    ctx.lineTo(540, Math.min(rowMaxEnd, 710));
+                    ctx.stroke();
+
+                    const dividerY = Math.min(Math.max(rowMaxEnd + 24, 704), 735);
+                    ctx.beginPath();
+                    ctx.moveTo(leftX, dividerY);
+                    ctx.lineTo(W - 70, dividerY);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    if (showRoundTable && roundTableLoaded && roundTableImg.width > 0) {
+                        const tableW = 300;
+                        const tableH = Math.round(tableW * (roundTableImg.height / roundTableImg.width));
+                        ctx.save();
+                        ctx.globalCompositeOperation = 'multiply';
+                        ctx.drawImage(roundTableImg, W - tableW - 55, dividerY + 18, tableW, tableH);
+                        ctx.restore();
+                        drawTopicSection(leftX, dividerY + 28, 600, 988);
+                    } else {
+                        drawTopicSection(leftX, dividerY + 28, W - 140, 988);
+                    }
+                } else if (showRoundTable) {
+                    if (roundTableLoaded && roundTableImg.width > 0) {
+                        const tableW = 508;
+                        const tableH = Math.round(tableW * (roundTableImg.height / roundTableImg.width));
+                        const tableX = W - tableW - 50;
+                        const tableY = 486;
+                        ctx.save();
+                        ctx.globalCompositeOperation = 'multiply';
+                        ctx.drawImage(roundTableImg, tableX, tableY, tableW, tableH);
+                        ctx.restore();
+                    }
+
+                    const desigEndY = drawSpeakerBlock(leftX, 492, 445, true, false);
+                    let topicStartY = Math.max(desigEndY + 46, 720);
+                    topicStartY = Math.min(topicStartY, 765);
+                    drawTopicSection(leftX, topicStartY, 468, 985);
                 } else {
-                    const avatarGrad = ctx.createLinearGradient(centerX - radius, photoY - radius, centerX + radius, photoY + radius);
-                    avatarGrad.addColorStop(0, '#EEF2FF');
-                    avatarGrad.addColorStop(1, '#FCE7F3');
-                    ctx.fillStyle = avatarGrad;
-                    ctx.fillRect(centerX - radius, photoY - radius, radius * 2, radius * 2);
-                    const initials = (fields.speakerName.value.trim() || 'SP')
-                        .split(/\s+/)
-                        .slice(0, 2)
-                        .map(w => w[0]?.toUpperCase() || '')
-                        .join('');
-                    ctx.fillStyle = '#1D1B5A';
-                    ctx.font = '800 54px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillText(initials || 'SP', centerX, photoY + 18);
-                }
-                ctx.restore();
+                    if (speakerPhotoImg) {
+                        const photoR = 148;
+                        const photoCx = W - 245;
+                        const photoCy = 720;
 
-                cursorY = photoY + radius + 42;
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(photoCx, photoCy, photoR + 12, 0, Math.PI * 2);
+                        ctx.strokeStyle = 'rgba(173, 9, 18, 0.22)';
+                        ctx.lineWidth = 4;
+                        ctx.stroke();
 
-                ctx.fillStyle = '#EC008C';
-                ctx.font = '800 19px "Plus Jakarta Sans", sans-serif';
-                ctx.fillText('KEYNOTE SPEAKER', W / 2, cursorY);
-                cursorY += 44;
+                        ctx.beginPath();
+                        ctx.arc(photoCx, photoCy, photoR + 4, 0, Math.PI * 2);
+                        ctx.strokeStyle = CRIMSON;
+                        ctx.lineWidth = 5;
+                        ctx.stroke();
 
-                ctx.fillStyle = '#0F172A';
-                ctx.font = '800 40px "Plus Jakarta Sans", sans-serif';
-                ctx.fillText(fields.speakerName.value.trim() || 'Speaker Name', W / 2, cursorY);
-                cursorY += 36;
+                        ctx.beginPath();
+                        ctx.arc(photoCx, photoCy, photoR, 0, Math.PI * 2);
+                        ctx.clip();
+                        const scale = Math.max((photoR * 2) / speakerPhotoImg.width, (photoR * 2) / speakerPhotoImg.height);
+                        const dw = speakerPhotoImg.width * scale;
+                        const dh = speakerPhotoImg.height * scale;
+                        ctx.drawImage(speakerPhotoImg, photoCx - dw / 2, photoCy - dh / 2, dw, dh);
+                        ctx.restore();
 
-                const desig = fields.speakerDesignation.value.trim();
-                if (desig) {
-                    ctx.fillStyle = '#475569';
-                    ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillText(desig, W / 2, cursorY);
-                    cursorY += 38;
-                }
+                        const desigEndY = drawSpeakerBlock(leftX, 496, 535, false, true);
+                        let topicStartY = Math.max(desigEndY + 46, 725);
+                        topicStartY = Math.min(topicStartY, 765);
+                        drawTopicSection(leftX, topicStartY, 535, 985);
+                    } else {
+                        const desigEndY = drawSpeakerBlock(leftX, 500, W - 140, false, false);
+                        const divY = Math.min(Math.max(desigEndY + 34, 695), 735);
+                        ctx.save();
+                        ctx.strokeStyle = '#E2E8F0';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(leftX, divY);
+                        ctx.lineTo(W - 70, divY);
+                        ctx.stroke();
+                        ctx.restore();
 
-                const topic = fields.speakerTopic.value.trim();
-                if (topic) {
-                    ctx.fillStyle = '#1D1B5A';
-                    ctx.font = '700 25px "Plus Jakarta Sans", sans-serif';
-                    const topicH = wrapText(ctx, `"${topic}"`, W / 2, cursorY + 8, W - 240, 34, 2);
-                    cursorY += topicH + 18;
-                } else {
-                    cursorY += 16;
-                }
-
-                // Venue & Schedule Card
-                const boxY = Math.max(cursorY + 10, 915);
-                drawRoundedRect(112, boxY, W - 224, 252, 26);
-                ctx.fillStyle = '#F8FAFC';
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#E2E8F0';
-                ctx.stroke();
-
-                ctx.fillStyle = '#EC008C';
-                ctx.font = '800 19px "Plus Jakarta Sans", sans-serif';
-                ctx.fillText('VENUE & SCHEDULE', W / 2, boxY + 46);
-
-                ctx.fillStyle = '#0F172A';
-                ctx.font = '800 31px "Plus Jakarta Sans", sans-serif';
-                ctx.fillText(fields.venueName.value.trim() || 'Venue Name', W / 2, boxY + 95);
-
-                const addr = fields.venueAddress.value.trim();
-                if (addr) {
-                    ctx.fillStyle = '#64748B';
-                    ctx.font = '500 23px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillText(addr, W / 2, boxY + 132);
+                        drawTopicSection(leftX, divY + 34, W - 140, 985);
+                    }
                 }
 
-                drawRoundedRect(164, boxY + 162, W - 328, 62, 18);
-                const pillGrad = ctx.createLinearGradient(164, 0, W - 164, 0);
-                pillGrad.addColorStop(0, '#1D1B5A');
-                pillGrad.addColorStop(1, '#312E81');
-                ctx.fillStyle = pillGrad;
-                ctx.fill();
-
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
-                ctx.fillText(`${fields.eventDate.value.trim() || 'Date'}   •   ${fields.eventTime.value.trim() || 'Time'}`, W / 2, boxY + 201);
-
-                ctx.fillStyle = '#94A3B8';
-                ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-                ctx.fillText('We look forward to your gracious presence', W / 2, H - 102);
+                drawBottomPulseLine(W);
 
                 if (!captionManuallyEdited) {
                     fields.captionText.value = buildAutoCaption();
                 }
             }
 
+            if (meetingTypeSelect) {
+                meetingTypeSelect.addEventListener('change', () => {
+                    lastSavedPath = null;
+                    syncMeetingTypeUI(true);
+                    renderInvitationCard();
+                });
+            }
+
             Object.values(fields).forEach(el => {
-                if (!el) return;
+                if (!el || el === meetingTypeSelect) return;
                 if (el === fields.captionText) {
                     el.addEventListener('input', () => { captionManuallyEdited = true; });
                 } else {
                     el.addEventListener('input', () => {
+                        if (el === fields.eventTitle) {
+                            eventTitleManuallyEdited = el.value.trim().length > 0;
+                        }
                         lastSavedPath = null;
                         renderInvitationCard();
                     });
@@ -792,8 +1489,10 @@
 
             document.getElementById('inv_speaker_photo').addEventListener('change', (e) => {
                 const file = e.target.files?.[0];
+                const clearBtn = document.getElementById('btn_clear_speaker_photo');
                 if (!file) {
                     speakerPhotoImg = null;
+                    if (clearBtn) clearBtn.classList.add('hidden');
                     renderInvitationCard();
                     return;
                 }
@@ -802,6 +1501,7 @@
                     const img = new Image();
                     img.onload = () => {
                         speakerPhotoImg = img;
+                        if (clearBtn) clearBtn.classList.remove('hidden');
                         lastSavedPath = null;
                         renderInvitationCard();
                     };
@@ -812,11 +1512,16 @@
 
             async function persistInvitation(actionTaken) {
                 const msgEl = document.getElementById('inv_status_msg');
+                const mt = getSelectedMeetingType();
                 const payload = {
-                    event_title: fields.eventTitle.value.trim(),
+                    meeting_type_id: mt.id || null,
+                    meeting_type_name: mt.name || null,
+                    event_title: fields.eventTitle.value.trim() || mt.name || '',
                     speaker_name: fields.speakerName.value.trim(),
                     speaker_designation: fields.speakerDesignation.value.trim() || null,
                     speaker_topic: fields.speakerTopic.value.trim() || null,
+                    chairperson_name: (mt.requires_chairperson && fields.chairpersonName) ? (fields.chairpersonName.value.trim() || null) : null,
+                    chairperson_designation: (mt.requires_chairperson && fields.chairpersonDesignation) ? (fields.chairpersonDesignation.value.trim() || null) : null,
                     venue_name: fields.venueName.value.trim(),
                     venue_address: fields.venueAddress.value.trim() || null,
                     event_date: fields.eventDate.value.trim(),
@@ -889,7 +1594,11 @@
                 persistInvitation('Generated');
             }
 
+            syncMeetingTypeUI(false);
             renderInvitationCard();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => renderInvitationCard());
+            }
         @endif
     </script>
 @endpush

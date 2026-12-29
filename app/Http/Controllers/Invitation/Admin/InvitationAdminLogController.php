@@ -47,7 +47,9 @@ class InvitationAdminLogController extends Controller
             $query->where(function (Builder $q) use ($needle) {
                 $q->whereRaw('LOWER(speaker_name) LIKE ?', [$needle])
                     ->orWhereRaw('LOWER(venue_name) LIKE ?', [$needle])
-                    ->orWhereRaw('LOWER(event_title) LIKE ?', [$needle]);
+                    ->orWhereRaw('LOWER(event_title) LIKE ?', [$needle])
+                    ->orWhereRaw('LOWER(meeting_type_name) LIKE ?', [$needle])
+                    ->orWhereRaw('LOWER(chairperson_name) LIKE ?', [$needle]);
             });
         }
 
@@ -64,10 +66,13 @@ class InvitationAdminLogController extends Controller
             'Invitation ID',
             'Employee ID',
             'Employee Name',
+            'Meeting Type',
             'Event Title',
             'Speaker Name',
             'Speaker Designation',
             'Speaker Topic',
+            'Chairperson Name',
+            'Chairperson Designation',
             'Venue Name',
             'Venue Address',
             'Event Date',
@@ -84,10 +89,13 @@ class InvitationAdminLogController extends Controller
                 $log->formatted_invitation_id,
                 $log->employee_id_snapshot,
                 $log->employee_name_snapshot,
+                $log->meeting_type_name ?? '-',
                 $log->event_title,
                 $log->speaker_name,
                 $log->speaker_designation ?? '-',
                 $log->speaker_topic ?? '-',
+                $log->chairperson_name ?? '-',
+                $log->chairperson_designation ?? '-',
                 $log->venue_name,
                 $log->venue_address ?? '-',
                 $log->event_date,

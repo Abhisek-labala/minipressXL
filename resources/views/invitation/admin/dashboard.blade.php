@@ -32,6 +32,7 @@
                 @foreach ([
                         'overview' => 'Overview',
                         'employees' => 'Invitation Employees',
+                        'meeting_types' => 'Meeting Types',
                         'logs' => 'Invitation Logs',
                         'gallery' => 'Invitation Gallery',
                     ] as $tabKey => $tabLabel)
@@ -81,7 +82,7 @@
                     </div>
                 </div>
                 <div class="flex lg:hidden gap-2 flex-wrap">
-                    @foreach (['overview' => 'Overview', 'employees' => 'Employees', 'logs' => 'Logs', 'gallery' => 'Gallery'] as $k => $lbl)
+                    @foreach (['overview' => 'Overview', 'employees' => 'Employees', 'meeting_types' => 'Meeting Types', 'logs' => 'Logs', 'gallery' => 'Gallery'] as $k => $lbl)
                         <a href="{{ route('invitation.admin.dashboard', ['tab' => $k]) }}"
                             class="px-3 py-1.5 rounded-lg text-xs font-bold {{ $activeTab === $k ? 'bg-[#EC008C] text-white' : 'bg-slate-100 text-slate-700' }}">
                             {{ $lbl }}
@@ -95,6 +96,13 @@
                     <div
                         class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-800">
                         {{ session('employee_success') }}
+                    </div>
+                @endif
+
+                @if (session('meeting_type_success'))
+                    <div
+                        class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-800">
+                        {{ session('meeting_type_success') }}
                     </div>
                 @endif
 
@@ -265,6 +273,275 @@
                         </div>
                     </div>
 
+                @elseif ($activeTab === 'meeting_types')
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                        {{-- DataTable Card Header --}}
+                        <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <h2 class="text-base font-extrabold text-[#1D1B5A]">Meeting Types</h2>
+                                <p class="text-xs text-slate-500">Configure meeting types available in the employee invitation dropdown.</p>
+                            </div>
+                            <button type="button" onclick="openAddMeetingTypeModal()"
+                                class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#1D1B5A] to-[#EC008C] hover:opacity-95 text-white font-bold px-4 py-2.5 text-xs sm:text-sm shadow-sm cursor-pointer transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                                Add Meeting Type
+                            </button>
+                        </div>
+
+                        {{-- DataTable Controls Toolbar --}}
+                        <div class="px-6 py-3.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                                <label class="inline-flex items-center gap-2 font-semibold">
+                                    <span>Show</span>
+                                    <select id="mt-dt-length"
+                                        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-[#EC008C] outline-none">
+                                        <option value="10" selected>10</option>
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="-1">All</option>
+                                    </select>
+                                    <span>entries</span>
+                                </label>
+
+                                <select id="mt-dt-status"
+                                    class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#EC008C] outline-none">
+                                    <option value="all">All Status</option>
+                                    <option value="active">Active Only</option>
+                                    <option value="inactive">Inactive Only</option>
+                                </select>
+                            </div>
+
+                            <div class="relative w-full sm:w-64">
+                                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                                    fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+                                </svg>
+                                <input type="search" id="mt-dt-search" placeholder="Search meeting types..."
+                                    class="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
+                            </div>
+                        </div>
+
+                        {{-- DataTable --}}
+                        <div class="overflow-x-auto">
+                            <table id="mt-datatable" class="min-w-full divide-y divide-slate-200 text-sm">
+                                <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 select-none">
+                                    <tr>
+                                        <th class="px-5 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" onclick="sortMeetingTypesTable('order')">
+                                            <span class="inline-flex items-center gap-1">Order <span class="mt-sort-ind text-slate-400" data-col="order">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-5 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" onclick="sortMeetingTypesTable('name')">
+                                            <span class="inline-flex items-center gap-1">Meeting Type <span class="mt-sort-ind text-slate-400" data-col="name">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-5 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" onclick="sortMeetingTypesTable('code')">
+                                            <span class="inline-flex items-center gap-1">Hero Code <span class="mt-sort-ind text-slate-400" data-col="code">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-5 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" onclick="sortMeetingTypesTable('heading')">
+                                            <span class="inline-flex items-center gap-1">Card Heading <span class="mt-sort-ind text-slate-400" data-col="heading">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-5 py-3 text-left">Layout Options</th>
+                                        <th class="px-5 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" onclick="sortMeetingTypesTable('status')">
+                                            <span class="inline-flex items-center gap-1">Status <span class="mt-sort-ind text-slate-400" data-col="status">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-5 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mt-dt-body" class="divide-y divide-slate-100 bg-white">
+                                    @foreach ($meetingTypes as $mt)
+                                        <tr class="mt-dt-row hover:bg-slate-50/80 transition"
+                                            data-order="{{ $mt->sort_order }}"
+                                            data-name="{{ strtolower($mt->name) }}"
+                                            data-code="{{ strtolower($mt->short_code ?? '') }}"
+                                            data-heading="{{ strtolower($mt->hero_title ?? '') }}"
+                                            data-status="{{ $mt->is_active ? 'active' : 'inactive' }}"
+                                            data-search="{{ strtolower(trim($mt->name . ' ' . ($mt->short_code ?? '') . ' ' . ($mt->hero_title ?? ''))) }}">
+                                            <td class="px-5 py-3.5 whitespace-nowrap">
+                                                <span class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg bg-[#1D1B5A]/10 text-[#1D1B5A] text-xs font-extrabold">
+                                                    #{{ $mt->sort_order }}
+                                                </span>
+                                            </td>
+                                            <td class="px-5 py-3.5 font-bold text-slate-900">
+                                                {{ $mt->name }}
+                                            </td>
+                                            <td class="px-5 py-3.5 whitespace-nowrap">
+                                                @if ($mt->short_code)
+                                                    <span class="inline-flex px-2.5 py-0.5 rounded-md bg-rose-50 border border-rose-200/70 text-[#AD0912] text-xs font-extrabold tracking-wide">
+                                                        {{ $mt->short_code }}
+                                                    </span>
+                                                @else
+                                                    <span class="text-xs text-slate-400">—</span>
+                                                @endif
+                                            </td>
+                                            <td class="px-5 py-3.5 text-xs font-semibold text-slate-600 uppercase tracking-wide">
+                                                {{ $mt->hero_title ?: $mt->name }}
+                                            </td>
+                                            <td class="px-5 py-3.5">
+                                                <div class="flex flex-wrap gap-1.5">
+                                                    @if ($mt->requires_chairperson)
+                                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-pink-50 text-[#EC008C]">
+                                                            Chairperson
+                                                        </span>
+                                                    @endif
+                                                    @if ($mt->show_round_table)
+                                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-[#1D1B5A]">
+                                                            Round Table
+                                                        </span>
+                                                    @endif
+                                                    @if (! $mt->requires_chairperson && ! $mt->show_round_table)
+                                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+                                                            Speaker Focus
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                            </td>
+                                            <td class="px-5 py-3.5 whitespace-nowrap">
+                                                <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold {{ $mt->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
+                                                    {{ $mt->is_active ? 'Active' : 'Inactive' }}
+                                                </span>
+                                            </td>
+                                            <td class="px-5 py-3.5 whitespace-nowrap text-right">
+                                                <div class="inline-flex items-center justify-end gap-2">
+                                                    <button type="button"
+                                                        onclick="openEditMeetingTypeModal(@js([
+                                                            'id' => $mt->id,
+                                                            'name' => $mt->name,
+                                                            'short_code' => $mt->short_code,
+                                                            'hero_title' => $mt->hero_title,
+                                                            'sort_order' => $mt->sort_order,
+                                                            'requires_chairperson' => (bool) $mt->requires_chairperson,
+                                                            'show_round_table' => (bool) $mt->show_round_table,
+                                                            'is_active' => (bool) $mt->is_active,
+                                                            'update_url' => route('invitation.admin.meeting-types.update', $mt),
+                                                        ]))"
+                                                        class="rounded-lg bg-[#1D1B5A]/10 hover:bg-[#1D1B5A]/20 text-[#1D1B5A] text-xs font-bold px-3 py-1.5 transition cursor-pointer">
+                                                        Edit
+                                                    </button>
+                                                    <form method="POST" action="{{ route('invitation.admin.meeting-types.toggle-status', $mt) }}" class="inline">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit"
+                                                            class="rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold px-3 py-1.5 transition cursor-pointer">
+                                                            {{ $mt->is_active ? 'Deactivate' : 'Activate' }}
+                                                        </button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('invitation.admin.meeting-types.destroy', $mt) }}" class="inline"
+                                                        onsubmit="return confirm('Delete meeting type \'{{ addslashes($mt->name) }}\'?')">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                            class="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 transition cursor-pointer">
+                                                            Delete
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                    <tr id="mt-dt-empty" class="{{ $meetingTypes->isEmpty() ? '' : 'hidden' }}">
+                                        <td colspan="7" class="px-5 py-10 text-center text-sm text-slate-500">
+                                            No matching meeting types found.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {{-- DataTable Pagination Footer --}}
+                        <div class="px-6 py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                            <p id="mt-dt-info" class="font-medium">Showing 0 entries</p>
+                            <div id="mt-dt-pagination" class="flex items-center gap-1.5"></div>
+                        </div>
+                    </div>
+
+                    {{-- Add / Edit Meeting Type Modal --}}
+                    <div id="meeting-type-modal"
+                        class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+                        onclick="if (event.target === this) closeMeetingTypeModal()">
+                        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+                            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <h3 id="mt-modal-title" class="text-base font-extrabold text-[#1D1B5A]">Add Meeting Type</h3>
+                                    <p class="text-xs text-slate-500">Configure dropdown label, hero badge, and card fields.</p>
+                                </div>
+                                <button type="button" onclick="closeMeetingTypeModal()"
+                                    class="rounded-lg p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                                    aria-label="Close modal">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <form id="mt-modal-form" method="POST" action="{{ route('invitation.admin.meeting-types.store') }}" class="p-6 space-y-4">
+                                @csrf
+                                <input type="hidden" id="mt-modal-method" name="_method" value="PUT" disabled>
+
+                                <div>
+                                    <label for="mt-field-name" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Meeting Type Name *</label>
+                                    <input type="text" id="mt-field-name" name="name" required
+                                        placeholder="e.g. CME with Speaker & Chairperson"
+                                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="mt-field-code" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Hero Code (Optional)</label>
+                                        <input type="text" id="mt-field-code" name="short_code"
+                                            placeholder="e.g. RTM, CME"
+                                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                                    </div>
+                                    <div>
+                                        <label for="mt-field-order" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Sort Order</label>
+                                        <input type="number" id="mt-field-order" name="sort_order" min="0"
+                                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="mt-field-heading" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Default Card Heading</label>
+                                    <input type="text" id="mt-field-heading" name="hero_title"
+                                        placeholder="e.g. ROUND TABLE MEETING"
+                                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                                </div>
+
+                                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2.5">
+                                    <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                                        <input type="checkbox" id="mt-field-chairperson" name="requires_chairperson" value="1"
+                                            class="rounded border-slate-300 text-[#EC008C] focus:ring-[#EC008C]">
+                                        Include Chairperson Name &amp; Designation fields
+                                    </label>
+                                    <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                                        <input type="checkbox" id="mt-field-roundtable" name="show_round_table" value="1"
+                                            class="rounded border-slate-300 text-[#EC008C] focus:ring-[#EC008C]">
+                                        Show Round Table illustration on card
+                                    </label>
+                                </div>
+
+                                <div>
+                                    <label for="mt-field-status" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Status</label>
+                                    <select id="mt-field-status" name="is_active"
+                                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] outline-none">
+                                        <option value="1">Active (Visible in Dropdown)</option>
+                                        <option value="0">Inactive (Hidden)</option>
+                                    </select>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                                    <button type="button" onclick="closeMeetingTypeModal()"
+                                        class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold px-4 py-2.5 text-xs sm:text-sm transition cursor-pointer">
+                                        Cancel
+                                    </button>
+                                    <button type="submit" id="mt-modal-submit"
+                                        class="rounded-xl bg-gradient-to-r from-[#1D1B5A] to-[#EC008C] hover:opacity-95 text-white font-bold px-5 py-2.5 text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                                        Add Meeting Type
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
                 @elseif ($activeTab === 'logs')
                     <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                         <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
@@ -330,7 +607,15 @@
                                             </td>
                                             <td class="px-4 py-3">
                                                 <p class="font-bold text-slate-900">{{ $log->speaker_name }}</p>
-                                                <p class="text-xs text-slate-500">{{ $log->event_title }}</p>
+                                                @if ($log->chairperson_name)
+                                                    <p class="text-xs text-slate-700">Chair: {{ $log->chairperson_name }}</p>
+                                                @endif
+                                                <p class="text-xs text-slate-500">
+                                                    @if ($log->meeting_type_name)
+                                                        <span class="font-semibold text-[#AD0912]">{{ $log->meeting_type_name }}</span> &bull;
+                                                    @endif
+                                                    {{ $log->event_title }}
+                                                </p>
                                             </td>
                                             <td class="px-4 py-3">
                                                 <p class="text-slate-800">{{ $log->venue_name }}</p>
@@ -366,9 +651,9 @@
                         @forelse ($galleryInvitations as $card)
                             <div
                                 class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
-                                <div class="aspect-[4/5] bg-slate-100 overflow-hidden">
+                                <div class="aspect-square bg-white border-b border-slate-100 overflow-hidden">
                                     <img src="{{ route('invitation.admin.logs.image', $card) }}" alt="{{ $card->event_title }}"
-                                        class="w-full h-full object-cover">
+                                        class="w-full h-full object-contain">
                                 </div>
                                 <div class="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
                                     <div>
@@ -378,6 +663,9 @@
                                             <span class="text-xs text-slate-400">{{ $card->employee_id_snapshot }}</span>
                                         </div>
                                         <h3 class="mt-1 font-bold text-slate-900 text-sm">{{ $card->speaker_name }}</h3>
+                                        @if ($card->meeting_type_name)
+                                            <p class="text-[11px] font-bold text-[#AD0912]">{{ $card->meeting_type_name }}</p>
+                                        @endif
                                         <p class="text-xs text-slate-500">{{ $card->venue_name }} &bull; {{ $card->event_date }}</p>
                                         <pre
                                             class="mt-2 p-2.5 rounded-xl bg-slate-50 text-[11px] text-slate-700 whitespace-pre-wrap font-sans max-h-28 overflow-y-auto">{{ $card->caption_text }}</pre>
@@ -410,6 +698,190 @@
             sidebar.classList.toggle('-translate-x-full', !open);
             backdrop.classList.toggle('hidden', !open);
         }
+
+        @if ($activeTab === 'meeting_types')
+            const mtStoreUrl = @json(route('invitation.admin.meeting-types.store'));
+            const mtDefaultOrder = {{ (int) ($meetingTypes->max('sort_order') ?? 0) + 1 }};
+
+            function openAddMeetingTypeModal() {
+                const modal = document.getElementById('meeting-type-modal');
+                const form = document.getElementById('mt-modal-form');
+                const methodInput = document.getElementById('mt-modal-method');
+                document.getElementById('mt-modal-title').textContent = 'Add Meeting Type';
+                document.getElementById('mt-modal-submit').textContent = 'Add Meeting Type';
+                form.action = mtStoreUrl;
+                methodInput.disabled = true;
+
+                document.getElementById('mt-field-name').value = '';
+                document.getElementById('mt-field-code').value = '';
+                document.getElementById('mt-field-order').value = mtDefaultOrder;
+                document.getElementById('mt-field-heading').value = '';
+                document.getElementById('mt-field-chairperson').checked = false;
+                document.getElementById('mt-field-roundtable').checked = true;
+                document.getElementById('mt-field-status').value = '1';
+
+                modal.classList.remove('hidden');
+                setTimeout(() => document.getElementById('mt-field-name').focus(), 40);
+            }
+
+            function openEditMeetingTypeModal(item) {
+                const modal = document.getElementById('meeting-type-modal');
+                const form = document.getElementById('mt-modal-form');
+                const methodInput = document.getElementById('mt-modal-method');
+                document.getElementById('mt-modal-title').textContent = 'Edit Meeting Type';
+                document.getElementById('mt-modal-submit').textContent = 'Save Changes';
+                form.action = item.update_url;
+                methodInput.disabled = false;
+
+                document.getElementById('mt-field-name').value = item.name || '';
+                document.getElementById('mt-field-code').value = item.short_code || '';
+                document.getElementById('mt-field-order').value = item.sort_order ?? 1;
+                document.getElementById('mt-field-heading').value = item.hero_title || '';
+                document.getElementById('mt-field-chairperson').checked = Boolean(item.requires_chairperson);
+                document.getElementById('mt-field-roundtable').checked = Boolean(item.show_round_table);
+                document.getElementById('mt-field-status').value = item.is_active ? '1' : '0';
+
+                modal.classList.remove('hidden');
+                setTimeout(() => document.getElementById('mt-field-name').focus(), 40);
+            }
+
+            function closeMeetingTypeModal() {
+                document.getElementById('meeting-type-modal')?.classList.add('hidden');
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeMeetingTypeModal();
+            });
+
+            // Client-side DataTable state (search, status filter, column sort, pagination)
+            const mtState = {
+                search: '',
+                status: 'all',
+                length: 10,
+                page: 1,
+                sortCol: 'order',
+                sortDir: 'asc',
+            };
+
+            function sortMeetingTypesTable(col) {
+                if (mtState.sortCol === col) {
+                    mtState.sortDir = mtState.sortDir === 'asc' ? 'desc' : 'asc';
+                } else {
+                    mtState.sortCol = col;
+                    mtState.sortDir = 'asc';
+                }
+                mtState.page = 1;
+                renderMeetingTypesDataTable();
+            }
+
+            function renderMeetingTypesDataTable() {
+                const tbody = document.getElementById('mt-dt-body');
+                const emptyRow = document.getElementById('mt-dt-empty');
+                const infoEl = document.getElementById('mt-dt-info');
+                const pagEl = document.getElementById('mt-dt-pagination');
+                if (!tbody) return;
+
+                const allRows = Array.from(tbody.querySelectorAll('tr.mt-dt-row'));
+                const q = mtState.search.trim().toLowerCase();
+
+                const filtered = allRows.filter((row) => {
+                    const matchStatus = mtState.status === 'all' || row.dataset.status === mtState.status;
+                    const matchSearch = !q || (row.dataset.search || '').includes(q);
+                    return matchStatus && matchSearch;
+                });
+
+                filtered.sort((a, b) => {
+                    let av = a.dataset[mtState.sortCol] || '';
+                    let bv = b.dataset[mtState.sortCol] || '';
+                    if (mtState.sortCol === 'order') {
+                        const diff = (parseInt(av, 10) || 0) - (parseInt(bv, 10) || 0);
+                        return mtState.sortDir === 'asc' ? diff : -diff;
+                    }
+                    const cmp = av.localeCompare(bv);
+                    return mtState.sortDir === 'asc' ? cmp : -cmp;
+                });
+
+                filtered.forEach((row) => tbody.insertBefore(row, emptyRow));
+
+                document.querySelectorAll('.mt-sort-ind').forEach((ind) => {
+                    if (ind.dataset.col === mtState.sortCol) {
+                        ind.innerHTML = mtState.sortDir === 'asc' ? '&#9650;' : '&#9660;';
+                        ind.classList.remove('text-slate-400');
+                        ind.classList.add('text-[#EC008C]');
+                    } else {
+                        ind.innerHTML = '&#8597;';
+                        ind.classList.add('text-slate-400');
+                        ind.classList.remove('text-[#EC008C]');
+                    }
+                });
+
+                const total = filtered.length;
+                const perPage = mtState.length === -1 ? Math.max(total, 1) : mtState.length;
+                const totalPages = Math.max(1, Math.ceil(total / perPage));
+                if (mtState.page > totalPages) mtState.page = totalPages;
+
+                const startIdx = (mtState.page - 1) * perPage;
+                const endIdx = Math.min(startIdx + perPage, total);
+
+                allRows.forEach((r) => r.classList.add('hidden'));
+                filtered.slice(startIdx, endIdx).forEach((r) => r.classList.remove('hidden'));
+                if (emptyRow) emptyRow.classList.toggle('hidden', total > 0);
+
+                if (infoEl) {
+                    infoEl.textContent = total === 0
+                        ? 'Showing 0 of 0 entries'
+                        : `Showing ${startIdx + 1} to ${endIdx} of ${total} entries`;
+                }
+
+                if (pagEl) {
+                    pagEl.innerHTML = '';
+                    if (total > 0 && totalPages > 1) {
+                        const addBtn = (label, targetPage, disabled, active) => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.textContent = label;
+                            btn.disabled = disabled;
+                            btn.className = active
+                                ? 'px-2.5 py-1 rounded-lg bg-[#1D1B5A] text-white font-bold cursor-pointer'
+                                : (disabled
+                                    ? 'px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
+                                    : 'px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold cursor-pointer');
+                            if (!disabled && !active) {
+                                btn.addEventListener('click', () => {
+                                    mtState.page = targetPage;
+                                    renderMeetingTypesDataTable();
+                                });
+                            }
+                            pagEl.appendChild(btn);
+                        };
+
+                        addBtn('Prev', mtState.page - 1, mtState.page === 1, false);
+                        for (let p = 1; p <= totalPages; p++) {
+                            addBtn(String(p), p, false, p === mtState.page);
+                        }
+                        addBtn('Next', mtState.page + 1, mtState.page === totalPages, false);
+                    }
+                }
+            }
+
+            document.getElementById('mt-dt-search')?.addEventListener('input', (e) => {
+                mtState.search = e.target.value;
+                mtState.page = 1;
+                renderMeetingTypesDataTable();
+            });
+            document.getElementById('mt-dt-status')?.addEventListener('change', (e) => {
+                mtState.status = e.target.value;
+                mtState.page = 1;
+                renderMeetingTypesDataTable();
+            });
+            document.getElementById('mt-dt-length')?.addEventListener('change', (e) => {
+                mtState.length = parseInt(e.target.value, 10) || 10;
+                mtState.page = 1;
+                renderMeetingTypesDataTable();
+            });
+
+            renderMeetingTypesDataTable();
+        @endif
 
         function copyAdminCaption(text, btn) {
             const fallback = () => new Promise((resolve, reject) => {

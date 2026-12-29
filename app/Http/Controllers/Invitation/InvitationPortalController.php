@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Invitation;
 use App\Http\Controllers\Controller;
 use App\Models\Invitation;
 use App\Models\InvitationEmployee;
+use App\Models\InvitationMeetingType;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -102,12 +103,15 @@ class InvitationPortalController extends Controller
             'stored_cards' => Invitation::where('employee_ref_id', $employee->id)->whereNotNull('image_path')->count(),
         ];
 
+        $meetingTypes = InvitationMeetingType::active()->get();
+
         return view('invitation.panel', [
             'employee' => $employee,
             'activeTab' => $activeTab,
             'myCards' => $myCards,
             'myInvitations' => $myInvitations,
             'myStats' => $myStats,
+            'meetingTypes' => $meetingTypes,
         ]);
     }
 
@@ -143,10 +147,14 @@ class InvitationPortalController extends Controller
         $employee = $request->attributes->get('invitation_employee');
 
         $validated = $request->validate([
+            'meeting_type_id' => ['nullable', 'integer', 'exists:invitation_meeting_types,id'],
+            'meeting_type_name' => ['nullable', 'string', 'max:120'],
             'event_title' => ['required', 'string', 'min:2', 'max:150'],
             'speaker_name' => ['required', 'string', 'min:2', 'max:120'],
             'speaker_designation' => ['nullable', 'string', 'max:150'],
             'speaker_topic' => ['nullable', 'string', 'max:200'],
+            'chairperson_name' => ['nullable', 'string', 'max:120'],
+            'chairperson_designation' => ['nullable', 'string', 'max:150'],
             'venue_name' => ['required', 'string', 'min:2', 'max:150'],
             'venue_address' => ['nullable', 'string', 'max:255'],
             'event_date' => ['required', 'string', 'min:2', 'max:60'],
@@ -157,6 +165,10 @@ class InvitationPortalController extends Controller
             'image_data' => ['nullable', 'string', 'max:10485760'],
             'image_path' => ['nullable', 'string', 'max:255'],
         ]);
+
+        $meetingType = ! empty($validated['meeting_type_id'])
+            ? InvitationMeetingType::find($validated['meeting_type_id'])
+            : null;
 
         $imagePath = null;
         if (! empty($validated['image_data']) && preg_match('/^data:image\/png;base64,(.+)$/', $validated['image_data'], $matches)) {
@@ -174,15 +186,19 @@ class InvitationPortalController extends Controller
             'employee_ref_id' => $employee->id,
             'employee_id_snapshot' => $employee->employee_id,
             'employee_name_snapshot' => $employee->full_name,
+            'meeting_type_id' => $meetingType?->id,
+            'meeting_type_name' => $meetingType?->name ?? (isset($validated['meeting_type_name']) && trim($validated['meeting_type_name']) !== '' ? trim($validated['meeting_type_name']) : null),
             'event_title' => trim($validated['event_title']),
             'speaker_name' => trim($validated['speaker_name']),
-            'speaker_designation' => isset($validated['speaker_designation']) ? trim($validated['speaker_designation']) : null,
-            'speaker_topic' => isset($validated['speaker_topic']) ? trim($validated['speaker_topic']) : null,
+            'speaker_designation' => isset($validated['speaker_designation']) && trim($validated['speaker_designation']) !== '' ? trim($validated['speaker_designation']) : null,
+            'speaker_topic' => isset($validated['speaker_topic']) && trim($validated['speaker_topic']) !== '' ? trim($validated['speaker_topic']) : null,
+            'chairperson_name' => isset($validated['chairperson_name']) && trim($validated['chairperson_name']) !== '' ? trim($validated['chairperson_name']) : null,
+            'chairperson_designation' => isset($validated['chairperson_designation']) && trim($validated['chairperson_designation']) !== '' ? trim($validated['chairperson_designation']) : null,
             'venue_name' => trim($validated['venue_name']),
-            'venue_address' => isset($validated['venue_address']) ? trim($validated['venue_address']) : null,
+            'venue_address' => isset($validated['venue_address']) && trim($validated['venue_address']) !== '' ? trim($validated['venue_address']) : null,
             'event_date' => trim($validated['event_date']),
             'event_time' => trim($validated['event_time']),
-            'recipient_name' => isset($validated['recipient_name']) ? trim($validated['recipient_name']) : null,
+            'recipient_name' => isset($validated['recipient_name']) && trim($validated['recipient_name']) !== '' ? trim($validated['recipient_name']) : null,
             'caption_text' => trim($validated['caption_text']),
             'action_taken' => $validated['action_taken'],
             'image_path' => $imagePath,

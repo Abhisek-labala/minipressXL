@@ -10,6 +10,7 @@ use App\Http\Controllers\Invitation\Admin\InvitationAdminAuthController;
 use App\Http\Controllers\Invitation\Admin\InvitationAdminDashboardController;
 use App\Http\Controllers\Invitation\Admin\InvitationAdminEmployeeController;
 use App\Http\Controllers\Invitation\Admin\InvitationAdminLogController;
+use App\Http\Controllers\Invitation\Admin\InvitationAdminMeetingTypeController;
 use App\Http\Controllers\Invitation\InvitationPortalController;
 use Illuminate\Support\Facades\Route;
 
@@ -76,6 +77,13 @@ Route::prefix('invitation')->name('invitation.')->group(function () {
             Route::post('/employees', [InvitationAdminEmployeeController::class, 'store'])->name('employees.store');
             Route::patch('/employees/{employee}/toggle-status', [InvitationAdminEmployeeController::class, 'toggleStatus'])
                 ->name('employees.toggle-status');
+
+            Route::post('/meeting-types', [InvitationAdminMeetingTypeController::class, 'store'])->name('meeting-types.store');
+            Route::put('/meeting-types/{meetingType}', [InvitationAdminMeetingTypeController::class, 'update'])->name('meeting-types.update');
+            Route::patch('/meeting-types/{meetingType}/toggle-status', [InvitationAdminMeetingTypeController::class, 'toggleStatus'])
+                ->name('meeting-types.toggle-status');
+            Route::delete('/meeting-types/{meetingType}', [InvitationAdminMeetingTypeController::class, 'destroy'])
+                ->name('meeting-types.destroy');
 
             Route::get('/logs/export', [InvitationAdminLogController::class, 'export'])->name('logs.export');
             Route::get('/logs/{invitation}/image', [InvitationAdminLogController::class, 'showImage'])->name('logs.image');
