@@ -591,6 +591,14 @@
                 renderInvitationCard();
             };
 
+            const roundTableImg = new Image();
+            roundTableImg.src = @json(asset('images/rtm-round-table.png'));
+            let roundTableLoaded = false;
+            roundTableImg.onload = () => {
+                roundTableLoaded = true;
+                renderInvitationCard();
+            };
+
             const cpdLogoWhiteCanvasRef = { el: null };
             const origCpdOnload = cpdLogoImg.onload;
             cpdLogoImg.onload = () => {
@@ -1606,18 +1614,20 @@
                     topicStartY = Math.min(topicStartY, 765);
                     drawTopicSection(leftX, topicStartY, 535, 985);
                 } else {
-                    const desigEndY = drawSpeakerBlock(leftX, 504, W - 140, false, false);
-                    const divY = Math.min(Math.max(desigEndY + 36, 700), 742);
-                    ctx.save();
-                    ctx.strokeStyle = '#E2E8F0';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(leftX, divY);
-                    ctx.lineTo(W - 70, divY);
-                    ctx.stroke();
-                    ctx.restore();
+                    if (roundTableLoaded && roundTableImg.width > 0) {
+                        const tableW = 478;
+                        const tableH = Math.round(tableW * (roundTableImg.height / roundTableImg.width));
+                        const tableX = W - tableW - 36;
+                        const tableY = 508;
+                        ctx.save();
+                        ctx.globalCompositeOperation = 'multiply';
+                        ctx.drawImage(roundTableImg, tableX, tableY, tableW, tableH);
+                        ctx.restore();
+                    }
 
-                    drawTopicSection(leftX, divY + 36, W - 140, 985);
+                    const desigEndY = drawSpeakerBlock(leftX, 504, 495, true, false);
+                    const topicStartY = Math.min(Math.max(desigEndY + 38, 725), 760);
+                    drawTopicSection(leftX, topicStartY, 535, 985);
                 }
 
                 drawBottomPulseLine(W);
