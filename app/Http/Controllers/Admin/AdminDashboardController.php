@@ -36,15 +36,19 @@ class AdminDashboardController extends Controller
         $employees = $employeesQuery->get();
 
         $logs = AdminActivityLogController::filteredQuery($request)
+            ->with('employee')
             ->orderByDesc('created_at')
             ->get();
 
-        $galleryLogs = ActivityLog::whereNotNull('image_path')
+        $galleryLogs = ActivityLog::with('employee')
+            ->whereNotNull('image_path')
             ->orderByDesc('created_at')
-            ->paginate(12, ['*'], 'gallery_page')
-            ->withQueryString();
+            ->get();
 
-        $recentLogs = ActivityLog::orderByDesc('created_at')->limit(5)->get();
+        $recentLogs = ActivityLog::with('employee')
+            ->orderByDesc('created_at')
+            ->limit(5)
+            ->get();
 
         $activeTab = (string) $request->query('tab', '');
         if (! in_array($activeTab, ['overview', 'employees', 'logs', 'gallery', 'brands'], true)) {

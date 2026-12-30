@@ -362,21 +362,7 @@
             @endif
 
             {{-- TAB: ACTIVITY LOGS --}}
-            @if ($activeTab === 'employees')
-window.initEvonileDataTable({
-    tbodyId: 'emp-dt-body',
-    emptyId: 'emp-dt-empty',
-    infoId: 'emp-dt-info',
-    paginationId: 'emp-dt-pagination',
-    searchId: 'emp-dt-search',
-    lengthId: 'emp-dt-length',
-    statusId: 'emp-dt-status',
-    defaultSortCol: 'empid',
-    defaultSortDir: 'asc',
-});
-@endif
-
-@if ($activeTab === 'logs')
+            @if ($activeTab === 'logs')
                 <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                         <p class="text-xs text-slate-500">Filter activity logs and export to CSV or Excel (.xlsx).</p>
@@ -619,13 +605,30 @@ window.initEvonileDataTable({
                             No generated poster images stored yet. Posters generated from the Employee Portal will appear here.
                         </div>
                     @else
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                                <span>Show</span>
+                                <select id="gal-length"
+                                    class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-[#EC008C] outline-none">
+                                    <option value="12" selected>12</option>
+                                    <option value="24">24</option>
+                                    <option value="48">48</option>
+                                    <option value="-1">All</option>
+                                </select>
+                                <span>posters</span>
+                            </label>
+                            <input type="search" id="gal-search" placeholder="Search log ID, employee, doctor..."
+                                class="w-full sm:w-72 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                        </div>
+
+                        <div id="gal-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                             @foreach ($galleryLogs as $log)
-                                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+                                <div class="gal-item bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col"
+                                    data-search="{{ strtolower(trim($log->formatted_log_id.' '.$log->employee_id_snapshot.' '.$log->employee_name_snapshot.' '.$log->doctor_name.' '.$log->action_taken)) }}">
                                     <button type="button"
                                         onclick="openImageModal('{{ route('admin.logs.image', $log) }}', '{{ $log->formatted_log_id }} — {{ addslashes($log->doctor_name) }}')"
                                         class="bg-slate-100 h-56 overflow-hidden flex items-center justify-center cursor-pointer group">
-                                        <img src="{{ route('admin.logs.image', $log) }}" alt="{{ $log->formatted_log_id }}" class="h-full w-full object-contain p-2 group-hover:scale-105 transition">
+                                        <img src="{{ route('admin.logs.image', $log) }}" alt="{{ $log->formatted_log_id }}" loading="eager" decoding="async" class="h-full w-full object-contain p-2 group-hover:scale-105 transition">
                                     </button>
                                     <div class="p-4 flex-1 flex flex-col justify-between gap-3 border-t border-slate-100">
                                         <div>
@@ -651,8 +654,14 @@ window.initEvonileDataTable({
                                     </div>
                                 </div>
                             @endforeach
+                            <div id="gal-empty" class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 hidden">
+                                No matching posters found.
+                            </div>
                         </div>
-                        <div>{{ $galleryLogs->links() }}</div>
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                            <p id="gal-info" class="font-medium">Showing 0 of 0 items</p>
+                            <div id="gal-pagination" class="flex flex-wrap items-center gap-1.5"></div>
+                        </div>
                     @endif
                 </section>
             @endif
@@ -803,6 +812,18 @@ document.addEventListener('click', (e) => {
         dropdown.classList.add('hidden');
     }
 });
+
+@if ($activeTab === 'gallery')
+window.initEvonileGallery({
+    gridId: 'gal-grid',
+    itemSelector: '.gal-item',
+    emptyId: 'gal-empty',
+    infoId: 'gal-info',
+    paginationId: 'gal-pagination',
+    searchId: 'gal-search',
+    lengthId: 'gal-length',
+});
+@endif
 
 @if ($activeTab === 'employees')
 window.initEvonileDataTable({

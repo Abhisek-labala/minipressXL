@@ -36,15 +36,19 @@ class InvitationAdminDashboardController extends Controller
         $employees = $employeesQuery->get();
 
         $logs = InvitationAdminLogController::filteredQuery($request)
+            ->with(['employee', 'meetingType'])
             ->orderByDesc('created_at')
             ->get();
 
-        $galleryInvitations = Invitation::whereNotNull('image_path')
+        $galleryInvitations = Invitation::with(['employee', 'meetingType'])
+            ->whereNotNull('image_path')
             ->orderByDesc('created_at')
-            ->paginate(12, ['*'], 'gallery_page')
-            ->withQueryString();
+            ->get();
 
-        $recentInvitations = Invitation::orderByDesc('created_at')->limit(5)->get();
+        $recentInvitations = Invitation::with(['employee', 'meetingType'])
+            ->orderByDesc('created_at')
+            ->limit(5)
+            ->get();
         $meetingTypes = InvitationMeetingType::orderBy('sort_order')->orderBy('id')->get();
 
         $activeTab = (string) $request->query('tab', '');

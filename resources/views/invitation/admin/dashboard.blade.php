@@ -804,15 +804,33 @@
                     </div>
 
                 @else
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        @forelse ($galleryInvitations as $card)
-                            <div
-                                class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
-                                <div class="aspect-square bg-white border-b border-slate-100 overflow-hidden">
-                                    <img src="{{ route('invitation.admin.logs.image', $card) }}" alt="{{ $card->event_title }}"
-                                        class="w-full h-full object-contain">
-                                </div>
-                                <div class="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                                <span>Show</span>
+                                <select id="inv-gal-length"
+                                    class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-[#EC008C] outline-none">
+                                    <option value="12" selected>12</option>
+                                    <option value="24">24</option>
+                                    <option value="48">48</option>
+                                    <option value="-1">All</option>
+                                </select>
+                                <span>cards</span>
+                            </label>
+                            <input type="search" id="inv-gal-search" placeholder="Search ID, employee, speaker, venue..."
+                                class="w-full sm:w-72 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                        </div>
+
+                        <div id="inv-gal-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            @foreach ($galleryInvitations as $card)
+                                <div class="inv-gal-item bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col"
+                                    data-search="{{ strtolower(trim($card->formatted_invitation_id.' '.$card->employee_id_snapshot.' '.$card->speaker_name.' '.($card->meeting_type_name ?? '').' '.$card->venue_name.' '.$card->event_date)) }}">
+                                    <div class="aspect-square bg-white border-b border-slate-100 overflow-hidden">
+                                        <img src="{{ route('invitation.admin.logs.image', $card) }}" alt="{{ $card->event_title }}"
+                                            loading="eager" decoding="async"
+                                            class="w-full h-full object-contain">
+                                    </div>
+                                    <div class="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
                                     <div>
                                         <div class="flex items-center justify-between">
                                             <span
@@ -833,13 +851,16 @@
                                     </button>
                                 </div>
                             </div>
-                        @empty
-                            <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
-                                No invitation card images stored yet.
+                            @endforeach
+                            <div id="inv-gal-empty" class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 {{ $galleryInvitations->isEmpty() ? '' : 'hidden' }}">
+                                No matching invitation card images found.
                             </div>
-                        @endforelse
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                            <p id="inv-gal-info" class="font-medium">Showing 0 of 0 items</p>
+                            <div id="inv-gal-pagination" class="flex flex-wrap items-center gap-1.5"></div>
+                        </div>
                     </div>
-                    <div class="mt-6">{{ $galleryInvitations->links() }}</div>
                 @endif
             </main>
         </div>
@@ -855,6 +876,18 @@
             sidebar.classList.toggle('-translate-x-full', !open);
             backdrop.classList.toggle('hidden', !open);
         }
+
+        @if ($activeTab === 'gallery')
+            window.initEvonileGallery({
+                gridId: 'inv-gal-grid',
+                itemSelector: '.inv-gal-item',
+                emptyId: 'inv-gal-empty',
+                infoId: 'inv-gal-info',
+                paginationId: 'inv-gal-pagination',
+                searchId: 'inv-gal-search',
+                lengthId: 'inv-gal-length',
+            });
+        @endif
 
         @if ($activeTab === 'employees')
             window.initEvonileDataTable({

@@ -87,13 +87,15 @@ class InvitationPortalController extends Controller
             }
         }
 
-        $myCards = Invitation::where('employee_ref_id', $employee->id)
+        $myCards = Invitation::with('meetingType')
+            ->where('employee_ref_id', $employee->id)
             ->whereNotNull('image_path')
             ->orderByDesc('created_at')
             ->paginate(12, ['*'], 'cards_page')
             ->withQueryString();
 
-        $myInvitations = Invitation::where('employee_ref_id', $employee->id)
+        $myInvitations = Invitation::with('meetingType')
+            ->where('employee_ref_id', $employee->id)
             ->orderByDesc('created_at')
             ->get();
 

@@ -420,6 +420,7 @@
                                     class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
                                     <div class="aspect-square bg-white border-b border-slate-100 overflow-hidden">
                                         <img src="{{ route('invitation.my-image', $card) }}" alt="{{ $card->event_title }}"
+                                            loading="eager" decoding="async"
                                             class="w-full h-full object-contain">
                                     </div>
                                     <div class="p-4 flex-1 flex flex-col justify-between gap-3">

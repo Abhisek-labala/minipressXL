@@ -166,6 +166,89 @@
             render();
             return { render };
         };
+
+        window.initEvonileGallery = function (cfg) {
+            const grid = document.getElementById(cfg.gridId);
+            if (!grid) return null;
+
+            const emptyEl = document.getElementById(cfg.emptyId);
+            const infoEl = document.getElementById(cfg.infoId);
+            const pagEl = document.getElementById(cfg.paginationId);
+            const searchEl = document.getElementById(cfg.searchId);
+            const lengthEl = document.getElementById(cfg.lengthId);
+            const items = Array.from(grid.querySelectorAll(cfg.itemSelector));
+
+            const state = {
+                search: '',
+                length: lengthEl ? (parseInt(lengthEl.value, 10) || 12) : 12,
+                page: 1,
+            };
+
+            function render() {
+                const q = state.search.trim().toLowerCase();
+                const filtered = items.filter((el) => !q || (el.dataset.search || '').includes(q));
+                const total = filtered.length;
+                const perPage = state.length === -1 ? Math.max(total, 1) : state.length;
+                const totalPages = Math.max(1, Math.ceil(total / perPage));
+                if (state.page > totalPages) state.page = totalPages;
+
+                const startIdx = (state.page - 1) * perPage;
+                const endIdx = Math.min(startIdx + perPage, total);
+
+                items.forEach((el) => el.classList.add('hidden'));
+                filtered.slice(startIdx, endIdx).forEach((el) => el.classList.remove('hidden'));
+                if (emptyEl) emptyEl.classList.toggle('hidden', total > 0);
+
+                if (infoEl) {
+                    infoEl.textContent = total === 0
+                        ? 'Showing 0 of 0 items'
+                        : `Showing ${startIdx + 1} to ${endIdx} of ${total} items`;
+                }
+
+                if (pagEl) {
+                    pagEl.innerHTML = '';
+                    if (total > 0 && totalPages > 1) {
+                        const addBtn = (label, targetPage, disabled, active) => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.textContent = label;
+                            btn.disabled = disabled;
+                            btn.className = active
+                                ? 'px-2.5 py-1 rounded-lg bg-[#1D1B5A] text-white font-bold cursor-pointer'
+                                : (disabled
+                                    ? 'px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
+                                    : 'px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold cursor-pointer');
+                            if (!disabled && !active) {
+                                btn.addEventListener('click', () => {
+                                    state.page = targetPage;
+                                    render();
+                                });
+                            }
+                            pagEl.appendChild(btn);
+                        };
+                        addBtn('Prev', state.page - 1, state.page === 1, false);
+                        for (let p = 1; p <= totalPages; p++) {
+                            addBtn(String(p), p, false, p === state.page);
+                        }
+                        addBtn('Next', state.page + 1, state.page === totalPages, false);
+                    }
+                }
+            }
+
+            searchEl?.addEventListener('input', (e) => {
+                state.search = e.target.value;
+                state.page = 1;
+                render();
+            });
+            lengthEl?.addEventListener('change', (e) => {
+                state.length = parseInt(e.target.value, 10) || 12;
+                state.page = 1;
+                render();
+            });
+
+            render();
+            return { render };
+        };
     </script>
     @stack('scripts')
 </body>
