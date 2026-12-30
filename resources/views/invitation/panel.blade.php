@@ -386,44 +386,69 @@
                             </a>
                         </div>
                     @else
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            @foreach ($myCards as $card)
-                                <div
-                                    class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
-                                    <div class="aspect-square bg-white border-b border-slate-100 overflow-hidden">
-                                        <img src="{{ route('invitation.my-image', $card) }}" alt="{{ $card->event_title }}"
-                                            loading="eager" decoding="async"
-                                            class="w-full h-full object-contain">
-                                    </div>
-                                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                                        <div>
-                                            <div class="flex items-center justify-between gap-2">
-                                                <span
-                                                    class="text-[11px] font-mono font-bold text-[#EC008C]">{{ $card->formatted_invitation_id }}</span>
-                                                <span
-                                                    class="text-[11px] text-slate-400">{{ $card->created_at?->format('d M Y, h:i A') }}</span>
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                                    <span>Show</span>
+                                    <select id="mycards-length"
+                                        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-[#EC008C] outline-none">
+                                        <option value="12" selected>12</option>
+                                        <option value="24">24</option>
+                                        <option value="48">48</option>
+                                        <option value="-1">All</option>
+                                    </select>
+                                    <span>cards</span>
+                                </label>
+                                <input type="search" id="mycards-search" placeholder="Search ID, speaker, meeting type, venue..."
+                                    class="w-full sm:w-72 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                            </div>
+
+                            <div id="mycards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                @foreach ($myCards as $card)
+                                    <div class="mycards-item bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col"
+                                        data-search="{{ strtolower(trim($card->formatted_invitation_id.' '.$card->speaker_name.' '.($card->meeting_type_name ?? '').' '.$card->venue_name.' '.$card->event_date)) }}">
+                                        <div class="aspect-square bg-white border-b border-slate-100 overflow-hidden">
+                                            <img src="{{ route('invitation.my-image', $card) }}" alt="{{ $card->event_title }}"
+                                                loading="eager" decoding="async"
+                                                class="w-full h-full object-contain">
+                                        </div>
+                                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                                            <div>
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span
+                                                        class="text-[11px] font-mono font-bold text-[#EC008C]">{{ $card->formatted_invitation_id }}</span>
+                                                    <span
+                                                        class="text-[11px] text-slate-400">{{ $card->created_at?->format('d M Y, h:i A') }}</span>
+                                                </div>
+                                                <h3 class="mt-1 font-bold text-slate-900 text-sm">{{ $card->speaker_name }}</h3>
+                                                @if ($card->meeting_type_name)
+                                                    <p class="text-[11px] font-bold text-[#AD0912]">{{ $card->meeting_type_name }}</p>
+                                                @endif
+                                                <p class="text-xs text-slate-500">{{ $card->venue_name }} &bull; {{ $card->event_date }}</p>
                                             </div>
-                                            <h3 class="mt-1 font-bold text-slate-900 text-sm">{{ $card->speaker_name }}</h3>
-                                            @if ($card->meeting_type_name)
-                                                <p class="text-[11px] font-bold text-[#AD0912]">{{ $card->meeting_type_name }}</p>
-                                            @endif
-                                            <p class="text-xs text-slate-500">{{ $card->venue_name }} &bull; {{ $card->event_date }}</p>
-                                        </div>
-                                        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-                                            <button type="button" onclick="copyTextValue(@js($card->caption_text), this)"
-                                                class="flex-1 rounded-xl bg-[#1D1B5A] text-white text-xs font-bold py-2 px-3 cursor-pointer hover:bg-[#141242] transition">
-                                                Copy Caption
-                                            </button>
-                                            <a href="{{ route('invitation.my-image', [$card, 'download' => 1]) }}"
-                                                class="rounded-xl bg-[#EC008C] text-white text-xs font-bold py-2 px-3 hover:bg-[#cf007a] transition">
-                                                Download
-                                            </a>
+                                            <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                                                <button type="button" onclick="copyTextValue(@js($card->caption_text), this)"
+                                                    class="flex-1 rounded-xl bg-[#1D1B5A] text-white text-xs font-bold py-2 px-3 cursor-pointer hover:bg-[#141242] transition">
+                                                    Copy Caption
+                                                </button>
+                                                <a href="{{ route('invitation.my-image', [$card, 'download' => 1]) }}"
+                                                    class="rounded-xl bg-[#EC008C] text-white text-xs font-bold py-2 px-3 hover:bg-[#cf007a] transition">
+                                                    Download
+                                                </a>
+                                            </div>
                                         </div>
                                     </div>
+                                @endforeach
+                                <div id="mycards-empty" class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 hidden">
+                                    No matching invitation cards found.
                                 </div>
-                            @endforeach
+                            </div>
+
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                                <p id="mycards-info" class="font-medium">Showing 0 of 0 items</p>
+                                <div id="mycards-pagination" class="flex flex-wrap items-center gap-1.5"></div>
+                            </div>
                         </div>
-                        <div class="mt-6">{{ $myCards->links() }}</div>
                     @endif
 
                 @else
@@ -574,6 +599,18 @@
                 }
             }).catch((err) => console.error('Copy failed:', err));
         }
+
+        @if ($activeTab === 'cards')
+            window.initEvonileGallery({
+                gridId: 'mycards-grid',
+                itemSelector: '.mycards-item',
+                emptyId: 'mycards-empty',
+                infoId: 'mycards-info',
+                paginationId: 'mycards-pagination',
+                searchId: 'mycards-search',
+                lengthId: 'mycards-length',
+            });
+        @endif
 
         @if ($activeTab === 'history')
             window.initEvonileDataTable({

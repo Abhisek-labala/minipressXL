@@ -118,8 +118,7 @@ class EmployeePortalController extends Controller
 
         $myLogs = ActivityLog::where('employee_ref_id', $employee->id)
             ->orderByDesc('created_at')
-            ->paginate(15, ['*'], 'history_page')
-            ->withQueryString();
+            ->get();
 
         $myStats = [
             'total_logs' => ActivityLog::where('employee_ref_id', $employee->id)->count(),

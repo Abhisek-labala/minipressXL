@@ -385,7 +385,7 @@
                                     <button type="button"
                                         onclick="openEmpImageModal('{{ route('employee.my-image', $log) }}', '{{ $log->formatted_log_id }} — {{ addslashes($log->doctor_name) }}')"
                                         class="bg-slate-100 h-56 overflow-hidden flex items-center justify-center cursor-pointer group">
-                                        <img src="{{ route('employee.my-image', $log) }}" alt="{{ $log->formatted_log_id }}" class="h-full w-full object-contain p-2 group-hover:scale-105 transition">
+                                        <img src="{{ route('employee.my-image', $log) }}" alt="{{ $log->formatted_log_id }}" loading="eager" decoding="async" class="h-full w-full object-contain p-2 group-hover:scale-105 transition">
                                     </button>
                                     <div class="p-4 flex-1 flex flex-col justify-between gap-3 border-t border-slate-100">
                                         <div>
@@ -418,20 +418,44 @@
 
             @if ($activeTab === 'history')
                 <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="px-4 py-3 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                            <span>Show</span>
+                            <select id="emp-hist-dt-length"
+                                class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-[#EC008C] outline-none">
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="-1">All</option>
+                            </select>
+                            <span>entries</span>
+                        </label>
+                        <input type="search" id="emp-hist-dt-search" placeholder="Search log ID, doctor, pharmacy..."
+                            class="w-full sm:w-72 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                    </div>
+
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-slate-200 text-sm">
-                            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+                        <table id="emp-hist-datatable" class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600 select-none">
                                 <tr>
-                                    <th class="px-4 py-3">Log ID</th>
-                                    <th class="px-4 py-3">Doctor Details</th>
+                                    <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A] whitespace-nowrap" data-sort="id">
+                                        <span class="inline-flex items-center gap-1">Log ID <span class="dt-sort-ind text-slate-400" data-col="id">&#8597;</span></span>
+                                    </th>
+                                    <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A]" data-sort="doctor">
+                                        <span class="inline-flex items-center gap-1">Doctor Details <span class="dt-sort-ind text-slate-400" data-col="doctor">&#8597;</span></span>
+                                    </th>
                                     <th class="px-4 py-3">Pharmacy Details</th>
-                                    <th class="px-4 py-3">Action Taken</th>
-                                    <th class="px-4 py-3">Poster</th>
-                                    <th class="px-4 py-3">Timestamp</th>
+                                    <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A] whitespace-nowrap" data-sort="action">
+                                        <span class="inline-flex items-center gap-1">Action Taken <span class="dt-sort-ind text-slate-400" data-col="action">&#8597;</span></span>
+                                    </th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Poster</th>
+                                    <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A] whitespace-nowrap" data-sort="timestamp">
+                                        <span class="inline-flex items-center gap-1">Timestamp <span class="dt-sort-ind text-slate-400" data-col="timestamp">&#8597;</span></span>
+                                    </th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 bg-white">
-                                @forelse ($myLogs as $log)
+                            <tbody id="emp-hist-dt-body" class="divide-y divide-slate-100 bg-white">
+                                @foreach ($myLogs as $log)
                                     @php
                                         $badge = match ($log->action_taken) {
                                             'Generated' => 'bg-blue-100 text-blue-800',
@@ -439,9 +463,26 @@
                                             'Printed' => 'bg-amber-100 text-amber-800',
                                             default => 'bg-slate-100 text-slate-700',
                                         };
+                                        $phSearch = is_array($log->pharmacies_details)
+                                            ? collect($log->pharmacies_details)->map(fn ($p) => ($p['name'] ?? '').' '.($p['address'] ?? '').' '.($p['phone'] ?? ''))->implode(' ')
+                                            : ($log->pharmacy_name ?? '');
+                                        $rowSearch = strtolower(trim(implode(' ', [
+                                            $log->formatted_log_id,
+                                            $log->doctor_name,
+                                            $log->doctor_qualification,
+                                            $log->clinic_name,
+                                            $log->clinic_contact,
+                                            $phSearch,
+                                            $log->action_taken,
+                                        ])));
                                     @endphp
-                                    <tr class="hover:bg-slate-50/70 align-top">
-                                        <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-700">{{ $log->formatted_log_id }}</td>
+                                    <tr class="dt-row hover:bg-slate-50/70 align-top"
+                                        data-id="{{ $log->id }}"
+                                        data-doctor="{{ strtolower($log->doctor_name ?? '') }}"
+                                        data-action="{{ strtolower($log->action_taken ?? '') }}"
+                                        data-timestamp="{{ $log->created_at?->timestamp ?? 0 }}"
+                                        data-search="{{ $rowSearch }}">
+                                        <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">{{ $log->formatted_log_id }}</td>
                                         <td class="px-4 py-3 text-slate-800 min-w-[200px]">
                                             <div class="font-semibold text-slate-900">{{ $log->doctor_name }}</div>
                                             @if ($log->doctor_qualification)
@@ -456,7 +497,7 @@
                                         </td>
                                         <td class="px-4 py-3 text-slate-800 min-w-[220px]">
                                             @if (is_array($log->pharmacies_details) && count($log->pharmacies_details) > 0)
-                                                <div class="space-y-1.5">
+                                                <div class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
                                                     @foreach ($log->pharmacies_details as $pIdx => $ph)
                                                         <div class="text-xs {{ $pIdx > 0 ? 'pt-1.5 border-t border-slate-100' : '' }}">
                                                             <div class="font-semibold text-slate-900">{{ count($log->pharmacies_details) > 1 ? ($pIdx + 1).'. ' : '' }}{{ $ph['name'] ?? '' }}</div>
@@ -473,7 +514,7 @@
                                                 {{ $log->pharmacy_name }}
                                             @endif
                                         </td>
-                                        <td class="px-4 py-3">
+                                        <td class="px-4 py-3 whitespace-nowrap">
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $badge }}">
                                                 {{ $log->action_taken }}
                                             </span>
@@ -484,7 +525,7 @@
                                                     <button type="button"
                                                         onclick="openEmpImageModal('{{ route('employee.my-image', $log) }}', '{{ $log->formatted_log_id }} — {{ addslashes($log->doctor_name) }}')"
                                                         class="w-9 h-11 rounded border border-slate-200 bg-slate-100 overflow-hidden shrink-0 cursor-pointer">
-                                                        <img src="{{ route('employee.my-image', $log) }}" alt="{{ $log->formatted_log_id }}" class="w-full h-full object-cover">
+                                                        <img src="{{ route('employee.my-image', $log) }}" alt="{{ $log->formatted_log_id }}" loading="eager" decoding="async" class="w-full h-full object-cover">
                                                     </button>
                                                     <a href="{{ route('employee.my-image', ['activityLog' => $log, 'download' => 1]) }}"
                                                         class="text-xs font-semibold text-emerald-700 hover:text-emerald-900">
@@ -497,15 +538,17 @@
                                         </td>
                                         <td class="px-4 py-3 text-slate-600 whitespace-nowrap">{{ $log->created_at?->timezone('Asia/Kolkata')->format('Y-m-d H:i:s') }} IST</td>
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="6" class="px-4 py-8 text-center text-slate-500">No activity recorded yet.</td>
-                                    </tr>
-                                @endforelse
+                                @endforeach
+                                <tr id="emp-hist-dt-empty" class="{{ $myLogs->isEmpty() ? '' : 'hidden' }}">
+                                    <td colspan="6" class="px-4 py-8 text-center text-slate-500">No activity recorded yet.</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
-                    <div class="p-4 border-t border-slate-100">{{ $myLogs->links() }}</div>
+                    <div class="px-4 py-3 bg-slate-50/70 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                        <p id="emp-hist-dt-info" class="font-medium">Showing 0 of 0 entries</p>
+                        <div id="emp-hist-dt-pagination" class="flex flex-wrap items-center gap-1.5"></div>
+                    </div>
                 </section>
             @endif
         </main>
@@ -2029,5 +2072,19 @@ document.addEventListener('click', (e) => {
         updateLivePreview();
     });
 })();
+
+@if ($activeTab === 'history')
+window.initEvonileDataTable({
+    tbodyId: 'emp-hist-dt-body',
+    emptyId: 'emp-hist-dt-empty',
+    infoId: 'emp-hist-dt-info',
+    paginationId: 'emp-hist-dt-pagination',
+    searchId: 'emp-hist-dt-search',
+    lengthId: 'emp-hist-dt-length',
+    numericCols: ['id', 'timestamp'],
+    defaultSortCol: 'timestamp',
+    defaultSortDir: 'desc',
+});
+@endif
 </script>
 @endpush
