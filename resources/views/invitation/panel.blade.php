@@ -139,21 +139,7 @@
                     </button>
                     <div>
                         <h1 class="text-lg sm:text-xl font-extrabold text-[#1D1B5A]">
-                            @if ($activeTab === 'history')
-            window.initEvonileDataTable({
-                tbodyId: 'hist-dt-body',
-                emptyId: 'hist-dt-empty',
-                infoId: 'hist-dt-info',
-                paginationId: 'hist-dt-pagination',
-                searchId: 'hist-dt-search',
-                lengthId: 'hist-dt-length',
-                numericCols: ['id', 'timestamp'],
-                defaultSortCol: 'timestamp',
-                defaultSortDir: 'desc',
-            });
-        @endif
-
-        @if ($activeTab === 'create')
+                            @if ($activeTab === 'create')
                                 Create Speaker &amp; Venue Invitation
                             @elseif ($activeTab === 'cards')
                                 My Saved Invitation Cards
@@ -168,21 +154,7 @@
             </header>
 
             <main class="flex-1 p-4 sm:p-8">
-                @if ($activeTab === 'history')
-            window.initEvonileDataTable({
-                tbodyId: 'hist-dt-body',
-                emptyId: 'hist-dt-empty',
-                infoId: 'hist-dt-info',
-                paginationId: 'hist-dt-pagination',
-                searchId: 'hist-dt-search',
-                lengthId: 'hist-dt-length',
-                numericCols: ['id', 'timestamp'],
-                defaultSortCol: 'timestamp',
-                defaultSortDir: 'desc',
-            });
-        @endif
-
-        @if ($activeTab === 'create')
+                @if ($activeTab === 'create')
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                         {{-- Left Form --}}
                         <div class="lg:col-span-5 space-y-5">
