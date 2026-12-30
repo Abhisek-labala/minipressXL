@@ -258,60 +258,125 @@
                             @endif
                         </form>
 
-                        {{-- Employees Table --}}
-                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                            <table class="min-w-full divide-y divide-slate-200 text-sm">
-                                <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
-                                    <tr>
-                                        <th class="px-4 py-3">Employee ID</th>
-                                        <th class="px-4 py-3">Full Name</th>
-                                        <th class="px-4 py-3">Email / Phone</th>
-                                        <th class="px-4 py-3">Region</th>
-                                        <th class="px-4 py-3">Status</th>
-                                        <th class="px-4 py-3 text-right">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100 bg-white">
-                                    @forelse ($employees as $emp)
-                                        <tr class="hover:bg-slate-50/70">
-                                            <td class="px-4 py-3 font-mono font-semibold text-slate-900">{{ $emp->employee_id }}</td>
-                                            <td class="px-4 py-3 font-medium text-slate-800">{{ $emp->full_name }}</td>
-                                            <td class="px-4 py-3 text-slate-600">{{ $emp->email_or_phone ?: '—' }}</td>
-                                            <td class="px-4 py-3 text-slate-600">{{ $emp->region ?: '—' }}</td>
-                                            <td class="px-4 py-3">
-                                                @if ($emp->is_active)
-                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Active</span>
-                                                @else
-                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">Inactive</span>
-                                                @endif
-                                            </td>
-                                            <td class="px-4 py-3 text-right">
-                                                <form method="POST" action="{{ route('admin.employees.toggle-status', $emp) }}" class="inline">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <button type="submit"
-                                                        class="rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer {{ $emp->is_active ? 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200' }}">
-                                                        {{ $emp->is_active ? 'Deactivate' : 'Activate' }}
-                                                    </button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    @empty
+                        {{-- Employees DataTable --}}
+                        <div class="rounded-xl border border-slate-200 overflow-hidden">
+                            <div class="px-4 py-3 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                                    <label class="inline-flex items-center gap-2 font-semibold">
+                                        <span>Show</span>
+                                        <select id="emp-dt-length"
+                                            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-[#EC008C] outline-none">
+                                            <option value="10" selected>10</option>
+                                            <option value="25">25</option>
+                                            <option value="50">50</option>
+                                            <option value="-1">All</option>
+                                        </select>
+                                        <span>entries</span>
+                                    </label>
+                                    <select id="emp-dt-status"
+                                        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#EC008C] outline-none">
+                                        <option value="all">All Status</option>
+                                        <option value="active">Active Only</option>
+                                        <option value="inactive">Inactive Only</option>
+                                    </select>
+                                </div>
+                                <div class="relative w-full sm:w-64">
+                                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                                        fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+                                    </svg>
+                                    <input type="search" id="emp-dt-search" placeholder="Search employees..."
+                                        class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table id="emp-datatable" class="min-w-full divide-y divide-slate-200 text-sm">
+                                    <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600 select-none">
                                         <tr>
+                                            <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A]" data-sort="empid">
+                                                <span class="inline-flex items-center gap-1">Employee ID <span class="dt-sort-ind text-slate-400" data-col="empid">&#8597;</span></span>
+                                            </th>
+                                            <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A]" data-sort="name">
+                                                <span class="inline-flex items-center gap-1">Full Name <span class="dt-sort-ind text-slate-400" data-col="name">&#8597;</span></span>
+                                            </th>
+                                            <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A]" data-sort="contact">
+                                                <span class="inline-flex items-center gap-1">Email / Phone <span class="dt-sort-ind text-slate-400" data-col="contact">&#8597;</span></span>
+                                            </th>
+                                            <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A]" data-sort="region">
+                                                <span class="inline-flex items-center gap-1">Region <span class="dt-sort-ind text-slate-400" data-col="region">&#8597;</span></span>
+                                            </th>
+                                            <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A]" data-sort="status">
+                                                <span class="inline-flex items-center gap-1">Status <span class="dt-sort-ind text-slate-400" data-col="status">&#8597;</span></span>
+                                            </th>
+                                            <th class="px-4 py-3 text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="emp-dt-body" class="divide-y divide-slate-100 bg-white">
+                                        @foreach ($employees as $emp)
+                                            <tr class="dt-row hover:bg-slate-50/70"
+                                                data-empid="{{ strtolower($emp->employee_id) }}"
+                                                data-name="{{ strtolower($emp->full_name) }}"
+                                                data-contact="{{ strtolower($emp->email_or_phone ?? '') }}"
+                                                data-region="{{ strtolower($emp->region ?? '') }}"
+                                                data-status="{{ $emp->is_active ? 'active' : 'inactive' }}"
+                                                data-search="{{ strtolower(trim($emp->employee_id.' '.$emp->full_name.' '.($emp->email_or_phone ?? '').' '.($emp->region ?? ''))) }}">
+                                                <td class="px-4 py-3 font-mono font-semibold text-slate-900">{{ $emp->employee_id }}</td>
+                                                <td class="px-4 py-3 font-medium text-slate-800">{{ $emp->full_name }}</td>
+                                                <td class="px-4 py-3 text-slate-600">{{ $emp->email_or_phone ?: '—' }}</td>
+                                                <td class="px-4 py-3 text-slate-600">{{ $emp->region ?: '—' }}</td>
+                                                <td class="px-4 py-3">
+                                                    @if ($emp->is_active)
+                                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Active</span>
+                                                    @else
+                                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">Inactive</span>
+                                                    @endif
+                                                </td>
+                                                <td class="px-4 py-3 text-right">
+                                                    <form method="POST" action="{{ route('admin.employees.toggle-status', $emp) }}" class="inline">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit"
+                                                            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer {{ $emp->is_active ? 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200' }}">
+                                                            {{ $emp->is_active ? 'Deactivate' : 'Activate' }}
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                        <tr id="emp-dt-empty" class="{{ $employees->isEmpty() ? '' : 'hidden' }}">
                                             <td colspan="6" class="px-4 py-8 text-center text-slate-500">No employees found matching your criteria.</td>
                                         </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
+                                    </tbody>
+                                </table>
+                            </div>
 
-                        <div>{{ $employees->links() }}</div>
+                            <div class="px-4 py-3 bg-slate-50/70 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                                <p id="emp-dt-info" class="font-medium">Showing 0 of 0 entries</p>
+                                <div id="emp-dt-pagination" class="flex flex-wrap items-center gap-1.5"></div>
+                            </div>
+                        </div>
                     </div>
                 </section>
             @endif
 
             {{-- TAB: ACTIVITY LOGS --}}
-            @if ($activeTab === 'logs')
+            @if ($activeTab === 'employees')
+window.initEvonileDataTable({
+    tbodyId: 'emp-dt-body',
+    emptyId: 'emp-dt-empty',
+    infoId: 'emp-dt-info',
+    paginationId: 'emp-dt-pagination',
+    searchId: 'emp-dt-search',
+    lengthId: 'emp-dt-length',
+    statusId: 'emp-dt-status',
+    defaultSortCol: 'empid',
+    defaultSortDir: 'asc',
+});
+@endif
+
+@if ($activeTab === 'logs')
                 <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                         <p class="text-xs text-slate-500">Filter activity logs and export to CSV or Excel (.xlsx).</p>
@@ -378,22 +443,62 @@
                             </div>
                         </form>
 
-                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                            <table class="min-w-full divide-y divide-slate-200 text-sm">
-                                <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+                        {{-- DataTable Controls Toolbar --}}
+                        <div class="px-4 py-3 bg-slate-50/70 border border-slate-200 rounded-t-xl flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                                <label class="inline-flex items-center gap-2 font-semibold">
+                                    <span>Show</span>
+                                    <select id="logs-dt-length"
+                                        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-[#EC008C] outline-none">
+                                        <option value="10" selected>10</option>
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                        <option value="-1">All</option>
+                                    </select>
+                                    <span>entries</span>
+                                </label>
+                            </div>
+
+                            <div class="relative w-full sm:w-72">
+                                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                                    fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+                                </svg>
+                                <input type="search" id="logs-dt-search" placeholder="Search logs, doctor, pharmacy..."
+                                    class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition">
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto border-x border-slate-200 -mt-5">
+                            <table id="logs-datatable" class="min-w-full divide-y divide-slate-200 text-sm">
+                                <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600 select-none">
                                     <tr>
-                                        <th class="px-4 py-3">Log ID</th>
-                                        <th class="px-4 py-3">Employee ID</th>
-                                        <th class="px-4 py-3">Employee Name</th>
-                                        <th class="px-4 py-3">Doctor Details</th>
+                                        <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A] whitespace-nowrap" onclick="sortLogsTable('id')">
+                                            <span class="inline-flex items-center gap-1">Log ID <span class="logs-sort-ind text-slate-400" data-col="id">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A] whitespace-nowrap" onclick="sortLogsTable('empid')">
+                                            <span class="inline-flex items-center gap-1">Employee ID <span class="logs-sort-ind text-slate-400" data-col="empid">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A] whitespace-nowrap" onclick="sortLogsTable('empname')">
+                                            <span class="inline-flex items-center gap-1">Employee Name <span class="logs-sort-ind text-slate-400" data-col="empname">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A]" onclick="sortLogsTable('doctor')">
+                                            <span class="inline-flex items-center gap-1">Doctor Details <span class="logs-sort-ind text-slate-400" data-col="doctor">&#8597;</span></span>
+                                        </th>
                                         <th class="px-4 py-3">Pharmacy Details</th>
-                                        <th class="px-4 py-3">Action Taken</th>
-                                        <th class="px-4 py-3">Generated Image</th>
-                                        <th class="px-4 py-3">Timestamp</th>
+                                        <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A] whitespace-nowrap" onclick="sortLogsTable('action')">
+                                            <span class="inline-flex items-center gap-1">Action Taken <span class="logs-sort-ind text-slate-400" data-col="action">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 whitespace-nowrap">Generated Image</th>
+                                        <th class="px-4 py-3 cursor-pointer hover:text-[#1D1B5A] whitespace-nowrap" onclick="sortLogsTable('timestamp')">
+                                            <span class="inline-flex items-center gap-1">Timestamp <span class="logs-sort-ind text-slate-400" data-col="timestamp">&#8597;</span></span>
+                                        </th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-slate-100 bg-white">
-                                    @forelse ($logs as $log)
+                                <tbody id="logs-dt-body" class="divide-y divide-slate-100 bg-white">
+                                    @foreach ($logs as $log)
                                         @php
                                             $badge = match ($log->action_taken) {
                                                 'Generated' => 'bg-blue-100 text-blue-800',
@@ -401,11 +506,32 @@
                                                 'Printed' => 'bg-amber-100 text-amber-800',
                                                 default => 'bg-slate-100 text-slate-700',
                                             };
+                                            $pharmacySearch = is_array($log->pharmacies_details)
+                                                ? collect($log->pharmacies_details)->map(fn ($p) => ($p['name'] ?? '').' '.($p['address'] ?? '').' '.($p['phone'] ?? ''))->implode(' ')
+                                                : ($log->pharmacy_name ?? '');
+                                            $rowSearch = strtolower(trim(implode(' ', [
+                                                $log->formatted_log_id,
+                                                $log->employee_id_snapshot,
+                                                $log->employee_name_snapshot,
+                                                $log->doctor_name,
+                                                $log->doctor_qualification,
+                                                $log->clinic_name,
+                                                $log->clinic_contact,
+                                                $pharmacySearch,
+                                                $log->action_taken,
+                                            ])));
                                         @endphp
-                                        <tr class="hover:bg-slate-50/70 align-top">
-                                            <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-700">{{ $log->formatted_log_id }}</td>
-                                            <td class="px-4 py-3 font-mono text-slate-900">{{ $log->employee_id_snapshot }}</td>
-                                            <td class="px-4 py-3 text-slate-800">{{ $log->employee_name_snapshot }}</td>
+                                        <tr class="logs-dt-row hover:bg-slate-50/70 align-top"
+                                            data-id="{{ $log->id }}"
+                                            data-empid="{{ strtolower($log->employee_id_snapshot ?? '') }}"
+                                            data-empname="{{ strtolower($log->employee_name_snapshot ?? '') }}"
+                                            data-doctor="{{ strtolower($log->doctor_name ?? '') }}"
+                                            data-action="{{ strtolower($log->action_taken ?? '') }}"
+                                            data-timestamp="{{ $log->created_at?->timestamp ?? 0 }}"
+                                            data-search="{{ $rowSearch }}">
+                                            <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">{{ $log->formatted_log_id }}</td>
+                                            <td class="px-4 py-3 font-mono text-slate-900 whitespace-nowrap">{{ $log->employee_id_snapshot }}</td>
+                                            <td class="px-4 py-3 text-slate-800 whitespace-nowrap">{{ $log->employee_name_snapshot }}</td>
                                             <td class="px-4 py-3 text-slate-800 min-w-[200px]">
                                                 <div class="font-semibold text-slate-900">{{ $log->doctor_name }}</div>
                                                 @if ($log->doctor_qualification)
@@ -420,7 +546,7 @@
                                             </td>
                                             <td class="px-4 py-3 text-slate-800 min-w-[220px]">
                                                 @if (is_array($log->pharmacies_details) && count($log->pharmacies_details) > 0)
-                                                    <div class="space-y-1.5">
+                                                    <div class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
                                                         @foreach ($log->pharmacies_details as $pIdx => $ph)
                                                             <div class="text-xs {{ $pIdx > 0 ? 'pt-1.5 border-t border-slate-100' : '' }}">
                                                                 <div class="font-semibold text-slate-900">{{ count($log->pharmacies_details) > 1 ? ($pIdx + 1).'. ' : '' }}{{ $ph['name'] ?? '' }}</div>
@@ -437,7 +563,7 @@
                                                     {{ $log->pharmacy_name }}
                                                 @endif
                                             </td>
-                                            <td class="px-4 py-3">
+                                            <td class="px-4 py-3 whitespace-nowrap">
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $badge }}">
                                                     {{ $log->action_taken }}
                                                 </span>
@@ -468,16 +594,19 @@
                                             </td>
                                             <td class="px-4 py-3 text-slate-600 whitespace-nowrap">{{ $log->created_at?->timezone('Asia/Kolkata')->format('Y-m-d H:i:s') }} IST</td>
                                         </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="8" class="px-4 py-8 text-center text-slate-500">No activity logs found for the selected filters.</td>
-                                        </tr>
-                                    @endforelse
+                                    @endforeach
+                                    <tr id="logs-dt-empty" class="{{ $logs->isEmpty() ? '' : 'hidden' }}">
+                                        <td colspan="8" class="px-4 py-10 text-center text-slate-500">No activity logs found matching your search or filters.</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
 
-                        <div>{{ $logs->links() }}</div>
+                        {{-- DataTable Pagination Footer --}}
+                        <div class="px-4 py-3 bg-slate-50/70 border border-slate-200 rounded-b-xl -mt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                            <p id="logs-dt-info" class="font-medium">Showing 0 of 0 entries</p>
+                            <div id="logs-dt-pagination" class="flex flex-wrap items-center gap-1.5"></div>
+                        </div>
                     </div>
                 </section>
             @endif
@@ -674,5 +803,148 @@ document.addEventListener('click', (e) => {
         dropdown.classList.add('hidden');
     }
 });
+
+@if ($activeTab === 'employees')
+window.initEvonileDataTable({
+    tbodyId: 'emp-dt-body',
+    emptyId: 'emp-dt-empty',
+    infoId: 'emp-dt-info',
+    paginationId: 'emp-dt-pagination',
+    searchId: 'emp-dt-search',
+    lengthId: 'emp-dt-length',
+    statusId: 'emp-dt-status',
+    defaultSortCol: 'empid',
+    defaultSortDir: 'asc',
+});
+@endif
+
+@if ($activeTab === 'logs')
+const logsState = {
+    search: '',
+    length: 10,
+    page: 1,
+    sortCol: 'timestamp',
+    sortDir: 'desc',
+};
+
+function sortLogsTable(col) {
+    if (logsState.sortCol === col) {
+        logsState.sortDir = logsState.sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+        logsState.sortCol = col;
+        logsState.sortDir = (col === 'id' || col === 'timestamp') ? 'desc' : 'asc';
+    }
+    logsState.page = 1;
+    renderLogsDataTable();
+}
+
+function renderLogsDataTable() {
+    const tbody = document.getElementById('logs-dt-body');
+    const emptyRow = document.getElementById('logs-dt-empty');
+    const infoEl = document.getElementById('logs-dt-info');
+    const pagEl = document.getElementById('logs-dt-pagination');
+    if (!tbody) return;
+
+    const allRows = Array.from(tbody.querySelectorAll('tr.logs-dt-row'));
+    const q = logsState.search.trim().toLowerCase();
+
+    const filtered = allRows.filter((row) => !q || (row.dataset.search || '').includes(q));
+
+    filtered.sort((a, b) => {
+        const av = a.dataset[logsState.sortCol] || '';
+        const bv = b.dataset[logsState.sortCol] || '';
+        if (logsState.sortCol === 'id' || logsState.sortCol === 'timestamp') {
+            const diff = (parseInt(av, 10) || 0) - (parseInt(bv, 10) || 0);
+            return logsState.sortDir === 'asc' ? diff : -diff;
+        }
+        const cmp = av.localeCompare(bv);
+        return logsState.sortDir === 'asc' ? cmp : -cmp;
+    });
+
+    filtered.forEach((row) => tbody.insertBefore(row, emptyRow));
+
+    document.querySelectorAll('.logs-sort-ind').forEach((ind) => {
+        if (ind.dataset.col === logsState.sortCol) {
+            ind.innerHTML = logsState.sortDir === 'asc' ? '&#9650;' : '&#9660;';
+            ind.classList.remove('text-slate-400');
+            ind.classList.add('text-[#EC008C]');
+        } else {
+            ind.innerHTML = '&#8597;';
+            ind.classList.add('text-slate-400');
+            ind.classList.remove('text-[#EC008C]');
+        }
+    });
+
+    const total = filtered.length;
+    const perPage = logsState.length === -1 ? Math.max(total, 1) : logsState.length;
+    const totalPages = Math.max(1, Math.ceil(total / perPage));
+    if (logsState.page > totalPages) logsState.page = totalPages;
+
+    const startIdx = (logsState.page - 1) * perPage;
+    const endIdx = Math.min(startIdx + perPage, total);
+
+    allRows.forEach((r) => r.classList.add('hidden'));
+    filtered.slice(startIdx, endIdx).forEach((r) => r.classList.remove('hidden'));
+    if (emptyRow) emptyRow.classList.toggle('hidden', total > 0);
+
+    if (infoEl) {
+        infoEl.textContent = total === 0
+            ? 'Showing 0 of 0 entries'
+            : `Showing ${startIdx + 1} to ${endIdx} of ${total} entries`;
+    }
+
+    if (pagEl) {
+        pagEl.innerHTML = '';
+        if (total > 0 && totalPages > 1) {
+            const addBtn = (label, targetPage, disabled, active) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = label;
+                btn.disabled = disabled;
+                btn.className = active
+                    ? 'px-2.5 py-1 rounded-lg bg-[#1D1B5A] text-white font-bold cursor-pointer'
+                    : (disabled
+                        ? 'px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
+                        : 'px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold cursor-pointer');
+                if (!disabled && !active) {
+                    btn.addEventListener('click', () => {
+                        logsState.page = targetPage;
+                        renderLogsDataTable();
+                    });
+                }
+                pagEl.appendChild(btn);
+            };
+
+            addBtn('Prev', logsState.page - 1, logsState.page === 1, false);
+            for (let p = 1; p <= totalPages; p++) {
+                if (totalPages > 7 && p > 2 && p < totalPages - 1 && Math.abs(p - logsState.page) > 1) {
+                    if (p === 3 || p === totalPages - 2) {
+                        const dots = document.createElement('span');
+                        dots.textContent = '…';
+                        dots.className = 'px-1 text-slate-400';
+                        pagEl.appendChild(dots);
+                    }
+                    continue;
+                }
+                addBtn(String(p), p, false, p === logsState.page);
+            }
+            addBtn('Next', logsState.page + 1, logsState.page === totalPages, false);
+        }
+    }
+}
+
+document.getElementById('logs-dt-search')?.addEventListener('input', (e) => {
+    logsState.search = e.target.value;
+    logsState.page = 1;
+    renderLogsDataTable();
+});
+document.getElementById('logs-dt-length')?.addEventListener('change', (e) => {
+    logsState.length = parseInt(e.target.value, 10) || 10;
+    logsState.page = 1;
+    renderLogsDataTable();
+});
+
+renderLogsDataTable();
+@endif
 </script>
 @endpush

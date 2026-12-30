@@ -224,20 +224,56 @@
                                         class="rounded-xl bg-[#1D1B5A] text-white font-bold px-4 py-2 text-sm cursor-pointer">Filter</button>
                                 </form>
                             </div>
+                            <div class="px-4 py-3 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                                    <span>Show</span>
+                                    <select id="inv-emp-dt-length"
+                                        class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800 focus:border-[#EC008C] outline-none">
+                                        <option value="10" selected>10</option>
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="-1">All</option>
+                                    </select>
+                                    <span>entries</span>
+                                </label>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select id="inv-emp-dt-status"
+                                        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 focus:border-[#EC008C] outline-none">
+                                        <option value="all">All Status</option>
+                                        <option value="active">Active</option>
+                                        <option value="inactive">Inactive</option>
+                                    </select>
+                                    <input type="search" id="inv-emp-dt-search" placeholder="Search ID, name, region..."
+                                        class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                                </div>
+                            </div>
                             <div class="overflow-x-auto">
-                                <table class="min-w-full divide-y divide-slate-100 text-sm">
-                                    <thead class="bg-slate-50 text-xs font-bold uppercase text-slate-500">
+                                <table id="inv-emp-datatable" class="min-w-full divide-y divide-slate-100 text-sm">
+                                    <thead class="bg-slate-50 text-xs font-bold uppercase text-slate-500 select-none">
                                         <tr>
-                                            <th class="px-4 py-3 text-left">Employee ID</th>
-                                            <th class="px-4 py-3 text-left">Name</th>
-                                            <th class="px-4 py-3 text-left">Region</th>
-                                            <th class="px-4 py-3 text-left">Status</th>
+                                            <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="empid">
+                                                <span class="inline-flex items-center gap-1">Employee ID <span class="dt-sort-ind text-slate-400" data-col="empid">&#8597;</span></span>
+                                            </th>
+                                            <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="name">
+                                                <span class="inline-flex items-center gap-1">Name <span class="dt-sort-ind text-slate-400" data-col="name">&#8597;</span></span>
+                                            </th>
+                                            <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="region">
+                                                <span class="inline-flex items-center gap-1">Region <span class="dt-sort-ind text-slate-400" data-col="region">&#8597;</span></span>
+                                            </th>
+                                            <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="status">
+                                                <span class="inline-flex items-center gap-1">Status <span class="dt-sort-ind text-slate-400" data-col="status">&#8597;</span></span>
+                                            </th>
                                             <th class="px-4 py-3 text-right">Action</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-slate-100">
-                                        @forelse ($employees as $emp)
-                                            <tr class="hover:bg-slate-50/70">
+                                    <tbody id="inv-emp-dt-body" class="divide-y divide-slate-100">
+                                        @foreach ($employees as $emp)
+                                            <tr class="dt-row hover:bg-slate-50/70"
+                                                data-empid="{{ strtolower($emp->employee_id) }}"
+                                                data-name="{{ strtolower($emp->full_name) }}"
+                                                data-region="{{ strtolower($emp->region ?? '') }}"
+                                                data-status="{{ $emp->is_active ? 'active' : 'inactive' }}"
+                                                data-search="{{ strtolower(trim($emp->employee_id.' '.$emp->full_name.' '.($emp->region ?? ''))) }}">
                                                 <td class="px-4 py-3 font-mono text-xs font-bold text-[#1D1B5A]">
                                                     {{ $emp->employee_id }}</td>
                                                 <td class="px-4 py-3 font-semibold text-slate-900">{{ $emp->full_name }}</td>
@@ -260,16 +296,17 @@
                                                     </form>
                                                 </td>
                                             </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="5" class="px-4 py-8 text-center text-slate-500">No invitation employees
-                                                    found.</td>
-                                            </tr>
-                                        @endforelse
+                                        @endforeach
+                                        <tr id="inv-emp-dt-empty" class="{{ $employees->isEmpty() ? '' : 'hidden' }}">
+                                            <td colspan="5" class="px-4 py-8 text-center text-slate-500">No invitation employees found.</td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="p-4 border-t border-slate-100">{{ $employees->links() }}</div>
+                            <div class="px-4 py-3 bg-slate-50/70 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                                <p id="inv-emp-dt-info" class="font-medium">Showing 0 of 0 entries</p>
+                                <div id="inv-emp-dt-pagination" class="flex flex-wrap items-center gap-1.5"></div>
+                            </div>
                         </div>
                     </div>
 
@@ -671,21 +708,53 @@
                             </a>
                         </div>
 
+                        <div class="px-4 py-3 bg-slate-50/70 border-y border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                                <span>Show</span>
+                                <select id="inv-logs-dt-length"
+                                    class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-[#EC008C] outline-none">
+                                    <option value="10" selected>10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="-1">All</option>
+                                </select>
+                                <span>entries</span>
+                            </label>
+                            <input type="search" id="inv-logs-dt-search" placeholder="Search ID, employee, speaker, venue..."
+                                class="w-full sm:w-72 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                        </div>
+
                         <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-slate-100 text-sm">
-                                <thead class="bg-slate-50 text-xs font-bold uppercase text-slate-500">
+                            <table id="inv-logs-datatable" class="min-w-full divide-y divide-slate-100 text-sm">
+                                <thead class="bg-slate-50 text-xs font-bold uppercase text-slate-500 select-none">
                                     <tr>
-                                        <th class="px-4 py-3 text-left">ID</th>
-                                        <th class="px-4 py-3 text-left">Employee</th>
-                                        <th class="px-4 py-3 text-left">Speaker &amp; Event</th>
-                                        <th class="px-4 py-3 text-left">Venue &amp; Date</th>
-                                        <th class="px-4 py-3 text-left">Action</th>
+                                        <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="id">
+                                            <span class="inline-flex items-center gap-1">ID <span class="dt-sort-ind text-slate-400" data-col="id">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="employee">
+                                            <span class="inline-flex items-center gap-1">Employee <span class="dt-sort-ind text-slate-400" data-col="employee">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="speaker">
+                                            <span class="inline-flex items-center gap-1">Speaker &amp; Event <span class="dt-sort-ind text-slate-400" data-col="speaker">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="venue">
+                                            <span class="inline-flex items-center gap-1">Venue &amp; Date <span class="dt-sort-ind text-slate-400" data-col="venue">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="action">
+                                            <span class="inline-flex items-center gap-1">Action <span class="dt-sort-ind text-slate-400" data-col="action">&#8597;</span></span>
+                                        </th>
                                         <th class="px-4 py-3 text-left">Card</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    @forelse ($logs as $log)
-                                        <tr class="hover:bg-slate-50/70">
+                                <tbody id="inv-logs-dt-body" class="divide-y divide-slate-100">
+                                    @foreach ($logs as $log)
+                                        <tr class="dt-row hover:bg-slate-50/70"
+                                            data-id="{{ $log->id }}"
+                                            data-employee="{{ strtolower($log->employee_name_snapshot.' '.$log->employee_id_snapshot) }}"
+                                            data-speaker="{{ strtolower($log->speaker_name) }}"
+                                            data-venue="{{ strtolower($log->venue_name) }}"
+                                            data-action="{{ strtolower($log->action_taken) }}"
+                                            data-search="{{ strtolower(trim($log->formatted_invitation_id.' '.$log->employee_name_snapshot.' '.$log->employee_id_snapshot.' '.$log->speaker_name.' '.($log->chairperson_name ?? '').' '.($log->meeting_type_name ?? '').' '.$log->event_title.' '.$log->venue_name.' '.$log->event_date.' '.$log->action_taken)) }}">
                                             <td class="px-4 py-3 font-mono text-xs font-bold text-[#EC008C]">
                                                 {{ $log->formatted_invitation_id }}</td>
                                             <td class="px-4 py-3">
@@ -721,16 +790,17 @@
                                                 @endif
                                             </td>
                                         </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="6" class="px-4 py-8 text-center text-slate-500">No invitation logs found.
-                                            </td>
-                                        </tr>
-                                    @endforelse
+                                    @endforeach
+                                    <tr id="inv-logs-dt-empty" class="{{ $logs->isEmpty() ? '' : 'hidden' }}">
+                                        <td colspan="6" class="px-4 py-8 text-center text-slate-500">No invitation logs found.</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div class="p-4 border-t border-slate-100">{{ $logs->links() }}</div>
+                        <div class="px-4 py-3 bg-slate-50/70 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                            <p id="inv-logs-dt-info" class="font-medium">Showing 0 of 0 entries</p>
+                            <div id="inv-logs-dt-pagination" class="flex flex-wrap items-center gap-1.5"></div>
+                        </div>
                     </div>
 
                 @else
@@ -785,6 +855,34 @@
             sidebar.classList.toggle('-translate-x-full', !open);
             backdrop.classList.toggle('hidden', !open);
         }
+
+        @if ($activeTab === 'employees')
+            window.initEvonileDataTable({
+                tbodyId: 'inv-emp-dt-body',
+                emptyId: 'inv-emp-dt-empty',
+                infoId: 'inv-emp-dt-info',
+                paginationId: 'inv-emp-dt-pagination',
+                searchId: 'inv-emp-dt-search',
+                lengthId: 'inv-emp-dt-length',
+                statusId: 'inv-emp-dt-status',
+                defaultSortCol: 'empid',
+                defaultSortDir: 'asc',
+            });
+        @endif
+
+        @if ($activeTab === 'logs')
+            window.initEvonileDataTable({
+                tbodyId: 'inv-logs-dt-body',
+                emptyId: 'inv-logs-dt-empty',
+                infoId: 'inv-logs-dt-info',
+                paginationId: 'inv-logs-dt-pagination',
+                searchId: 'inv-logs-dt-search',
+                lengthId: 'inv-logs-dt-length',
+                numericCols: ['id'],
+                defaultSortCol: 'id',
+                defaultSortDir: 'desc',
+            });
+        @endif
 
         @if ($activeTab === 'meeting_types')
             const mtStoreUrl = @json(route('invitation.admin.meeting-types.store'));

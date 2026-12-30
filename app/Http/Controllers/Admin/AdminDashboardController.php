@@ -33,12 +33,11 @@ class AdminDashboardController extends Controller
             $employeesQuery->where('is_active', false);
         }
 
-        $employees = $employeesQuery->paginate(10, ['*'], 'emp_page')->withQueryString();
+        $employees = $employeesQuery->get();
 
         $logs = AdminActivityLogController::filteredQuery($request)
             ->orderByDesc('created_at')
-            ->paginate(15, ['*'], 'log_page')
-            ->withQueryString();
+            ->get();
 
         $galleryLogs = ActivityLog::whereNotNull('image_path')
             ->orderByDesc('created_at')

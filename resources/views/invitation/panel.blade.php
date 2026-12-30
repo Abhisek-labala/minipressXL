@@ -139,7 +139,21 @@
                     </button>
                     <div>
                         <h1 class="text-lg sm:text-xl font-extrabold text-[#1D1B5A]">
-                            @if ($activeTab === 'create')
+                            @if ($activeTab === 'history')
+            window.initEvonileDataTable({
+                tbodyId: 'hist-dt-body',
+                emptyId: 'hist-dt-empty',
+                infoId: 'hist-dt-info',
+                paginationId: 'hist-dt-pagination',
+                searchId: 'hist-dt-search',
+                lengthId: 'hist-dt-length',
+                numericCols: ['id', 'timestamp'],
+                defaultSortCol: 'timestamp',
+                defaultSortDir: 'desc',
+            });
+        @endif
+
+        @if ($activeTab === 'create')
                                 Create Speaker &amp; Venue Invitation
                             @elseif ($activeTab === 'cards')
                                 My Saved Invitation Cards
@@ -154,7 +168,21 @@
             </header>
 
             <main class="flex-1 p-4 sm:p-8">
-                @if ($activeTab === 'create')
+                @if ($activeTab === 'history')
+            window.initEvonileDataTable({
+                tbodyId: 'hist-dt-body',
+                emptyId: 'hist-dt-empty',
+                infoId: 'hist-dt-info',
+                paginationId: 'hist-dt-pagination',
+                searchId: 'hist-dt-search',
+                lengthId: 'hist-dt-length',
+                numericCols: ['id', 'timestamp'],
+                defaultSortCol: 'timestamp',
+                defaultSortDir: 'desc',
+            });
+        @endif
+
+        @if ($activeTab === 'create')
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                         {{-- Left Form --}}
                         <div class="lg:col-span-5 space-y-5">
@@ -427,20 +455,51 @@
 
                 @else
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                                <span>Show</span>
+                                <select id="hist-dt-length"
+                                    class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-[#EC008C] outline-none">
+                                    <option value="10" selected>10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="-1">All</option>
+                                </select>
+                                <span>entries</span>
+                            </label>
+                            <input type="search" id="hist-dt-search" placeholder="Search speaker, venue, event..."
+                                class="w-full sm:w-72 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                        </div>
                         <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-slate-200 text-sm">
-                                <thead class="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500">
+                            <table id="hist-datatable" class="min-w-full divide-y divide-slate-200 text-sm">
+                                <thead class="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500 select-none">
                                     <tr>
-                                        <th class="px-4 py-3 text-left">ID</th>
-                                        <th class="px-4 py-3 text-left">Event &amp; Speaker</th>
-                                        <th class="px-4 py-3 text-left">Venue &amp; Schedule</th>
-                                        <th class="px-4 py-3 text-left">Action</th>
-                                        <th class="px-4 py-3 text-left">Created</th>
+                                        <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="id">
+                                            <span class="inline-flex items-center gap-1">ID <span class="dt-sort-ind text-slate-400" data-col="id">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="speaker">
+                                            <span class="inline-flex items-center gap-1">Event &amp; Speaker <span class="dt-sort-ind text-slate-400" data-col="speaker">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="venue">
+                                            <span class="inline-flex items-center gap-1">Venue &amp; Schedule <span class="dt-sort-ind text-slate-400" data-col="venue">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="action">
+                                            <span class="inline-flex items-center gap-1">Action <span class="dt-sort-ind text-slate-400" data-col="action">&#8597;</span></span>
+                                        </th>
+                                        <th class="px-4 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" data-sort="timestamp">
+                                            <span class="inline-flex items-center gap-1">Created <span class="dt-sort-ind text-slate-400" data-col="timestamp">&#8597;</span></span>
+                                        </th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    @forelse ($myInvitations as $item)
-                                        <tr class="hover:bg-slate-50/70">
+                                <tbody id="hist-dt-body" class="divide-y divide-slate-100">
+                                    @foreach ($myInvitations as $item)
+                                        <tr class="dt-row hover:bg-slate-50/70"
+                                            data-id="{{ $item->id }}"
+                                            data-speaker="{{ strtolower($item->speaker_name) }}"
+                                            data-venue="{{ strtolower($item->venue_name) }}"
+                                            data-action="{{ strtolower($item->action_taken) }}"
+                                            data-timestamp="{{ $item->created_at?->timestamp ?? 0 }}"
+                                            data-search="{{ strtolower(trim($item->formatted_invitation_id.' '.$item->speaker_name.' '.($item->chairperson_name ?? '').' '.($item->meeting_type_name ?? '').' '.$item->event_title.' '.$item->venue_name.' '.$item->event_date.' '.$item->action_taken)) }}">
                                             <td class="px-4 py-3 font-mono text-xs font-bold text-[#EC008C]">
                                                 {{ $item->formatted_invitation_id }}
                                             </td>
@@ -470,16 +529,17 @@
                                                 {{ $item->created_at?->format('d M Y, h:i A') }}
                                             </td>
                                         </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="5" class="px-4 py-10 text-center text-slate-500">No invitation history yet.
-                                            </td>
-                                        </tr>
-                                    @endforelse
+                                    @endforeach
+                                    <tr id="hist-dt-empty" class="{{ $myInvitations->isEmpty() ? '' : 'hidden' }}">
+                                        <td colspan="5" class="px-4 py-10 text-center text-slate-500">No invitation history yet.</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div class="p-4 border-t border-slate-100">{{ $myInvitations->links() }}</div>
+                        <div class="px-4 py-3 bg-slate-50/70 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                            <p id="hist-dt-info" class="font-medium">Showing 0 of 0 entries</p>
+                            <div id="hist-dt-pagination" class="flex flex-wrap items-center gap-1.5"></div>
+                        </div>
                     </div>
                 @endif
             </main>
@@ -541,6 +601,20 @@
                 }
             }).catch((err) => console.error('Copy failed:', err));
         }
+
+        @if ($activeTab === 'history')
+            window.initEvonileDataTable({
+                tbodyId: 'hist-dt-body',
+                emptyId: 'hist-dt-empty',
+                infoId: 'hist-dt-info',
+                paginationId: 'hist-dt-pagination',
+                searchId: 'hist-dt-search',
+                lengthId: 'hist-dt-length',
+                numericCols: ['id', 'timestamp'],
+                defaultSortCol: 'timestamp',
+                defaultSortDir: 'desc',
+            });
+        @endif
 
         @if ($activeTab === 'create')
             const canvas = document.getElementById('invitation-canvas');

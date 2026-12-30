@@ -95,8 +95,7 @@ class InvitationPortalController extends Controller
 
         $myInvitations = Invitation::where('employee_ref_id', $employee->id)
             ->orderByDesc('created_at')
-            ->paginate(15, ['*'], 'history_page')
-            ->withQueryString();
+            ->get();
 
         $myStats = [
             'total_invitations' => Invitation::where('employee_ref_id', $employee->id)->count(),
