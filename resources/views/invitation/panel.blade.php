@@ -818,61 +818,52 @@
             function drawHeaderBranding(W) {
                 const NAVY = '#0A125C';
                 const rightEdge = W - 44;
-                const centerY = 48;
+                const centerY = 46;
 
                 ctx.save();
 
                 // Right Logo: Official Evonile application logo PNG
-                let dividerX = rightEdge - 140;
+                let evLeftX = rightEdge - 140;
                 if (evonileLogoLoaded && evonileLogoImg.width > 0) {
-                    const evonileH = 66;
+                    const evonileH = 56;
                     const evonileW = Math.round(evonileH * (evonileLogoImg.width / evonileLogoImg.height));
-                    const evonileX = rightEdge - evonileW;
+                    evLeftX = rightEdge - evonileW;
                     const evonileY = Math.round(centerY - evonileH / 2);
-                    ctx.drawImage(evonileLogoImg, evonileX, evonileY, evonileW, evonileH);
-                    dividerX = evonileX - 18;
+                    ctx.drawImage(evonileLogoImg, evLeftX, evonileY, evonileW, evonileH);
                 } else {
                     ctx.textBaseline = 'middle';
                     ctx.textAlign = 'right';
                     ctx.fillStyle = NAVY;
                     ctx.font = '800 28px "Plus Jakarta Sans", "Montserrat", sans-serif';
-                    ctx.fillText('Evonile', rightEdge, centerY - 6);
-                    dividerX = rightEdge - 118;
+                    ctx.fillText('Evonile', rightEdge, centerY - 2);
+                    evLeftX = rightEdge - 118;
                 }
 
-                // Thin vertical divider line
-                ctx.strokeStyle = '#64748B';
-                ctx.lineWidth = 1.6;
-                ctx.beginPath();
-                ctx.moveTo(dividerX, centerY - 26);
-                ctx.lineTo(dividerX, centerY + 26);
-                ctx.stroke();
-
-                // Left Logo: Official CPD Gurukul PNG (with clean vector fallback while loading)
+                // Left Logo: Official CPD Gurukul PNG (no heavy divider line between logos)
                 if (cpdLogoLoaded && cpdLogoImg.width > 0) {
-                    const logoH = 52;
+                    const logoH = 44;
                     const logoW = Math.round(logoH * (cpdLogoImg.width / cpdLogoImg.height));
-                    const logoX = dividerX - 18 - logoW;
+                    const logoX = evLeftX - 24 - logoW;
                     const logoY = Math.round(centerY - logoH / 2);
                     ctx.drawImage(cpdLogoImg, logoX, logoY, logoW, logoH);
                 } else {
-                    const cpdCenterX = dividerX - 68;
+                    const cpdCenterX = evLeftX - 72;
                     ctx.textAlign = 'center';
                     ctx.fillStyle = NAVY;
-                    ctx.font = '800 31px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                    ctx.font = '800 30px "Montserrat", "Plus Jakarta Sans", sans-serif';
                     ctx.textBaseline = 'top';
                     ctx.fillText('CPD', cpdCenterX, 22);
 
-                    const badgeW = 102;
-                    const badgeH = 21;
+                    const badgeW = 96;
+                    const badgeH = 19;
                     const badgeX = cpdCenterX - badgeW / 2;
-                    const badgeY = 53;
+                    const badgeY = 52;
                     drawRoundedRect(badgeX, badgeY, badgeW, badgeH, 2);
                     ctx.fillStyle = NAVY;
                     ctx.fill();
 
                     ctx.fillStyle = '#FFFFFF';
-                    ctx.font = '800 13px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                    ctx.font = '800 12px "Montserrat", "Plus Jakarta Sans", sans-serif';
                     ctx.textBaseline = 'middle';
                     ctx.fillText('GURUKUL', cpdCenterX, badgeY + badgeH / 2 + 0.5);
                 }
@@ -928,16 +919,16 @@
 
                 ctx.save();
                 if (badge && stackedLines) {
-                    const maxTotalW = W - 140;
-                    let badgeFontSize = badge.length <= 3 ? 196 : Math.max(96, Math.round(196 * (3 / badge.length)));
-                    let stackFontSize = stackedLines.length <= 2 ? 78 : 63;
+                    const maxTotalW = W - 110;
+                    let badgeFontSize = badge.length <= 3 ? 228 : Math.max(108, Math.round(228 * (3 / badge.length)));
+                    let stackFontSize = stackedLines.length <= 2 ? 84 : 70;
 
                     for (let attempt = 0; attempt < 12; attempt++) {
                         ctx.font = `900 ${badgeFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
                         const bW = ctx.measureText(badge).width;
                         ctx.font = `900 ${stackFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
                         const sW = Math.max(...stackedLines.map(l => ctx.measureText(l).width));
-                        if (bW + 56 + sW <= maxTotalW) break;
+                        if (bW + 52 + sW <= maxTotalW) break;
                         badgeFontSize = Math.round(badgeFontSize * 0.92);
                         stackFontSize = Math.round(stackFontSize * 0.92);
                     }
@@ -947,10 +938,10 @@
                     ctx.font = `900 ${stackFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
                     const stackW = Math.max(...stackedLines.map(l => ctx.measureText(l).width));
 
-                    const gap = 28;
+                    const gap = 24;
                     const totalW = badgeW + gap * 2 + stackW;
                     const startX = (W - totalW) / 2;
-                    const heroCenterY = 194;
+                    const heroCenterY = 198;
 
                     ctx.fillStyle = CRIMSON;
                     ctx.font = `900 ${badgeFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
@@ -959,16 +950,16 @@
                     ctx.fillText(badge, startX, heroCenterY + 6);
 
                     const lineX = startX + badgeW + gap;
-                    const lineHalfH = 78;
-                    ctx.strokeStyle = DIVIDER;
-                    ctx.lineWidth = 3.5;
+                    const lineHalfH = 88;
+                    ctx.strokeStyle = CRIMSON;
+                    ctx.lineWidth = 3.2;
                     ctx.beginPath();
                     ctx.moveTo(lineX, heroCenterY - lineHalfH);
                     ctx.lineTo(lineX, heroCenterY + lineHalfH);
                     ctx.stroke();
 
                     const stackX = lineX + gap;
-                    const lineH = Math.round(stackFontSize * 0.92);
+                    const lineH = Math.round(stackFontSize * 0.90);
                     const blockH = lineH * (stackedLines.length - 1);
                     const firstLineY = heroCenterY - blockH / 2 + 2;
                     ctx.fillStyle = CRIMSON;
@@ -1099,80 +1090,92 @@
             }
 
             function drawSpeakerIcon(x, y, size) {
+                // Solid crimson speaker-at-podium icon matching RTM PDF
                 ctx.save();
-                ctx.strokeStyle = '#AD0912';
-                ctx.lineWidth = 3.0;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-
+                ctx.fillStyle = '#AD0912';
                 const cx = x + size * 0.5;
+                // Head
                 ctx.beginPath();
-                ctx.arc(cx, y + size * 0.30, size * 0.22, 0, Math.PI * 2);
-                ctx.stroke();
-
+                ctx.arc(cx, y + size * 0.20, size * 0.16, 0, Math.PI * 2);
+                ctx.fill();
+                // Shoulders behind podium
                 ctx.beginPath();
-                ctx.moveTo(x + size * 0.10, y + size * 0.94);
+                ctx.moveTo(x + size * 0.22, y + size * 0.56);
                 ctx.bezierCurveTo(
-                    x + size * 0.10, y + size * 0.60,
-                    x + size * 0.90, y + size * 0.60,
-                    x + size * 0.90, y + size * 0.94
+                    x + size * 0.22, y + size * 0.36,
+                    x + size * 0.78, y + size * 0.36,
+                    x + size * 0.78, y + size * 0.56
                 );
                 ctx.closePath();
-                ctx.stroke();
+                ctx.fill();
+                // Podium top bar
+                drawRoundedRect(x + size * 0.08, y + size * 0.56, size * 0.84, size * 0.11, 3);
+                ctx.fill();
+                // Podium stand body
+                ctx.beginPath();
+                ctx.moveTo(x + size * 0.18, y + size * 0.69);
+                ctx.lineTo(x + size * 0.82, y + size * 0.69);
+                ctx.lineTo(x + size * 0.74, y + size * 0.96);
+                ctx.lineTo(x + size * 0.26, y + size * 0.96);
+                ctx.closePath();
+                ctx.fill();
                 ctx.restore();
             }
 
             function drawTopicClipboardIcon(x, y, size) {
+                // Bold crimson topic card + lines + lightbulb badge matching RTM PDF
                 ctx.save();
                 ctx.strokeStyle = '#AD0912';
                 ctx.fillStyle = '#AD0912';
-                ctx.lineWidth = 2.8;
+                ctx.lineWidth = 3.8;
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
 
-                const w = size * 0.82;
-                const h = size * 0.92;
-                const bx = x + (size - w) / 2;
-                const by = y + size * 0.08;
-
+                const w = size * 0.88;
+                const h = size * 0.68;
+                const bx = x + 2;
+                const by = y + size * 0.12;
                 drawRoundedRect(bx, by, w, h, 6);
                 ctx.stroke();
 
-                const clipW = w * 0.46;
-                const clipH = size * 0.14;
-                drawRoundedRect(x + (size - clipW) / 2, y, clipW, clipH, 3);
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#AD0912';
-                [0.40, 0.58, 0.76].forEach((ry) => {
-                    const rowY = y + size * ry;
+                // Horizontal lines inside card
+                [0.32, 0.52, 0.72].forEach((ry, i) => {
+                    const rowY = by + h * ry;
                     ctx.beginPath();
-                    ctx.arc(bx + w * 0.24, rowY, 2.2, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.beginPath();
-                    ctx.moveTo(bx + w * 0.40, rowY);
-                    ctx.lineTo(bx + w * 0.80, rowY);
+                    ctx.moveTo(bx + w * 0.16, rowY);
+                    ctx.lineTo(bx + w * (i === 2 ? 0.58 : 0.78), rowY);
                     ctx.stroke();
                 });
+
+                // Small solid crimson lightbulb dot at bottom-right
+                const lx = bx + w * 0.86;
+                const ly = by + h * 0.86;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(lx, ly, size * 0.19, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#AD0912';
+                ctx.beginPath();
+                ctx.arc(lx, ly - size * 0.02, size * 0.12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(lx - size * 0.06, ly + size * 0.08, size * 0.12, size * 0.07);
                 ctx.restore();
             }
 
             function drawCrimsonBanner(W) {
-                const bannerY = 302;
-                const bannerH = 144;
+                const bannerY = 312;
+                const bannerH = 148;
                 ctx.save();
                 ctx.fillStyle = '#AD0912';
                 ctx.fillRect(0, bannerY, W, bannerH);
 
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-                ctx.lineWidth = 2;
-                [394, 720].forEach((dx) => {
+                // Full-height white divider lines matching PDF
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.90)';
+                ctx.lineWidth = 2.5;
+                [360, 720].forEach((dx) => {
                     ctx.beginPath();
-                    ctx.moveTo(dx, bannerY + 24);
-                    ctx.lineTo(dx, bannerY + bannerH - 24);
+                    ctx.moveTo(dx, bannerY);
+                    ctx.lineTo(dx, bannerY + bannerH);
                     ctx.stroke();
                 });
 
@@ -1192,33 +1195,33 @@
                     ctx.textAlign = 'left';
                     ctx.textBaseline = 'top';
 
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-                    ctx.font = '600 18px "Montserrat", "Plus Jakarta Sans", sans-serif';
-                    drawTrackedText(ctx, label, textX, bannerY + 24, 1.5);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                    ctx.font = '600 20px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                    drawTrackedText(ctx, label, textX, bannerY + 22, 1.5);
 
-                    let valFontSize = 27;
+                    let valFontSize = 29;
                     let lines = [];
-                    for (; valFontSize >= 20; valFontSize -= 2) {
-                        ctx.font = `700 ${valFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    for (; valFontSize >= 21; valFontSize -= 2) {
+                        ctx.font = `800 ${valFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
                         lines = getWrappedLines(ctx, valueText, maxTextW, 2);
                         if (lines.length <= 2 && lines.every(l => ctx.measureText(l).width <= maxTextW)) break;
                     }
-                    const lineH = Math.round(valFontSize * 1.15);
+                    const lineH = Math.round(valFontSize * 1.12);
                     ctx.fillStyle = '#FFFFFF';
-                    ctx.font = `700 ${valFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
-                    const usedH = drawWrappedLines(ctx, lines, textX, bannerY + 51, lineH);
+                    ctx.font = `800 ${valFontSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const usedH = drawWrappedLines(ctx, lines, textX, bannerY + 52, lineH);
 
                     if (subText && lines.length === 1) {
-                        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-                        ctx.font = '500 17px "Plus Jakarta Sans", sans-serif';
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                        ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
                         const subLines = getWrappedLines(ctx, subText, maxTextW, 1);
-                        drawWrappedLines(ctx, subLines, textX, bannerY + 51 + usedH + 3, 20);
+                        drawWrappedLines(ctx, subLines, textX, bannerY + 52 + usedH + 3, 21);
                     }
                 };
 
-                drawBannerColumn(68, 314, drawCalendarIcon, 'DATE', dateVal);
-                drawBannerColumn(428, 280, drawClockIcon, 'TIME', timeVal);
-                drawBannerColumn(754, 284, drawVenuePinIcon, 'VENUE', venueName, venueAddr);
+                drawBannerColumn(46, 300, drawCalendarIcon, 'DATE', dateVal);
+                drawBannerColumn(402, 298, drawClockIcon, 'TIME', timeVal);
+                drawBannerColumn(756, 298, drawVenuePinIcon, 'VENUE', venueName, venueAddr);
                 ctx.restore();
             }
 
@@ -1281,52 +1284,52 @@
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'top';
 
-                drawTopicClipboardIcon(leftX, topicStartY, 34);
+                drawTopicClipboardIcon(leftX, topicStartY, 56);
                 ctx.fillStyle = CRIMSON;
-                ctx.font = '700 23px "Montserrat", "Plus Jakarta Sans", sans-serif';
-                drawTrackedText(ctx, 'TOPIC', leftX + 48, topicStartY + 6, 3.6);
+                ctx.font = '900 32px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                drawTrackedText(ctx, 'TOPIC', leftX + 74, topicStartY + 12, 5.2);
 
-                let topicCursorY = topicStartY + 56;
-                const topicRaw = fields.speakerTopic.value.trim() || 'Beyond BP Control: Managing Resistant Hypertension & Renal Care';
+                let topicCursorY = topicStartY + 76;
+                const topicRaw = fields.speakerTopic.value.trim() || 'Beyond BP Control: Managing Resistant Hypertension and Preserving Renal Function';
                 const colonIdx = topicRaw.indexOf(':');
 
                 if (colonIdx > 0 && colonIdx < topicRaw.length - 1) {
                     const topicHead = topicRaw.slice(0, colonIdx + 1).trim();
                     const topicBody = topicRaw.slice(colonIdx + 1).trim();
 
-                    let headSize = 33;
+                    let headSize = 48;
                     let headLines = [];
-                    for (; headSize >= 24; headSize -= 2) {
-                        ctx.font = `800 ${headSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    for (; headSize >= 28; headSize -= 2) {
+                        ctx.font = `900 ${headSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
                         headLines = getWrappedLines(ctx, topicHead, maxTopicW, 2);
                         if (headLines.length <= 2) break;
                     }
                     ctx.fillStyle = CRIMSON;
-                    ctx.font = `800 ${headSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
-                    const headUsedH = drawWrappedLines(ctx, headLines, leftX, topicCursorY, Math.round(headSize * 1.18));
-                    topicCursorY += headUsedH + 4;
+                    ctx.font = `900 ${headSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const headUsedH = drawWrappedLines(ctx, headLines, leftX, topicCursorY, Math.round(headSize * 1.12));
+                    topicCursorY += headUsedH + 10;
 
-                    let bodySize = 27;
+                    let bodySize = 31;
                     let bodyLines = [];
-                    for (; bodySize >= 20; bodySize -= 2) {
+                    for (; bodySize >= 22; bodySize -= 2) {
                         ctx.font = `500 ${bodySize}px "Plus Jakarta Sans", "Montserrat", sans-serif`;
                         bodyLines = getWrappedLines(ctx, topicBody, maxTopicW, 3);
-                        if (topicCursorY + bodyLines.length * Math.round(bodySize * 1.32) <= maxBottomY) break;
+                        if (topicCursorY + bodyLines.length * Math.round(bodySize * 1.28) <= maxBottomY) break;
                     }
-                    ctx.fillStyle = '#292524';
+                    ctx.fillStyle = '#111827';
                     ctx.font = `500 ${bodySize}px "Plus Jakarta Sans", "Montserrat", sans-serif`;
-                    drawWrappedLines(ctx, bodyLines, leftX, topicCursorY, Math.round(bodySize * 1.32));
+                    drawWrappedLines(ctx, bodyLines, leftX, topicCursorY, Math.round(bodySize * 1.28));
                 } else {
-                    let topicSize = 30;
+                    let topicSize = 38;
                     let topicLines = [];
-                    for (; topicSize >= 21; topicSize -= 2) {
-                        ctx.font = `700 ${topicSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    for (; topicSize >= 24; topicSize -= 2) {
+                        ctx.font = `800 ${topicSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
                         topicLines = getWrappedLines(ctx, topicRaw, maxTopicW, 4);
-                        if (topicCursorY + topicLines.length * Math.round(topicSize * 1.25) <= maxBottomY) break;
+                        if (topicCursorY + topicLines.length * Math.round(topicSize * 1.22) <= maxBottomY) break;
                     }
                     ctx.fillStyle = CRIMSON;
-                    ctx.font = `700 ${topicSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
-                    drawWrappedLines(ctx, topicLines, leftX, topicCursorY, Math.round(topicSize * 1.25));
+                    ctx.font = `800 ${topicSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    drawWrappedLines(ctx, topicLines, leftX, topicCursorY, Math.round(topicSize * 1.22));
                 }
                 ctx.restore();
             }
@@ -1337,12 +1340,12 @@
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'top';
 
-                drawSpeakerIcon(x, y, 34);
+                drawSpeakerIcon(x, y - 8, 56);
                 ctx.fillStyle = CRIMSON;
-                ctx.font = '700 23px "Montserrat", "Plus Jakarta Sans", sans-serif';
-                drawTrackedText(ctx, 'SPEAKER', x + 48, y + 7, 3.6);
+                ctx.font = '900 32px "Montserrat", "Plus Jakarta Sans", sans-serif';
+                drawTrackedText(ctx, 'SPEAKER', x + 74, y + 14, 5.2);
 
-                const contentY = y + 54;
+                const contentY = y + 72;
                 const speakerName = fields.speakerName.value.trim() || 'Speaker Name';
                 const speakerDesig = fields.speakerDesignation.value.trim();
 
