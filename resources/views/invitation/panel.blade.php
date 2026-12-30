@@ -684,6 +684,7 @@
                         classic_crimson: 'Classic Crimson',
                         midnight_wave: 'Midnight Wave',
                         minimal_navy_arc: 'Minimal Navy Arc',
+                        dcm_sky_pulse: 'DCM Sky Pulse',
                     };
                     const tplLabel = tplLabels[mt.background_template] || 'Classic Crimson';
                     const sizeLabels = {
@@ -2189,6 +2190,383 @@
                 drawLegalFooterFull(W, H, '#334155', '#64748B', padX, scale);
             }
 
+            function drawDcmCalendarClockIcon(x, y, size, color) {
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = Math.max(2.2, size * 0.055);
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const padTop = size * 0.16;
+                const boxW = size * 0.86;
+                const boxH = size * 0.78;
+                drawRoundedRect(x, y + padTop, boxW, boxH, size * 0.10);
+                ctx.stroke();
+
+                // Header line
+                const hdrY = y + padTop + boxH * 0.24;
+                ctx.beginPath();
+                ctx.moveTo(x, hdrY);
+                ctx.lineTo(x + boxW, hdrY);
+                ctx.stroke();
+
+                // Top rings
+                [0.24, 0.56].forEach((rx) => {
+                    ctx.beginPath();
+                    ctx.moveTo(x + boxW * rx, y + size * 0.04);
+                    ctx.lineTo(x + boxW * rx, y + padTop + size * 0.06);
+                    ctx.stroke();
+                });
+
+                // Dots inside left part of calendar
+                const dotCols = [0.20, 0.42];
+                const dotRows = [0.46, 0.64, 0.82];
+                dotRows.forEach((ry) => {
+                    dotCols.forEach((cx) => {
+                        ctx.beginPath();
+                        ctx.arc(x + boxW * cx, y + padTop + boxH * ry, size * 0.032, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                });
+
+                // Small overlapping clock circle at bottom-right
+                const ccx = x + boxW * 0.82;
+                const ccy = y + padTop + boxH * 0.80;
+                const cr = size * 0.24;
+                ctx.beginPath();
+                ctx.arc(ccx, ccy, cr, 0, Math.PI * 2);
+                ctx.fillStyle = '#E8EFF7';
+                ctx.fill();
+                ctx.strokeStyle = color;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(ccx, ccy - cr * 0.48);
+                ctx.lineTo(ccx, ccy);
+                ctx.lineTo(ccx + cr * 0.42, ccy + cr * 0.12);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawDcmPillPulseLine(pillX, pillY, pillW, pillH, label, W, blueColor, redColor, scale) {
+                ctx.save();
+                // Rounded pill border
+                const r = pillH / 2;
+                ctx.beginPath();
+                ctx.moveTo(pillX + r, pillY);
+                ctx.lineTo(pillX + pillW - r, pillY);
+                ctx.arc(pillX + pillW - r, pillY + r, r, -Math.PI / 2, Math.PI / 2);
+                ctx.lineTo(pillX + r, pillY + pillH);
+                ctx.arc(pillX + r, pillY + r, r, Math.PI / 2, -Math.PI / 2);
+                ctx.closePath();
+                ctx.strokeStyle = redColor;
+                ctx.lineWidth = Math.max(2, 2.8 * scale);
+                ctx.stroke();
+
+                // Label inside pill
+                ctx.fillStyle = blueColor;
+                ctx.font = `800 ${Math.round(31 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, pillX + pillW / 2, pillY + pillH / 2 + Math.round(1.5 * scale));
+
+                // Red line with ECG pulse extending to right edge
+                const lineY = pillY + pillH / 2;
+                const startX = pillX + pillW;
+                const pulseX = W - Math.round(162 * scale);
+
+                ctx.beginPath();
+                ctx.strokeStyle = redColor;
+                ctx.lineWidth = Math.max(1.8, 2.4 * scale);
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.moveTo(startX, lineY);
+                ctx.lineTo(pulseX - 18 * scale, lineY);
+                ctx.lineTo(pulseX - 10 * scale, lineY - 12 * scale);
+                ctx.lineTo(pulseX - 2 * scale, lineY + 12 * scale);
+                ctx.lineTo(pulseX + 8 * scale, lineY - 22 * scale);
+                ctx.lineTo(pulseX + 18 * scale, lineY + 16 * scale);
+                ctx.lineTo(pulseX + 26 * scale, lineY - 6 * scale);
+                ctx.lineTo(pulseX + 32 * scale, lineY);
+                ctx.lineTo(W, lineY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function formatOrdinalDayMonth(rawDate) {
+                const text = String(rawDate || '').trim();
+                const m = text.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+                if (m) {
+                    const dayNum = parseInt(m[1], 10);
+                    const sfx = (dayNum % 10 === 1 && dayNum !== 11) ? 'ST'
+                        : (dayNum % 10 === 2 && dayNum !== 12) ? 'ND'
+                        : (dayNum % 10 === 3 && dayNum !== 13) ? 'RD' : 'TH';
+                    return { year: m[3], dayMonth: `${dayNum}${sfx} ${m[2].toUpperCase()}` };
+                }
+                const yr = text.match(/\b(20\d{2})\b/);
+                if (yr) {
+                    return { year: yr[1], dayMonth: text.replace(yr[1], '').trim().toUpperCase() || text.toUpperCase() };
+                }
+                return { year: '2026', dayMonth: text.toUpperCase() || '30TH NOVEMBER' };
+            }
+
+            function drawDcmSkyPulseCard(W, H, mt) {
+                const BLUE = '#0B4F9E';
+                const RED = '#C81E1E';
+                const DARK = '#2B2B2B';
+                const scale = Math.min(W / 1080, H / 1080);
+                const padX = Math.round(W * 0.068);
+                const hasChairperson = Boolean(mt.requires_chairperson);
+
+                // Soft pastel blush-pink to pale ice-blue diagonal gradient
+                const bg = ctx.createLinearGradient(0, 0, W, H * 0.92);
+                bg.addColorStop(0, '#F1E4EE');
+                bg.addColorStop(0.32, '#EAE6F0');
+                bg.addColorStop(0.65, '#E4ECF5');
+                bg.addColorStop(1, '#DCE8F4');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Subtle soft triangular tint glow at bottom-left like PDF
+                ctx.save();
+                const cornerGlow = ctx.createRadialGradient(0, H * 0.12, 20, 0, H * 0.12, W * 0.55);
+                cornerGlow.addColorStop(0, 'rgba(236, 205, 224, 0.55)');
+                cornerGlow.addColorStop(1, 'rgba(236, 205, 224, 0)');
+                ctx.fillStyle = cornerGlow;
+                ctx.fillRect(0, 0, W, H);
+
+                // Faint dot grid behind top-left logo
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.30)';
+                const dotGap = Math.round(28 * scale);
+                for (let row = 0; row < 4; row++) {
+                    for (let col = 0; col < 5; col++) {
+                        ctx.beginPath();
+                        ctx.arc(padX + Math.round(42 * scale) + col * dotGap, Math.round(36 * scale) + row * dotGap, Math.max(1.8, 2.8 * scale), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+
+                // Top-left CPD Gurukul logo
+                const topLogoY = Math.round(H * 0.036);
+                ctx.save();
+                if (cpdLogoLoaded && cpdLogoImg.width > 0) {
+                    const cpdH = Math.round(Math.max(40, 56 * scale));
+                    const cpdW = Math.round(cpdH * (cpdLogoImg.width / cpdLogoImg.height));
+                    ctx.drawImage(cpdLogoImg, padX - Math.round(24 * scale), topLogoY, cpdW, cpdH);
+                } else {
+                    ctx.fillStyle = '#1D327A';
+                    ctx.font = `900 ${Math.round(34 * scale)}px "Montserrat", sans-serif`;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText('CPD', padX - Math.round(16 * scale), topLogoY);
+                    ctx.fillRect(padX - Math.round(16 * scale), topLogoY + Math.round(36 * scale), Math.round(92 * scale), Math.round(19 * scale));
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = `800 ${Math.round(13 * scale)}px "Montserrat", sans-serif`;
+                    ctx.fillText('GURUKUL', padX - Math.round(8 * scale), topLogoY + Math.round(40 * scale));
+                }
+
+                // Top-right Evonile logo
+                const rightEdge = W - Math.round(W * 0.042);
+                if (evonileLogoLoaded && evonileLogoImg.width > 0) {
+                    const evH = Math.round(Math.max(42, 62 * scale));
+                    const evW = Math.round(evH * (evonileLogoImg.width / evonileLogoImg.height));
+                    ctx.drawImage(evonileLogoImg, rightEdge - evW, topLogoY - 6, evW, evH);
+                } else {
+                    ctx.fillStyle = '#0B165C';
+                    ctx.font = `800 ${Math.round(30 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText('Evonile', rightEdge, topLogoY + 6);
+                }
+                ctx.restore();
+
+                // Hero Split Row
+                const heroY = Math.round(H * 0.145);
+                const dividerX = Math.round(W * 0.565);
+
+                // Left column: Huge short code + thin red underline + 2-line title
+                const rawCode = (mt.short_code || 'DCM').trim().toUpperCase();
+                const heroSubRaw = (mt.hero_title || mt.name || 'DEPARTMENTAL CONNECT MEETING').trim().toUpperCase();
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+
+                let codeSize = rawCode.length <= 3 ? Math.round(156 * scale) : Math.round(122 * scale);
+                const leftMaxW = dividerX - padX - Math.round(28 * scale);
+                for (; codeSize >= Math.round(64 * scale); codeSize -= 6) {
+                    ctx.font = `900 ${codeSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    if (ctx.measureText(rawCode).width <= leftMaxW) break;
+                }
+                ctx.fillStyle = BLUE;
+                ctx.font = `900 ${codeSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                ctx.fillText(rawCode, padX + Math.round(48 * scale), heroY);
+
+                // Thin red accent line under code
+                const redLineY = heroY + Math.round(codeSize * 0.88);
+                ctx.fillStyle = RED;
+                ctx.fillRect(padX + Math.round(52 * scale), redLineY, Math.min(leftMaxW - 20, Math.round(405 * scale)), Math.max(2, Math.round(3.2 * scale)));
+
+                // 2-line bold uppercase title
+                let subSize = Math.round(42 * scale);
+                let subLines = [];
+                for (; subSize >= Math.round(24 * scale); subSize -= 2) {
+                    ctx.font = `900 ${subSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    subLines = getWrappedLines(ctx, heroSubRaw, leftMaxW - 10, 2);
+                    if (subLines.length <= 2) break;
+                }
+                ctx.fillStyle = BLUE;
+                ctx.font = `900 ${subSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                drawWrappedLines(ctx, subLines, padX + Math.round(52 * scale), redLineY + Math.round(14 * scale), Math.round(subSize * 1.05));
+
+                // Vertical divider between hero columns
+                ctx.strokeStyle = BLUE;
+                ctx.lineWidth = Math.max(1.5, 2.2 * scale);
+                ctx.beginPath();
+                ctx.moveTo(dividerX, heroY + Math.round(14 * scale));
+                ctx.lineTo(dividerX, heroY + Math.round(238 * scale));
+                ctx.stroke();
+
+                // Right column: Calendar icon + Year / Date / Time / Venue
+                const rx = dividerX + Math.round(28 * scale);
+                const rMaxW = Math.max(140, W - rx - padX + 10);
+                const dm = formatOrdinalDayMonth(fields.eventDate.value.trim() || '30 November 2026');
+
+                drawDcmCalendarClockIcon(rx, heroY + Math.round(12 * scale), Math.round(58 * scale), BLUE);
+                ctx.fillStyle = BLUE;
+                ctx.font = `900 ${Math.round(62 * scale)}px "Montserrat", sans-serif`;
+                ctx.fillText(dm.year, rx + Math.round(70 * scale), heroY + Math.round(8 * scale), rMaxW - Math.round(70 * scale));
+
+                ctx.font = `500 ${Math.round(28 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                ctx.fillText(dm.dayMonth, rx, heroY + Math.round(76 * scale), rMaxW);
+
+                const rule1Y = heroY + Math.round(118 * scale);
+                ctx.fillStyle = BLUE;
+                ctx.fillRect(rx, rule1Y, Math.min(rMaxW, Math.round(268 * scale)), Math.max(1.5, 2 * scale));
+
+                const timeVal = (fields.eventTime.value.trim() || '03:00 PM').toUpperCase();
+                ctx.font = `800 ${Math.round(25 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                ctx.fillText(`TIME: ${timeVal}`, rx, rule1Y + Math.round(15 * scale), rMaxW);
+
+                const rule2Y = rule1Y + Math.round(58 * scale);
+                ctx.fillRect(rx, rule2Y, Math.min(rMaxW, Math.round(268 * scale)), Math.max(1.5, 2 * scale));
+
+                const venueVal = (fields.venueName.value.trim() || 'ACCORD HOSPITAL').toUpperCase();
+                const addrVal = fields.venueAddress.value.trim().toUpperCase();
+                const fullVenue = addrVal ? `VENUE: ${venueVal}, ${addrVal}` : `VENUE: ${venueVal}`;
+                ctx.font = `800 ${Math.round(22 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                const vLines = getWrappedLines(ctx, fullVenue, rMaxW, 2);
+                drawWrappedLines(ctx, vLines, rx, rule2Y + Math.round(14 * scale), Math.round(26 * scale));
+                ctx.restore();
+
+                // SPEAKER Pill + ECG Pulse Section
+                const pillX = padX + Math.round(38 * scale);
+                const spPillY = Math.round(H * 0.44);
+                const pillH = Math.round(56 * scale);
+                drawDcmPillPulseLine(pillX, spPillY, Math.round(240 * scale), pillH, 'SPEAKER', W, BLUE, RED, scale);
+
+                const spName = fields.speakerName.value.trim() || 'Dr. Speaker Name';
+                const spDesig = fields.speakerDesignation.value.trim();
+                const spBodyY = spPillY + pillH + Math.round(30 * scale);
+                const textLeftX = pillX + Math.round(44 * scale);
+
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+
+                if (hasChairperson) {
+                    const colW = Math.round((W - textLeftX - padX) / 2) - Math.round(20 * scale);
+                    const chName = (fields.chairpersonName ? fields.chairpersonName.value.trim() : '') || 'Chairperson Name';
+                    const chDesig = fields.chairpersonDesignation ? fields.chairpersonDesignation.value.trim() : '';
+
+                    ctx.fillStyle = DARK;
+                    ctx.font = `800 ${Math.round(34 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const sLines = getWrappedLines(ctx, spName, colW, 2);
+                    const sh = drawWrappedLines(ctx, sLines, textLeftX, spBodyY, Math.round(38 * scale));
+                    if (spDesig) {
+                        ctx.fillStyle = '#334155';
+                        ctx.font = `500 ${Math.round(22 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                        const dLines = getWrappedLines(ctx, spDesig, colW, 3);
+                        drawWrappedLines(ctx, dLines, textLeftX, spBodyY + sh + Math.round(8 * scale), Math.round(28 * scale));
+                    }
+
+                    const cx2 = textLeftX + colW + Math.round(36 * scale);
+                    ctx.fillStyle = BLUE;
+                    ctx.font = `700 ${Math.round(14 * scale)}px "Montserrat", sans-serif`;
+                    drawTrackedText(ctx, 'CHAIRPERSON', cx2, spBodyY - Math.round(18 * scale), 2 * scale);
+
+                    ctx.fillStyle = DARK;
+                    ctx.font = `800 ${Math.round(34 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const cLines = getWrappedLines(ctx, chName, colW, 2);
+                    const ch = drawWrappedLines(ctx, cLines, cx2, spBodyY + Math.round(4 * scale), Math.round(38 * scale));
+                    if (chDesig) {
+                        ctx.fillStyle = '#334155';
+                        ctx.font = `500 ${Math.round(22 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                        const cdLines = getWrappedLines(ctx, chDesig, colW, 3);
+                        drawWrappedLines(ctx, cdLines, cx2, spBodyY + ch + Math.round(12 * scale), Math.round(28 * scale));
+                    }
+                } else {
+                    let spTextX = textLeftX;
+                    let spMaxW = W - textLeftX - padX;
+                    if (speakerPhotoImg) {
+                        const avR = Math.round(52 * scale);
+                        drawCircularAvatar(textLeftX + avR, spBodyY + avR, avR, BLUE, '#FFFFFF', speakerPhotoImg, Math.max(3, Math.round(4.5 * scale)));
+                        spTextX = textLeftX + avR * 2 + Math.round(26 * scale);
+                        spMaxW = W - spTextX - padX;
+                    }
+
+                    ctx.fillStyle = DARK;
+                    ctx.font = `800 ${Math.round(40 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const sLines = getWrappedLines(ctx, spName, spMaxW, 2);
+                    const sh = drawWrappedLines(ctx, sLines, spTextX, spBodyY, Math.round(45 * scale));
+
+                    if (spDesig) {
+                        ctx.fillStyle = '#334155';
+                        ctx.font = `500 ${Math.round(25 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                        const dLines = getWrappedLines(ctx, spDesig, spMaxW, 3);
+                        drawWrappedLines(ctx, dLines, spTextX, spBodyY + sh + Math.round(10 * scale), Math.round(32 * scale));
+                    }
+                }
+                ctx.restore();
+
+                // TOPIC Pill + ECG Pulse Section
+                const tpPillY = Math.round(H * 0.67);
+                drawDcmPillPulseLine(pillX, tpPillY, Math.round(190 * scale), pillH, 'TOPIC', W, BLUE, RED, scale);
+
+                const tpBodyY = tpPillY + pillH + Math.round(28 * scale);
+                const tpMaxW = W - textLeftX - padX;
+                const topicRaw = fields.speakerTopic.value.trim() || 'Breaking the Resistance: Individualising Therapy in Difficult-to-Control Hypertension';
+                const colonIdx = topicRaw.indexOf(':');
+
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                if (colonIdx > 0 && colonIdx < topicRaw.length - 1) {
+                    const lead = topicRaw.slice(0, colonIdx + 1).trim();
+                    const rest = topicRaw.slice(colonIdx + 1).trim();
+
+                    ctx.fillStyle = DARK;
+                    ctx.font = `800 ${Math.round(35 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const lLines = getWrappedLines(ctx, lead, tpMaxW, 2);
+                    const lh = drawWrappedLines(ctx, lLines, textLeftX, tpBodyY, Math.round(40 * scale));
+
+                    ctx.fillStyle = '#334155';
+                    ctx.font = `500 ${Math.round(31 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                    const rLines = getWrappedLines(ctx, rest, tpMaxW, 3);
+                    drawWrappedLines(ctx, rLines, textLeftX, tpBodyY + lh + Math.round(8 * scale), Math.round(38 * scale));
+                } else {
+                    ctx.fillStyle = DARK;
+                    ctx.font = `700 ${Math.round(33 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                    const tLines = getWrappedLines(ctx, topicRaw, tpMaxW, 4);
+                    drawWrappedLines(ctx, tLines, textLeftX, tpBodyY, Math.round(40 * scale));
+                }
+                ctx.restore();
+
+                // Legal disclaimer footer at bottom
+                drawLegalFooterFull(W, H, '#475569', null, Math.round(W * 0.046), scale * 0.88);
+            }
+
             function renderInvitationCard(W = canvas.width, H = canvas.height, isExport = false) {
                 if (!isExport) {
                     syncCanvasPreviewSize();
@@ -2206,6 +2584,9 @@
                 } else if (templateKey === 'minimal_navy_arc') {
                     // Full-bleed responsive layout (no letterboxing)
                     drawMinimalNavyArcCard(W, H, mt);
+                } else if (templateKey === 'dcm_sky_pulse') {
+                    // Full-bleed responsive layout (no letterboxing)
+                    drawDcmSkyPulseCard(W, H, mt);
                 } else {
                     // Classic Crimson: white full-bleed background + centered crisp 1080 layout
                     ctx.fillStyle = '#FFFFFF';

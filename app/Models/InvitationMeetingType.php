@@ -34,6 +34,14 @@ class InvitationMeetingType extends Model
             'secondary' => '#E11D2E',
             'accent' => '#1E293B',
         ],
+        'dcm_sky_pulse' => [
+            'label' => 'DCM Sky Pulse',
+            'description' => 'Soft pastel blush-to-blue canvas with bold DCM hero, pill headers & ECG pulse',
+            'bg' => '#E8EFF7',
+            'primary' => '#0B4F9E',
+            'secondary' => '#C81E1E',
+            'accent' => '#1E293B',
+        ],
     ];
 
     public const DEFAULT_CARD_SIZE = 'square';

@@ -384,6 +384,7 @@
                                                         $tplBadgeClass = match ($tplKey) {
                                                             'midnight_wave' => 'bg-[#091158] text-white',
                                                             'minimal_navy_arc' => 'bg-slate-100 text-[#141B52] border border-[#141B52]/20',
+                                                            'dcm_sky_pulse' => 'bg-sky-50 text-[#0B4F9E] border border-[#0B4F9E]/25',
                                                             default => 'bg-rose-50 text-[#AD0912] border border-rose-200/70',
                                                         };
                                                     @endphp
@@ -516,12 +517,12 @@
 
                                 <div>
                                     <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Background Template *</label>
-                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                         @foreach ($backgroundTemplates as $tplKey => $tplMeta)
                                             <label class="relative cursor-pointer group">
                                                 <input type="radio" name="background_template" value="{{ $tplKey }}"
                                                     class="peer sr-only mt-template-radio">
-                                                <div class="rounded-xl border-2 border-slate-200 p-2 bg-white transition peer-checked:border-[#EC008C] peer-checked:ring-2 peer-checked:ring-[#EC008C]/20 group-hover:border-slate-300">
+                                                <div class="rounded-xl border-2 border-slate-200 p-2 bg-white transition peer-checked:border-[#EC008C] peer-checked:ring-2 peer-checked:ring-[#EC008C]/20 group-hover:border-slate-300 h-full">
                                                     @if ($tplKey === 'midnight_wave')
                                                         <div class="h-16 rounded-lg overflow-hidden relative mb-2"
                                                             style="background: linear-gradient(135deg, #070C3B 0%, #101A7A 55%, #060931 100%);">
@@ -539,6 +540,17 @@
                                                             <div class="absolute left-2 top-4 w-10 h-1.5 rounded bg-[#E11D2E]"></div>
                                                             <div class="absolute left-2 top-7 w-11 h-1 rounded bg-slate-700"></div>
                                                             <div class="absolute left-2 bottom-2.5 w-3.5 h-3.5 rounded-full bg-[#141B52]"></div>
+                                                        </div>
+                                                    @elseif ($tplKey === 'dcm_sky_pulse')
+                                                        <div class="h-16 rounded-lg overflow-hidden relative mb-2 border border-slate-200"
+                                                            style="background: linear-gradient(135deg, #F1E4EE 0%, #E7EEF6 55%, #DCE8F4 100%);">
+                                                            <div class="absolute left-2 top-2.5 w-10 h-4 rounded-sm bg-[#0B4F9E]"></div>
+                                                            <div class="absolute left-2 top-7.5 w-10 h-0.5 bg-[#C81E1E]"></div>
+                                                            <div class="absolute left-14 top-2.5 bottom-7 w-px bg-[#0B4F9E]/60"></div>
+                                                            <div class="absolute left-16 top-3 w-9 h-1.5 rounded bg-[#0B4F9E]/90"></div>
+                                                            <div class="absolute left-16 top-6 w-8 h-1 rounded bg-[#0B4F9E]/60"></div>
+                                                            <div class="absolute left-2 bottom-3 w-9 h-2.5 rounded-full border border-[#C81E1E] bg-white/40"></div>
+                                                            <div class="absolute left-11 right-1 bottom-4 h-px bg-[#C81E1E]"></div>
                                                         </div>
                                                     @else
                                                         <div class="h-16 rounded-lg overflow-hidden relative mb-2 bg-white border border-slate-200">
