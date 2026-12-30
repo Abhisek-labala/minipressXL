@@ -341,7 +341,7 @@
                                         <th class="px-5 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" onclick="sortMeetingTypesTable('heading')">
                                             <span class="inline-flex items-center gap-1">Card Heading <span class="mt-sort-ind text-slate-400" data-col="heading">&#8597;</span></span>
                                         </th>
-                                        <th class="px-5 py-3 text-left">Layout Options</th>
+                                        <th class="px-5 py-3 text-left">Template &amp; Options</th>
                                         <th class="px-5 py-3 text-left cursor-pointer hover:text-[#1D1B5A]" onclick="sortMeetingTypesTable('status')">
                                             <span class="inline-flex items-center gap-1">Status <span class="mt-sort-ind text-slate-400" data-col="status">&#8597;</span></span>
                                         </th>
@@ -379,19 +379,23 @@
                                             </td>
                                             <td class="px-5 py-3.5">
                                                 <div class="flex flex-wrap gap-1.5">
+                                                    @php
+                                                        $tplKey = $mt->background_template ?: 'classic_crimson';
+                                                        $tplBadgeClass = match ($tplKey) {
+                                                            'midnight_wave' => 'bg-[#091158] text-white',
+                                                            'minimal_navy_arc' => 'bg-slate-100 text-[#141B52] border border-[#141B52]/20',
+                                                            default => 'bg-rose-50 text-[#AD0912] border border-rose-200/70',
+                                                        };
+                                                    @endphp
+                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold {{ $tplBadgeClass }}">
+                                                        {{ $mt->template_label }}
+                                                    </span>
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/80">
+                                                        {{ $mt->card_size_label }}
+                                                    </span>
                                                     @if ($mt->requires_chairperson)
                                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-pink-50 text-[#EC008C]">
                                                             Chairperson
-                                                        </span>
-                                                    @endif
-                                                    @if ($mt->show_round_table)
-                                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-[#1D1B5A]">
-                                                            Round Table
-                                                        </span>
-                                                    @endif
-                                                    @if (! $mt->requires_chairperson && ! $mt->show_round_table)
-                                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
-                                                            Speaker Focus
                                                         </span>
                                                     @endif
                                                 </div>
@@ -411,7 +415,10 @@
                                                             'hero_title' => $mt->hero_title,
                                                             'sort_order' => $mt->sort_order,
                                                             'requires_chairperson' => (bool) $mt->requires_chairperson,
-                                                            'show_round_table' => (bool) $mt->show_round_table,
+                                                            'background_template' => $mt->background_template ?: 'classic_crimson',
+                                                            'card_size' => $mt->card_size ?: 'square',
+                                                            'card_width' => (int) ($mt->card_width ?: 1080),
+                                                            'card_height' => (int) ($mt->card_height ?: 1080),
                                                             'is_active' => (bool) $mt->is_active,
                                                             'update_url' => route('invitation.admin.meeting-types.update', $mt),
                                                         ]))"
@@ -457,9 +464,10 @@
 
                     {{-- Add / Edit Meeting Type Modal --}}
                     <div id="meeting-type-modal"
-                        class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+                        class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
                         onclick="if (event.target === this) closeMeetingTypeModal()">
-                        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+                        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl my-auto overflow-y-auto"
+                            style="max-height: 90vh;">
                             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                                 <div>
                                     <h3 id="mt-modal-title" class="text-base font-extrabold text-[#1D1B5A]">Add Meeting Type</h3>
@@ -506,16 +514,83 @@
                                         class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
                                 </div>
 
-                                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2.5">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Background Template *</label>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                        @foreach ($backgroundTemplates as $tplKey => $tplMeta)
+                                            <label class="relative cursor-pointer group">
+                                                <input type="radio" name="background_template" value="{{ $tplKey }}"
+                                                    class="peer sr-only mt-template-radio">
+                                                <div class="rounded-xl border-2 border-slate-200 p-2 bg-white transition peer-checked:border-[#EC008C] peer-checked:ring-2 peer-checked:ring-[#EC008C]/20 group-hover:border-slate-300">
+                                                    @if ($tplKey === 'midnight_wave')
+                                                        <div class="h-16 rounded-lg overflow-hidden relative mb-2"
+                                                            style="background: linear-gradient(135deg, #070C3B 0%, #101A7A 55%, #060931 100%);">
+                                                            <div class="absolute inset-x-0 bottom-0 h-8 opacity-85"
+                                                                style="background: radial-gradient(ellipse at 30% 100%, #EC008C 0%, rgba(168,85,247,0.6) 45%, transparent 72%);"></div>
+                                                            <div class="absolute right-2 top-2 bottom-4 w-px bg-[#EC008C]/80"></div>
+                                                            <div class="absolute left-2 top-3 w-10 h-1.5 rounded bg-white/90"></div>
+                                                            <div class="absolute left-2 top-6 w-12 h-1 rounded bg-white/60"></div>
+                                                            <div class="absolute right-3.5 top-3 w-3 h-2 rounded-sm bg-white/90"></div>
+                                                        </div>
+                                                    @elseif ($tplKey === 'minimal_navy_arc')
+                                                        <div class="h-16 rounded-lg overflow-hidden relative mb-2 bg-white border border-slate-200">
+                                                            <div class="absolute -right-6 top-1 w-14 h-14 rounded-full bg-[#141B52]"></div>
+                                                            <div class="absolute right-7 top-3 w-2 h-2 rounded-full bg-[#E11D2E]"></div>
+                                                            <div class="absolute left-2 top-4 w-10 h-1.5 rounded bg-[#E11D2E]"></div>
+                                                            <div class="absolute left-2 top-7 w-11 h-1 rounded bg-slate-700"></div>
+                                                            <div class="absolute left-2 bottom-2.5 w-3.5 h-3.5 rounded-full bg-[#141B52]"></div>
+                                                        </div>
+                                                    @else
+                                                        <div class="h-16 rounded-lg overflow-hidden relative mb-2 bg-white border border-slate-200">
+                                                            <div class="absolute inset-x-0 top-5 h-3.5 bg-[#AD0912]"></div>
+                                                            <div class="absolute left-2 top-2 w-8 h-1.5 rounded bg-[#AD0912]/85"></div>
+                                                            <div class="absolute right-2 top-2 w-5 h-1 rounded bg-[#0A125C]"></div>
+                                                            <div class="absolute left-2 bottom-4 w-12 h-1.5 rounded bg-slate-800"></div>
+                                                            <div class="absolute inset-x-0 bottom-1.5 h-0.5 bg-[#AD0912]"></div>
+                                                        </div>
+                                                    @endif
+                                                    <p class="text-[11px] font-extrabold text-slate-800 leading-tight">{{ $tplMeta['label'] }}</p>
+                                                    <p class="text-[10px] text-slate-500 leading-snug mt-0.5 line-clamp-2">{{ $tplMeta['description'] }}</p>
+                                                </div>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div class="sm:col-span-3">
+                                        <label for="mt-field-size" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Card Size / Paper Format *</label>
+                                        <select id="mt-field-size" name="card_size"
+                                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                                            @foreach ($cardSizes as $sizeKey => $sizeMeta)
+                                                <option value="{{ $sizeKey }}">
+                                                    {{ $sizeMeta['label'] }} — {{ $sizeMeta['hint'] }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="mt-field-width" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Width (px)</label>
+                                        <input type="number" id="mt-field-width" name="card_width" min="400" max="5000" value="1080"
+                                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-800 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                                    </div>
+                                    <div>
+                                        <label for="mt-field-height" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Height (px)</label>
+                                        <input type="number" id="mt-field-height" name="card_height" min="400" max="5000" value="1080"
+                                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-800 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none">
+                                    </div>
+                                    <div class="flex items-end">
+                                        <p id="mt-size-hint" class="text-[11px] font-medium text-slate-500 pb-2 leading-snug">
+                                            1080 × 1080 px (Square)
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
                                     <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
                                         <input type="checkbox" id="mt-field-chairperson" name="requires_chairperson" value="1"
                                             class="rounded border-slate-300 text-[#EC008C] focus:ring-[#EC008C]">
                                         Include Chairperson Name &amp; Designation fields
-                                    </label>
-                                    <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
-                                        <input type="checkbox" id="mt-field-roundtable" name="show_round_table" value="1"
-                                            class="rounded border-slate-300 text-[#EC008C] focus:ring-[#EC008C]">
-                                        Show Round Table illustration on card
                                     </label>
                                 </div>
 
@@ -702,6 +777,41 @@
         @if ($activeTab === 'meeting_types')
             const mtStoreUrl = @json(route('invitation.admin.meeting-types.store'));
             const mtDefaultOrder = {{ (int) ($meetingTypes->max('sort_order') ?? 0) + 1 }};
+            const mtCardSizes = @json($cardSizes);
+
+            function syncCardSizeInputs(sizeKey, customW = null, customH = null) {
+                const sizeSelect = document.getElementById('mt-field-size');
+                const widthInput = document.getElementById('mt-field-width');
+                const heightInput = document.getElementById('mt-field-height');
+                const hintEl = document.getElementById('mt-size-hint');
+                if (!sizeSelect || !widthInput || !heightInput) return;
+
+                const key = mtCardSizes[sizeKey] ? sizeKey : 'square';
+                sizeSelect.value = key;
+                const meta = mtCardSizes[key];
+
+                if (key === 'custom') {
+                    widthInput.readOnly = false;
+                    heightInput.readOnly = false;
+                    widthInput.classList.remove('bg-slate-100', 'text-slate-500');
+                    heightInput.classList.remove('bg-slate-100', 'text-slate-500');
+                    if (customW) widthInput.value = customW;
+                    if (customH) heightInput.value = customH;
+                    if (hintEl) hintEl.textContent = 'Custom px (400–5000)';
+                } else {
+                    widthInput.value = meta.width;
+                    heightInput.value = meta.height;
+                    widthInput.readOnly = true;
+                    heightInput.readOnly = true;
+                    widthInput.classList.add('bg-slate-100', 'text-slate-500');
+                    heightInput.classList.add('bg-slate-100', 'text-slate-500');
+                    if (hintEl) hintEl.textContent = meta.hint;
+                }
+            }
+
+            document.getElementById('mt-field-size')?.addEventListener('change', (e) => {
+                syncCardSizeInputs(e.target.value);
+            });
 
             function openAddMeetingTypeModal() {
                 const modal = document.getElementById('meeting-type-modal');
@@ -717,11 +827,29 @@
                 document.getElementById('mt-field-order').value = mtDefaultOrder;
                 document.getElementById('mt-field-heading').value = '';
                 document.getElementById('mt-field-chairperson').checked = false;
-                document.getElementById('mt-field-roundtable').checked = true;
+                selectTemplateRadio('classic_crimson');
+                syncCardSizeInputs('square');
                 document.getElementById('mt-field-status').value = '1';
 
                 modal.classList.remove('hidden');
                 setTimeout(() => document.getElementById('mt-field-name').focus(), 40);
+            }
+
+            function selectTemplateRadio(templateKey) {
+                const target = templateKey || 'classic_crimson';
+                const radios = document.querySelectorAll('.mt-template-radio');
+                let matched = false;
+                radios.forEach((r) => {
+                    if (r.value === target) {
+                        r.checked = true;
+                        matched = true;
+                    } else {
+                        r.checked = false;
+                    }
+                });
+                if (!matched && radios.length > 0) {
+                    radios[0].checked = true;
+                }
             }
 
             function openEditMeetingTypeModal(item) {
@@ -738,7 +866,8 @@
                 document.getElementById('mt-field-order').value = item.sort_order ?? 1;
                 document.getElementById('mt-field-heading').value = item.hero_title || '';
                 document.getElementById('mt-field-chairperson').checked = Boolean(item.requires_chairperson);
-                document.getElementById('mt-field-roundtable').checked = Boolean(item.show_round_table);
+                selectTemplateRadio(item.background_template || 'classic_crimson');
+                syncCardSizeInputs(item.card_size || 'square', item.card_width || 1080, item.card_height || 1080);
                 document.getElementById('mt-field-status').value = item.is_active ? '1' : '0';
 
                 modal.classList.remove('hidden');

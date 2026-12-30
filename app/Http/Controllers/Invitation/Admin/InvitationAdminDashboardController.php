@@ -78,6 +78,8 @@ class InvitationAdminDashboardController extends Controller
             'employees' => $employees,
             'allEmployees' => $allEmployees,
             'meetingTypes' => $meetingTypes,
+            'backgroundTemplates' => InvitationMeetingType::TEMPLATES,
+            'cardSizes' => InvitationMeetingType::CARD_SIZES,
             'logs' => $logs,
             'galleryInvitations' => $galleryInvitations,
             'recentInvitations' => $recentInvitations,

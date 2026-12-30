@@ -6,7 +6,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
     <style>
         body {
@@ -361,10 +361,16 @@
 
                         {{-- Right Canvas Preview --}}
                         <div
-                            class="lg:col-span-7 lg:sticky lg:top-24 studio-grid rounded-3xl border border-slate-200/90 p-5 sm:p-8 flex flex-col items-center justify-center shadow-inner">
+                            class="lg:col-span-7 lg:sticky lg:top-24 studio-grid rounded-3xl border border-slate-200/90 p-5 sm:p-8 flex flex-col items-center justify-center gap-3 shadow-inner">
+                            <div id="inv-card-meta-badge"
+                                class="inline-flex items-center gap-2 rounded-full bg-white/95 border border-slate-200 shadow-xs px-3.5 py-1 text-[11px] font-bold text-[#1D1B5A]">
+                                <span>Classic Crimson</span>
+                                <span class="text-slate-300">•</span>
+                                <span class="text-slate-600 font-mono">1080 × 1080 px</span>
+                            </div>
 
-                            <div
-                                class="w-full max-w-[490px] bg-white rounded-2xl shadow-2xl shadow-[#1D1B5A]/15 overflow-hidden border border-slate-200">
+                            <div id="inv-canvas-frame"
+                                class="w-full max-w-[490px] bg-white rounded-2xl shadow-2xl shadow-[#1D1B5A]/15 overflow-hidden border border-slate-200 transition-all duration-200">
                                 <canvas id="invitation-canvas" width="1080" height="1080" class="w-full h-auto block"></canvas>
                             </div>
                         </div>
@@ -554,17 +560,54 @@
             const evonileLogoImg = new Image();
             evonileLogoImg.src = @json(asset('images/evonil_logo.png'));
             let evonileLogoLoaded = false;
+            let evonileWhiteCanvas = null;
             evonileLogoImg.onload = () => {
                 evonileLogoLoaded = true;
+                try {
+                    const oc = document.createElement('canvas');
+                    oc.width = evonileLogoImg.width;
+                    oc.height = evonileLogoImg.height;
+                    const octx = oc.getContext('2d');
+                    octx.drawImage(evonileLogoImg, 0, 0);
+                    const imgData = octx.getImageData(0, 0, oc.width, oc.height);
+                    const d = imgData.data;
+                    for (let i = 0; i < d.length; i += 4) {
+                        const a = d[i + 3];
+                        if (a < 20) continue;
+                        const r = d[i], g = d[i + 1], b = d[i + 2];
+                        // Preserve bright red/pink/magenta dots; turn dark navy/black text crisp white
+                        const isWarmAccent = r > 150 && r > g + 40;
+                        if (!isWarmAccent && r < 140 && g < 140 && b < 170) {
+                            d[i] = 255;
+                            d[i + 1] = 255;
+                            d[i + 2] = 255;
+                        }
+                    }
+                    octx.putImageData(imgData, 0, 0);
+                    evonileWhiteCanvas = oc;
+                } catch (e) {
+                    evonileWhiteCanvas = null;
+                }
                 renderInvitationCard();
             };
 
-            const roundTableImg = new Image();
-            roundTableImg.src = @json(asset('images/rtm-round-table.png'));
-            let roundTableLoaded = false;
-            roundTableImg.onload = () => {
-                roundTableLoaded = true;
-                renderInvitationCard();
+            const cpdLogoWhiteCanvasRef = { el: null };
+            const origCpdOnload = cpdLogoImg.onload;
+            cpdLogoImg.onload = () => {
+                try {
+                    const oc = document.createElement('canvas');
+                    oc.width = cpdLogoImg.width;
+                    oc.height = cpdLogoImg.height;
+                    const octx = oc.getContext('2d');
+                    octx.drawImage(cpdLogoImg, 0, 0);
+                    octx.globalCompositeOperation = 'source-in';
+                    octx.fillStyle = '#FFFFFF';
+                    octx.fillRect(0, 0, oc.width, oc.height);
+                    cpdLogoWhiteCanvasRef.el = oc;
+                } catch (e) {
+                    cpdLogoWhiteCanvasRef.el = null;
+                }
+                if (origCpdOnload) origCpdOnload();
             };
             const meetingTypesCatalog = @json($meetingTypes);
             const meetingTypeSelect = document.getElementById('inv_meeting_type');
@@ -600,8 +643,61 @@
                     short_code: 'RTM',
                     hero_title: 'ROUND TABLE MEETING',
                     requires_chairperson: false,
-                    show_round_table: true,
+                    background_template: 'classic_crimson',
+                    card_size: 'square',
+                    card_width: 1080,
+                    card_height: 1080,
                 };
+            }
+
+            function getCardDimensions() {
+                const mt = getSelectedMeetingType();
+                const w = Math.max(400, Math.min(5000, parseInt(mt.card_width, 10) || 1080));
+                const h = Math.max(400, Math.min(5000, parseInt(mt.card_height, 10) || 1080));
+                return { width: w, height: h };
+            }
+
+            function syncCanvasPreviewSize() {
+                const { width, height } = getCardDimensions();
+                const mt = getSelectedMeetingType();
+                if (canvas.width !== width || canvas.height !== height) {
+                    canvas.width = width;
+                    canvas.height = height;
+                }
+
+                const frame = document.getElementById('inv-canvas-frame');
+                if (frame) {
+                    const ratio = width / height;
+                    frame.classList.remove('max-w-[420px]', 'max-w-[490px]', 'max-w-[660px]');
+                    if (ratio > 1.15) {
+                        frame.classList.add('max-w-[660px]');
+                    } else if (ratio < 0.85) {
+                        frame.classList.add('max-w-[420px]');
+                    } else {
+                        frame.classList.add('max-w-[490px]');
+                    }
+                }
+
+                const badge = document.getElementById('inv-card-meta-badge');
+                if (badge) {
+                    const tplLabels = {
+                        classic_crimson: 'Classic Crimson',
+                        midnight_wave: 'Midnight Wave',
+                        minimal_navy_arc: 'Minimal Navy Arc',
+                    };
+                    const tplLabel = tplLabels[mt.background_template] || 'Classic Crimson';
+                    const sizeLabels = {
+                        square: 'Square',
+                        portrait_4_5: 'Portrait 4:5',
+                        a4_portrait: 'A4 Portrait',
+                        a4_landscape: 'A4 Landscape',
+                        a3_portrait: 'A3 Portrait',
+                        a3_landscape: 'A3 Landscape',
+                        custom: 'Custom',
+                    };
+                    const sizeLabel = sizeLabels[mt.card_size] || 'Custom';
+                    badge.innerHTML = `<span>${tplLabel}</span><span class="text-slate-300">•</span><span class="text-[#EC008C]">${sizeLabel}</span><span class="text-slate-300">•</span><span class="text-slate-600 font-mono">${width} × ${height} px</span>`;
+                }
             }
 
             function syncMeetingTypeUI(syncEventTitle = true) {
@@ -619,6 +715,7 @@
                         ? `e.g. ${mt.short_code} | ${mt.name}`
                         : `e.g. ${mt.name}`;
                 }
+                syncCanvasPreviewSize();
             }
 
             function clearSpeakerPhoto() {
@@ -1303,12 +1400,101 @@
                 return endY;
             }
 
-            function renderInvitationCard(W = canvas.width, H = canvas.height, isExport = false) {
+            const LEGAL_FOOTER_LINES = [
+                'Marketed By: Evonile Pharma Limited, Godown 14, Port-5, Building E-3, Ground Floor, House No. 693, Bhumi World Industrial Park,',
+                'Mumbai-Nashik Highway (NH3), Pimplas, Bhiwandi, Thane Zone-2, Maharashtra - 421302, India. Note: For further information & complete',
+                'prescribing information, please visit: https://evonilepharma.com',
+                'For the use only of a registered medical practitioner, or a hospital, or a laboratory. | India BSS dated 13 October 2026 | Image for representation only.',
+            ];
+
+            function parseDateParts(rawDate) {
+                const text = String(rawDate || '').trim();
+                if (!text) return { day: '26', monthYear: ['NOVEMBER', '2026'] };
+                const m = text.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+                if (m) {
+                    return { day: m[1].padStart(2, '0'), monthYear: [m[2].toUpperCase(), m[3]] };
+                }
+                const parts = text.split(/\s+/);
+                if (parts.length >= 2 && /^\d{1,2}$/.test(parts[0])) {
+                    return {
+                        day: parts[0].padStart(2, '0'),
+                        monthYear: parts.slice(1).map(p => p.toUpperCase()).slice(0, 2),
+                    };
+                }
+                return { day: '', monthYear: [text.toUpperCase()] };
+            }
+
+            function drawCircularAvatar(cx, cy, r, ringColor, bgColor, photoImg, strokeWidth = 5) {
+                ctx.save();
+                // Outer filled circle
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fillStyle = bgColor;
+                ctx.fill();
+
+                if (photoImg) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r - strokeWidth, 0, Math.PI * 2);
+                    ctx.clip();
+                    const scale = Math.max(((r - strokeWidth) * 2) / photoImg.width, ((r - strokeWidth) * 2) / photoImg.height);
+                    const dw = photoImg.width * scale;
+                    const dh = photoImg.height * scale;
+                    ctx.drawImage(photoImg, cx - dw / 2, cy - dh / 2, dw, dh);
+                } else {
+                    // Clean user silhouette icon inside circle
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.strokeStyle = ringColor;
+                    ctx.lineWidth = Math.max(4, Math.round(r * 0.13));
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy - r * 0.16, r * 0.30, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy + r * 0.88, r * 0.68, Math.PI * 1.18, Math.PI * 1.82);
+                    ctx.stroke();
+                }
+
+                // Crisp ring outline
+                ctx.restore();
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r - strokeWidth / 2, 0, Math.PI * 2);
+                ctx.strokeStyle = ringColor;
+                ctx.lineWidth = strokeWidth;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawLegalFooter(W, H, textColor, dividerColor = null) {
+                const startX = 64;
+                const baseY = H - 82;
+                ctx.save();
+                if (dividerColor) {
+                    ctx.strokeStyle = dividerColor;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(startX, baseY - 16);
+                    ctx.lineTo(W - startX, baseY - 16);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = textColor;
+                ctx.font = '500 11.5px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                LEGAL_FOOTER_LINES.forEach((line, idx) => {
+                    const y = baseY + idx * (idx === 2 ? 17 : 15);
+                    ctx.fillText(line, startX, y, W - startX * 2);
+                });
+                ctx.restore();
+            }
+
+            function drawClassicCrimsonCard(W, H, mt) {
                 const CRIMSON = '#AD0912';
                 const leftX = 70;
-                const mt = getSelectedMeetingType();
                 const hasChairperson = Boolean(mt.requires_chairperson);
-                const showRoundTable = Boolean(mt.show_round_table);
 
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, W, H);
@@ -1335,15 +1521,15 @@
                 if (hasChairperson) {
                     const colW = 435;
                     const rightColX = 568;
-                    const speakerEndY = drawSpeakerBlock(leftX, 488, colW, true, false);
+                    const speakerEndY = drawSpeakerBlock(leftX, 496, colW, true, false);
 
                     ctx.save();
                     ctx.textAlign = 'left';
                     ctx.textBaseline = 'top';
-                    drawChairpersonIcon(rightColX, 488, 34);
+                    drawChairpersonIcon(rightColX, 496, 34);
                     ctx.fillStyle = CRIMSON;
                     ctx.font = '700 23px "Montserrat", "Plus Jakarta Sans", sans-serif';
-                    drawTrackedText(ctx, 'CHAIRPERSON', rightColX + 48, 495, 3.4);
+                    drawTrackedText(ctx, 'CHAIRPERSON', rightColX + 48, 503, 3.4);
 
                     const chairName = (fields.chairpersonName ? fields.chairpersonName.value.trim() : '') || 'Chairperson Name';
                     const chairDesig = fields.chairpersonDesignation ? fields.chairpersonDesignation.value.trim() : '';
@@ -1357,9 +1543,9 @@
                     }
                     ctx.fillStyle = '#1C1917';
                     ctx.font = `800 ${chairSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
-                    const chairNameUsedH = drawWrappedLines(ctx, chairLines, rightColX, 542, Math.round(chairSize * 1.12));
+                    const chairNameUsedH = drawWrappedLines(ctx, chairLines, rightColX, 550, Math.round(chairSize * 1.12));
 
-                    let chairEndY = 542 + chairNameUsedH;
+                    let chairEndY = 550 + chairNameUsedH;
                     if (chairDesig) {
                         ctx.fillStyle = '#292524';
                         ctx.font = '500 25px "Plus Jakarta Sans", "Montserrat", sans-serif';
@@ -1368,97 +1554,670 @@
                         chairEndY += 8 + cDesigH;
                     }
 
-                    const rowMaxEnd = Math.max(speakerEndY, chairEndY, 680);
+                    const rowMaxEnd = Math.max(speakerEndY, chairEndY, 690);
                     ctx.strokeStyle = '#E2E8F0';
                     ctx.lineWidth = 2;
                     ctx.beginPath();
-                    ctx.moveTo(540, 492);
-                    ctx.lineTo(540, Math.min(rowMaxEnd, 710));
+                    ctx.moveTo(540, 500);
+                    ctx.lineTo(540, Math.min(rowMaxEnd, 720));
                     ctx.stroke();
 
-                    const dividerY = Math.min(Math.max(rowMaxEnd + 24, 704), 735);
+                    const dividerY = Math.min(Math.max(rowMaxEnd + 28, 712), 748);
                     ctx.beginPath();
                     ctx.moveTo(leftX, dividerY);
                     ctx.lineTo(W - 70, dividerY);
                     ctx.stroke();
                     ctx.restore();
 
-                    if (showRoundTable && roundTableLoaded && roundTableImg.width > 0) {
-                        const tableW = 300;
-                        const tableH = Math.round(tableW * (roundTableImg.height / roundTableImg.width));
-                        ctx.save();
-                        ctx.globalCompositeOperation = 'multiply';
-                        ctx.drawImage(roundTableImg, W - tableW - 55, dividerY + 18, tableW, tableH);
-                        ctx.restore();
-                        drawTopicSection(leftX, dividerY + 28, 600, 988);
-                    } else {
-                        drawTopicSection(leftX, dividerY + 28, W - 140, 988);
-                    }
-                } else if (showRoundTable) {
-                    if (roundTableLoaded && roundTableImg.width > 0) {
-                        const tableW = 508;
-                        const tableH = Math.round(tableW * (roundTableImg.height / roundTableImg.width));
-                        const tableX = W - tableW - 50;
-                        const tableY = 486;
-                        ctx.save();
-                        ctx.globalCompositeOperation = 'multiply';
-                        ctx.drawImage(roundTableImg, tableX, tableY, tableW, tableH);
-                        ctx.restore();
-                    }
+                    drawTopicSection(leftX, dividerY + 30, W - 140, 988);
+                } else if (speakerPhotoImg) {
+                    const photoR = 148;
+                    const photoCx = W - 245;
+                    const photoCy = 720;
 
-                    const desigEndY = drawSpeakerBlock(leftX, 492, 445, true, false);
-                    let topicStartY = Math.max(desigEndY + 46, 720);
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(photoCx, photoCy, photoR + 12, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(173, 9, 18, 0.22)';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(photoCx, photoCy, photoR + 4, 0, Math.PI * 2);
+                    ctx.strokeStyle = CRIMSON;
+                    ctx.lineWidth = 5;
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(photoCx, photoCy, photoR, 0, Math.PI * 2);
+                    ctx.clip();
+                    const scale = Math.max((photoR * 2) / speakerPhotoImg.width, (photoR * 2) / speakerPhotoImg.height);
+                    const dw = speakerPhotoImg.width * scale;
+                    const dh = speakerPhotoImg.height * scale;
+                    ctx.drawImage(speakerPhotoImg, photoCx - dw / 2, photoCy - dh / 2, dw, dh);
+                    ctx.restore();
+
+                    const desigEndY = drawSpeakerBlock(leftX, 496, 535, false, true);
+                    let topicStartY = Math.max(desigEndY + 46, 725);
                     topicStartY = Math.min(topicStartY, 765);
-                    drawTopicSection(leftX, topicStartY, 468, 985);
+                    drawTopicSection(leftX, topicStartY, 535, 985);
                 } else {
-                    if (speakerPhotoImg) {
-                        const photoR = 148;
-                        const photoCx = W - 245;
-                        const photoCy = 720;
+                    const desigEndY = drawSpeakerBlock(leftX, 504, W - 140, false, false);
+                    const divY = Math.min(Math.max(desigEndY + 36, 700), 742);
+                    ctx.save();
+                    ctx.strokeStyle = '#E2E8F0';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(leftX, divY);
+                    ctx.lineTo(W - 70, divY);
+                    ctx.stroke();
+                    ctx.restore();
 
-                        ctx.save();
-                        ctx.beginPath();
-                        ctx.arc(photoCx, photoCy, photoR + 12, 0, Math.PI * 2);
-                        ctx.strokeStyle = 'rgba(173, 9, 18, 0.22)';
-                        ctx.lineWidth = 4;
-                        ctx.stroke();
-
-                        ctx.beginPath();
-                        ctx.arc(photoCx, photoCy, photoR + 4, 0, Math.PI * 2);
-                        ctx.strokeStyle = CRIMSON;
-                        ctx.lineWidth = 5;
-                        ctx.stroke();
-
-                        ctx.beginPath();
-                        ctx.arc(photoCx, photoCy, photoR, 0, Math.PI * 2);
-                        ctx.clip();
-                        const scale = Math.max((photoR * 2) / speakerPhotoImg.width, (photoR * 2) / speakerPhotoImg.height);
-                        const dw = speakerPhotoImg.width * scale;
-                        const dh = speakerPhotoImg.height * scale;
-                        ctx.drawImage(speakerPhotoImg, photoCx - dw / 2, photoCy - dh / 2, dw, dh);
-                        ctx.restore();
-
-                        const desigEndY = drawSpeakerBlock(leftX, 496, 535, false, true);
-                        let topicStartY = Math.max(desigEndY + 46, 725);
-                        topicStartY = Math.min(topicStartY, 765);
-                        drawTopicSection(leftX, topicStartY, 535, 985);
-                    } else {
-                        const desigEndY = drawSpeakerBlock(leftX, 500, W - 140, false, false);
-                        const divY = Math.min(Math.max(desigEndY + 34, 695), 735);
-                        ctx.save();
-                        ctx.strokeStyle = '#E2E8F0';
-                        ctx.lineWidth = 2;
-                        ctx.beginPath();
-                        ctx.moveTo(leftX, divY);
-                        ctx.lineTo(W - 70, divY);
-                        ctx.stroke();
-                        ctx.restore();
-
-                        drawTopicSection(leftX, divY + 34, W - 140, 985);
-                    }
+                    drawTopicSection(leftX, divY + 36, W - 140, 985);
                 }
 
                 drawBottomPulseLine(W);
+            }
+
+            function drawMidnightWaveBackground(W, H) {
+                // High-contrast royal-blue base matching PDF #1 exactly
+                const bgGrad = ctx.createLinearGradient(0, 0, W * 0.85, H);
+                bgGrad.addColorStop(0, '#070E63');
+                bgGrad.addColorStop(0.26, '#0E1C96');
+                bgGrad.addColorStop(0.54, '#1328C4');
+                bgGrad.addColorStop(0.78, '#0A147D');
+                bgGrad.addColorStop(1, '#050952');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.save();
+                // Upper violet-blue aura behind the vertical wave
+                const glowTop = ctx.createRadialGradient(W * 0.50, H * 0.14, W * 0.02, W * 0.50, H * 0.14, W * 0.56);
+                glowTop.addColorStop(0, 'rgba(139, 92, 246, 0.42)');
+                glowTop.addColorStop(0.5, 'rgba(59, 130, 246, 0.18)');
+                glowTop.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = glowTop;
+                ctx.fillRect(0, 0, W, H);
+
+                // Central neon-magenta glow where the waves intersect
+                const glowMid = ctx.createRadialGradient(W * 0.56, H * 0.50, W * 0.02, W * 0.56, H * 0.50, W * 0.50);
+                glowMid.addColorStop(0, 'rgba(236, 0, 140, 0.52)');
+                glowMid.addColorStop(0.45, 'rgba(168, 85, 247, 0.20)');
+                glowMid.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = glowMid;
+                ctx.fillRect(0, 0, W, H);
+
+                // Vibrant electric-blue left lower pocket (gives that rich PDF contrast)
+                const glowLeft = ctx.createRadialGradient(W * 0.06, H * 0.68, W * 0.02, W * 0.06, H * 0.68, W * 0.50);
+                glowLeft.addColorStop(0, 'rgba(37, 99, 235, 0.52)');
+                glowLeft.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = glowLeft;
+                ctx.fillRect(0, 0, W, H);
+
+                const drawRibbon = (buildPath, fillStyle) => {
+                    ctx.beginPath();
+                    buildPath();
+                    ctx.closePath();
+                    ctx.fillStyle = fillStyle;
+                    ctx.fill();
+                };
+
+                // Upper-center silky purple-to-magenta curve
+                const rTop1 = ctx.createLinearGradient(W * 0.14, -H * 0.04, W * 0.78, H * 0.56);
+                rTop1.addColorStop(0, 'rgba(196, 181, 253, 0.68)');
+                rTop1.addColorStop(0.32, 'rgba(139, 92, 246, 0.50)');
+                rTop1.addColorStop(0.66, 'rgba(236, 0, 140, 0.80)');
+                rTop1.addColorStop(1, 'rgba(30, 64, 175, 0.08)');
+                drawRibbon(() => {
+                    ctx.moveTo(W * 0.18, -20);
+                    ctx.bezierCurveTo(W * 0.64, H * 0.05, W * 0.80, H * 0.30, W * 0.56, H * 0.58);
+                    ctx.bezierCurveTo(W * 0.66, H * 0.28, W * 0.50, H * 0.05, W * 0.02, -20);
+                }, rTop1);
+
+                // Inner intense magenta crest on upper curve
+                const rTop2 = ctx.createLinearGradient(W * 0.38, 0, W * 0.68, H * 0.54);
+                rTop2.addColorStop(0, 'rgba(244, 114, 182, 0.0)');
+                rTop2.addColorStop(0.38, 'rgba(236, 0, 140, 0.88)');
+                rTop2.addColorStop(0.75, 'rgba(192, 132, 252, 0.45)');
+                rTop2.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+                drawRibbon(() => {
+                    ctx.moveTo(W * 0.40, -10);
+                    ctx.bezierCurveTo(W * 0.66, H * 0.09, W * 0.74, H * 0.30, W * 0.60, H * 0.54);
+                    ctx.bezierCurveTo(W * 0.68, H * 0.32, W * 0.60, H * 0.13, W * 0.32, -10);
+                }, rTop2);
+
+                // Lower sweeping soft lavender/blue wave
+                const rLow1 = ctx.createLinearGradient(-20, H * 0.68, W + 20, H * 0.58);
+                rLow1.addColorStop(0, 'rgba(147, 197, 253, 0.12)');
+                rLow1.addColorStop(0.30, 'rgba(196, 181, 253, 0.62)');
+                rLow1.addColorStop(0.62, 'rgba(96, 165, 250, 0.40)');
+                rLow1.addColorStop(1, 'rgba(56, 189, 248, 0.24)');
+                drawRibbon(() => {
+                    ctx.moveTo(-40, H * 0.72);
+                    ctx.bezierCurveTo(W * 0.26, H * 0.50, W * 0.68, H * 0.47, W + 40, H * 0.64);
+                    ctx.lineTo(W + 40, H * 0.75);
+                    ctx.bezierCurveTo(W * 0.64, H * 0.56, W * 0.28, H * 0.58, -40, H * 0.80);
+                }, rLow1);
+
+                // Bold glowing neon-magenta ribbon arching from bottom-left to mid-right
+                const rLow2 = ctx.createLinearGradient(0, H * 0.76, W + 20, H * 0.44);
+                rLow2.addColorStop(0, 'rgba(236, 0, 140, 0.0)');
+                rLow2.addColorStop(0.22, 'rgba(236, 0, 140, 0.76)');
+                rLow2.addColorStop(0.55, 'rgba(255, 0, 144, 0.94)');
+                rLow2.addColorStop(0.84, 'rgba(192, 132, 252, 0.56)');
+                rLow2.addColorStop(1, 'rgba(59, 130, 246, 0.06)');
+                drawRibbon(() => {
+                    ctx.moveTo(-20, H * 0.78);
+                    ctx.bezierCurveTo(W * 0.30, H * 0.52, W * 0.64, H * 0.45, W + 40, H * 0.44);
+                    ctx.lineTo(W + 40, H * 0.51);
+                    ctx.bezierCurveTo(W * 0.64, H * 0.50, W * 0.35, H * 0.58, W * 0.06, H * 0.80);
+                }, rLow2);
+
+                // Deep blue veil at bottom for crisp Speaker/Chairperson & footer contrast
+                const bottomFade = ctx.createLinearGradient(0, H * 0.72, 0, H);
+                bottomFade.addColorStop(0, 'rgba(5, 9, 82, 0.0)');
+                bottomFade.addColorStop(0.45, 'rgba(6, 11, 88, 0.64)');
+                bottomFade.addColorStop(1, 'rgba(4, 7, 56, 0.90)');
+                ctx.fillStyle = bottomFade;
+                ctx.fillRect(0, H * 0.70, W, H * 0.30);
+
+                ctx.restore();
+            }
+
+            function drawCpdBadgeOnDark(x, y, scale = 1) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(scale, scale);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '900 32px "Montserrat", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillText('CPD', 0, 0);
+
+                ctx.fillStyle = '#FFFFFF';
+                drawRoundedRect(0, 34, 86, 18, 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#0D1572';
+                ctx.font = '800 12.5px "Montserrat", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('GURUKUL', 43, 43.5);
+                ctx.restore();
+            }
+
+            function drawMidnightWaveCard(W, H, mt) {
+                const PINK = '#EC008C';
+                const isLandscape = W / H > 1.15;
+                const scale = Math.min(W / 1080, H / 1280);
+                const padX = Math.round(W * 0.062);
+                const hasChairperson = Boolean(mt.requires_chairperson);
+
+                drawMidnightWaveBackground(W, H);
+
+                // Top logos pinned close to true top edge (full-bleed)
+                const topLogoY = Math.round(H * 0.036);
+                drawCpdBadgeOnDark(padX, topLogoY, Math.max(0.85, scale * 1.14));
+
+                ctx.save();
+                const rightEdge = W - padX;
+                if (evonileWhiteCanvas) {
+                    const evH = Math.round(Math.max(54, 82 * scale));
+                    const evW = Math.round(evH * (evonileWhiteCanvas.width / evonileWhiteCanvas.height));
+                    ctx.drawImage(evonileWhiteCanvas, rightEdge - evW, topLogoY - 12, evW, evH);
+                } else if (evonileLogoLoaded && evonileLogoImg.width > 0) {
+                    const evH = Math.round(Math.max(44, 64 * scale));
+                    const evW = Math.round(evH * (evonileLogoImg.width / evonileLogoImg.height));
+                    drawRoundedRect(rightEdge - evW - 14, topLogoY - 6, evW + 24, evH + 14, 10);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fill();
+                    ctx.drawImage(evonileLogoImg, rightEdge - evW - 2, topLogoY + 1, evW, evH);
+                } else {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = `800 ${Math.round(32 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText('Evonile', rightEdge, topLogoY + 6);
+                }
+                ctx.restore();
+
+                // Main hero region (exact spacing matching PDF #1)
+                const heroTopY = Math.round(H * (isLandscape ? 0.14 : 0.128));
+                const railX = Math.round(W * 0.735);
+                const leftMaxW = Math.max(280, railX - padX - Math.round(34 * scale));
+
+                const heroTag = (mt.short_code ? `${mt.short_code.toUpperCase()} INVITATION` : 'PROGRAM INVITATION');
+                const heroSub = mt.hero_title ? mt.hero_title.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : (mt.name || 'Continuing Medical Education');
+                const eventTitle = (fields.eventTitle.value.trim() || mt.name || 'BEYOND BP CONTROL').toUpperCase();
+                const topic = fields.speakerTopic.value.trim() || 'Managing Resistant Hypertension and Preserving Renal Function.';
+
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `600 ${Math.round(25 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                drawTrackedText(ctx, heroTag, padX, heroTopY, 4.4 * scale);
+
+                ctx.fillStyle = 'rgba(219, 234, 254, 0.96)';
+                ctx.font = `italic 500 ${Math.round(21.5 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                ctx.fillText(heroSub, padX, heroTopY + Math.round(32 * scale), leftMaxW);
+
+                // Pink accent rule (generous breathing room like PDF)
+                const topRuleY = heroTopY + Math.round(98 * scale);
+                ctx.fillStyle = PINK;
+                ctx.fillRect(padX, topRuleY, Math.round(82 * scale), Math.max(3, Math.round(4 * scale)));
+
+                // Large bold uppercase headline
+                let titleSize = Math.round(82 * scale);
+                let titleLines = [];
+                for (; titleSize >= Math.round(40 * scale); titleSize -= 4) {
+                    ctx.font = `900 ${titleSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    titleLines = getWrappedLines(ctx, eventTitle, leftMaxW, 3);
+                    if (titleLines.length <= 2) break;
+                }
+                const titleStartY = topRuleY + Math.round(54 * scale);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `900 ${titleSize}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                const titleUsedH = drawWrappedLines(ctx, titleLines, padX, titleStartY, Math.round(titleSize * 1.00));
+
+                // Topic description (tight cohesive gap under headline, matching PDF)
+                const topicY = titleStartY + titleUsedH + Math.round(10 * scale);
+                const topicSize = Math.round(35 * scale);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `500 ${topicSize}px "Plus Jakarta Sans", sans-serif`;
+                const topicLines = getWrappedLines(ctx, topic, leftMaxW - 8, 3);
+                const topicUsedH = drawWrappedLines(ctx, topicLines, padX, topicY, Math.round(topicSize * 1.18));
+
+                // Pink accent rule below topic (generous breathing room like PDF)
+                const botRuleY = topicY + topicUsedH + Math.round(46 * scale);
+                ctx.fillStyle = PINK;
+                ctx.fillRect(padX, botRuleY, Math.round(82 * scale), Math.max(3, Math.round(4 * scale)));
+
+                // Optional invited guest
+                const recipient = fields.recipientName.value.trim();
+                if (recipient) {
+                    const recY = botRuleY + Math.round(26 * scale);
+                    ctx.fillStyle = 'rgba(219, 234, 254, 0.85)';
+                    ctx.font = `600 ${Math.round(14 * scale)}px "Montserrat", sans-serif`;
+                    drawTrackedText(ctx, 'INVITED GUEST', padX, recY, 1.8 * scale);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = `700 ${Math.round(24 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                    ctx.fillText(recipient, padX, recY + Math.round(20 * scale), leftMaxW);
+                }
+                ctx.restore();
+
+                // Right vertical schedule rail (tighter gaps matching PDF)
+                ctx.save();
+                const railTop = heroTopY + Math.round(36 * scale);
+                const railBottom = railTop + Math.round(346 * scale);
+                ctx.strokeStyle = '#F01868';
+                ctx.lineWidth = Math.max(2.5, 3.2 * scale);
+                ctx.beginPath();
+                ctx.moveTo(railX, railTop);
+                ctx.lineTo(railX, railBottom);
+                ctx.stroke();
+
+                const schedX = railX + Math.round(26 * scale);
+                const schedMaxW = Math.max(120, W - schedX - padX + 16);
+                const dateParts = parseDateParts(fields.eventDate.value.trim() || '26 November 2026');
+                let sy = railTop;
+
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                if (dateParts.day) {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = `900 ${Math.round(76 * scale)}px "Montserrat", sans-serif`;
+                    ctx.fillText(dateParts.day, schedX, sy);
+                    sy += Math.round(74 * scale);
+                }
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `600 ${Math.round(26.5 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                dateParts.monthYear.forEach((line) => {
+                    ctx.fillText(line, schedX, sy, schedMaxW);
+                    sy += Math.round(29 * scale);
+                });
+
+                sy += Math.round(22 * scale);
+                ctx.fillStyle = '#F01868';
+                ctx.fillRect(schedX, sy, Math.round(44 * scale), Math.max(2.5, 3.5 * scale));
+                sy += Math.round(26 * scale);
+
+                const timeVal = fields.eventTime.value.trim() || '02:00 PM';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `600 ${Math.round(29 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                ctx.fillText(timeVal, schedX, sy, schedMaxW);
+                sy += Math.round(48 * scale);
+
+                ctx.fillStyle = '#F01868';
+                ctx.fillRect(schedX, sy, Math.round(44 * scale), Math.max(2.5, 3.5 * scale));
+                sy += Math.round(26 * scale);
+
+                const venueVal = fields.venueName.value.trim() || 'Venue Name';
+                const addrVal = fields.venueAddress.value.trim();
+                const fullVenue = addrVal ? `${venueVal}, ${addrVal}` : venueVal;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `500 ${Math.round(24.5 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                const vLines = getWrappedLines(ctx, fullVenue, schedMaxW, 3);
+                drawWrappedLines(ctx, vLines, schedX, sy, Math.round(30 * scale));
+                ctx.restore();
+
+                // Bottom Speaker & Chairperson Row positioned higher with balanced PDF breathing room
+                const footerReserve = Math.round(Math.max(108, 134 * scale));
+                const peopleY = Math.min(Math.round(H * 0.768), H - footerReserve - Math.round(170 * scale));
+                const drawWavePerson = (px, maxTextW, roleLabel, nameVal, desigVal, photoImg) => {
+                    const avR = Math.round(Math.max(38, 52 * scale));
+                    drawCircularAvatar(px + avR, peopleY + avR + 4, avR, PINK, '#FFFFFF', photoImg, Math.max(4, Math.round(6 * scale)));
+                    const tx = px + avR * 2 + Math.round(20 * scale);
+                    ctx.save();
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = `600 ${Math.round(16.5 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                    ctx.fillText(roleLabel, tx, peopleY + Math.round(4 * scale));
+
+                    let nameSz = Math.round((hasChairperson ? 30 : 35) * scale);
+                    let nLines = [];
+                    for (; nameSz >= Math.round(20 * scale); nameSz -= 2) {
+                        ctx.font = `800 ${nameSz}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                        nLines = getWrappedLines(ctx, nameVal, maxTextW, 2);
+                        if (nLines.length <= 2) break;
+                    }
+                    ctx.fillStyle = PINK;
+                    ctx.font = `800 ${nameSz}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                    const nh = drawWrappedLines(ctx, nLines, tx, peopleY + Math.round(26 * scale), Math.round(nameSz * 1.10));
+
+                    if (desigVal) {
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.font = `500 ${Math.round(17 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                        const dLines = getWrappedLines(ctx, desigVal, maxTextW, 3);
+                        drawWrappedLines(ctx, dLines, tx, peopleY + Math.round(30 * scale) + nh, Math.round(22 * scale));
+                    }
+                    ctx.restore();
+                };
+
+                const spName = fields.speakerName.value.trim() || 'Speaker Name';
+                const spDesig = fields.speakerDesignation.value.trim();
+
+                if (hasChairperson) {
+                    const colSpan = Math.round((W - padX * 2) / 2);
+                    const avOffset = Math.round(Math.max(38, 52 * scale) * 2 + 28 * scale);
+                    drawWavePerson(padX, colSpan - avOffset - 22, 'Speaker', spName, spDesig, speakerPhotoImg);
+
+                    // Vertical divider
+                    const divX = Math.round(W / 2);
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(divX, peopleY + 4);
+                    ctx.lineTo(divX, peopleY + Math.round(112 * scale));
+                    ctx.stroke();
+                    ctx.restore();
+
+                    const chName = (fields.chairpersonName ? fields.chairpersonName.value.trim() : '') || 'Chairperson Name';
+                    const chDesig = fields.chairpersonDesignation ? fields.chairpersonDesignation.value.trim() : '';
+                    drawWavePerson(divX + Math.round(26 * scale), colSpan - avOffset - 22, 'Chairperson', chName, chDesig, null);
+                } else {
+                    drawWavePerson(padX, W - padX * 2 - Math.round(150 * scale), 'Speaker', spName, spDesig, speakerPhotoImg);
+                }
+
+                // Legal footer pinned cleanly at true bottom edge (crisp white contrast)
+                drawLegalFooterFull(W, H, 'rgba(255, 255, 255, 0.92)', null, padX, scale);
+            }
+
+            function drawLegalFooterFull(W, H, textColor, dividerColor, padX, scale) {
+                const fontSize = Math.max(9.5, Math.min(14, 12.5 * scale));
+                const lineGap = Math.round(fontSize * 1.42);
+                const blockH = lineGap * 4;
+                const baseY = H - blockH - Math.round(Math.max(18, 28 * scale));
+
+                ctx.save();
+                if (dividerColor) {
+                    ctx.strokeStyle = dividerColor;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(padX, baseY - Math.round(16 * scale));
+                    ctx.lineTo(W - padX, baseY - Math.round(16 * scale));
+                    ctx.stroke();
+                }
+                ctx.fillStyle = textColor;
+                ctx.font = `500 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                LEGAL_FOOTER_LINES.forEach((line, idx) => {
+                    ctx.fillText(line, padX, baseY + idx * lineGap, W - padX * 2);
+                });
+                ctx.restore();
+            }
+
+            function drawMinimalNavyArcCard(W, H, mt) {
+                const NAVY = '#141B52';
+                const RED = '#E11D2E';
+                const scale = Math.min(W / 1080, H / 1280);
+                const padX = Math.round(W * 0.065);
+                const hasChairperson = Boolean(mt.requires_chairperson);
+
+                // Clean full-bleed white background
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, W, H);
+
+                // Bold navy arc anchored right edge + floating red dot
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(W + Math.round(W * 0.16), Math.round(H * 0.31), Math.round(Math.min(W, H) * 0.34), 0, Math.PI * 2);
+                ctx.fillStyle = NAVY;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(Math.round(W * 0.71), Math.round(H * 0.20), Math.round(Math.max(20, 32 * scale)), 0, Math.PI * 2);
+                ctx.fillStyle = RED;
+                ctx.fill();
+                ctx.restore();
+
+                // Top logos pinned to true top
+                const topLogoY = Math.round(H * 0.04);
+                ctx.save();
+                if (cpdLogoLoaded && cpdLogoImg.width > 0) {
+                    const cpdH = Math.round(Math.max(36, 48 * scale));
+                    const cpdW = Math.round(cpdH * (cpdLogoImg.width / cpdLogoImg.height));
+                    ctx.drawImage(cpdLogoImg, padX, topLogoY, cpdW, cpdH);
+                } else {
+                    ctx.fillStyle = NAVY;
+                    ctx.font = `900 ${Math.round(30 * scale)}px "Montserrat", sans-serif`;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText('CPD', padX, topLogoY);
+                    ctx.fillRect(padX, topLogoY + Math.round(32 * scale), Math.round(82 * scale), Math.round(18 * scale));
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = `800 ${Math.round(12 * scale)}px "Montserrat", sans-serif`;
+                    ctx.fillText('GURUKUL', padX + Math.round(7 * scale), topLogoY + Math.round(35 * scale));
+                }
+
+                const rightEdge = W - padX;
+                if (evonileLogoLoaded && evonileLogoImg.width > 0) {
+                    const evH = Math.round(Math.max(44, 60 * scale));
+                    const evW = Math.round(evH * (evonileLogoImg.width / evonileLogoImg.height));
+                    ctx.drawImage(evonileLogoImg, rightEdge - evW, topLogoY - 6, evW, evH);
+                } else {
+                    ctx.fillStyle = NAVY;
+                    ctx.font = `800 ${Math.round(30 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText('Evonile', rightEdge, topLogoY + 6);
+                }
+                ctx.restore();
+
+                // Program Heading
+                const heading = (mt.short_code ? `${mt.short_code.toUpperCase()} INVITATION` : 'PROGRAM INVITATION');
+                const subHeading = mt.hero_title ? mt.hero_title.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : (mt.name || 'Continuing Medical Education');
+                const recipient = fields.recipientName.value.trim();
+
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+
+                const hTop = Math.round(H * 0.175);
+                ctx.fillStyle = NAVY;
+                ctx.font = `700 ${Math.round(23 * scale)}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+                drawTrackedText(ctx, heading, padX, hTop, 3.8 * scale);
+
+                ctx.fillStyle = '#334155';
+                ctx.font = `500 ${Math.round(22 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                ctx.fillText(subHeading, padX, hTop + Math.round(36 * scale), W * 0.62);
+
+                const introY = Math.round(H * 0.29);
+                const introText = recipient
+                    ? `We invite ${recipient} to join us for a specialist discussion on`
+                    : 'We invite you to join us for a specialist discussion on';
+                ctx.fillStyle = '#1E293B';
+                ctx.font = `500 ${Math.round(22 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                ctx.fillText(introText, padX, introY, W * 0.68);
+
+                const rawTitle = fields.eventTitle.value.trim() || mt.name || 'Beyond BP Control:';
+                const rawTopic = fields.speakerTopic.value.trim() || 'Managing Resistant Hypertension and Preserving Renal Function.';
+                const leadText = rawTitle.endsWith(':') ? rawTitle : `${rawTitle}:`;
+
+                const textMaxW = Math.round(W * 0.72);
+                let leadSize = Math.round(62 * scale);
+                let leadLines = [];
+                for (; leadSize >= Math.round(34 * scale); leadSize -= 3) {
+                    ctx.font = `700 ${leadSize}px "Playfair Display", Georgia, serif`;
+                    leadLines = getWrappedLines(ctx, leadText, textMaxW, 2);
+                    if (leadLines.length <= 2) break;
+                }
+                const titleStartY = introY + Math.round(48 * scale);
+                ctx.fillStyle = RED;
+                ctx.font = `700 ${leadSize}px "Playfair Display", Georgia, serif`;
+                const leadH = drawWrappedLines(ctx, leadLines, padX, titleStartY, Math.round(leadSize * 1.12));
+
+                let bodySize = Math.round(56 * scale);
+                let bodyLines = [];
+                for (; bodySize >= Math.round(28 * scale); bodySize -= 3) {
+                    ctx.font = `500 ${bodySize}px "Playfair Display", Georgia, serif`;
+                    bodyLines = getWrappedLines(ctx, rawTopic, textMaxW, 3);
+                    if (bodyLines.length <= 3) break;
+                }
+                ctx.fillStyle = '#1E293B';
+                ctx.font = `500 ${bodySize}px "Playfair Display", Georgia, serif`;
+                const bodyH = drawWrappedLines(ctx, bodyLines, padX, titleStartY + leadH + Math.round(8 * scale), Math.round(bodySize * 1.14));
+
+                const barY = Math.round(Math.max(titleStartY + leadH + bodyH + 44 * scale, H * 0.56));
+                ctx.fillStyle = RED;
+                ctx.fillRect(padX, barY, Math.round(160 * scale), 2.5);
+
+                // Horizontal Date | Time | Venue metadata row
+                const metaY = barY + Math.round(50 * scale);
+                const dateStr = fields.eventDate.value.trim() || '26 November 2026';
+                const timeStr = fields.eventTime.value.trim() || '02:00 PM';
+                const venueStr = fields.venueName.value.trim() || 'Venue Name';
+                const addrStr = fields.venueAddress.value.trim();
+                const fullVenue = addrStr ? `${venueStr}, ${addrStr}` : venueStr;
+
+                ctx.font = `600 ${Math.round(23 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                ctx.fillStyle = '#1E293B';
+                let cx = padX;
+                const drawMetaItem = (text, addSep) => {
+                    const maxItemW = Math.round(W * 0.34);
+                    const w = Math.min(ctx.measureText(text).width, maxItemW);
+                    ctx.fillText(text, cx, metaY, maxItemW);
+                    cx += w + Math.round(26 * scale);
+                    if (addSep) {
+                        ctx.strokeStyle = RED;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(cx, metaY + 2);
+                        ctx.lineTo(cx, metaY + Math.round(24 * scale));
+                        ctx.stroke();
+                        cx += Math.round(26 * scale);
+                    }
+                };
+                drawMetaItem(dateStr, true);
+                drawMetaItem(timeStr, true);
+                drawMetaItem(fullVenue, false);
+                ctx.restore();
+
+                // Speaker (& optional Chairperson) row pinned nicely above footer
+                const footerReserve = Math.round(Math.max(96, 118 * scale));
+                const personY = Math.min(metaY + Math.round(92 * scale), H - footerReserve - Math.round(145 * scale));
+                const drawMinimalPerson = (px, maxTextW, roleLabel, nameVal, desigVal, photoImg) => {
+                    const avR = Math.round(Math.max(36, 52 * scale));
+                    drawCircularAvatar(px + avR, personY + avR + 4, avR, '#FFFFFF', NAVY, photoImg, Math.max(3, Math.round(4.5 * scale)));
+                    const tx = px + avR * 2 + Math.round(24 * scale);
+                    ctx.save();
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    ctx.fillStyle = '#334155';
+                    ctx.font = `500 ${Math.round(18 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                    ctx.fillText(roleLabel, tx, personY);
+
+                    let nameSz = Math.round((hasChairperson ? 30 : 36) * scale);
+                    let nLines = [];
+                    for (; nameSz >= Math.round(20 * scale); nameSz -= 2) {
+                        ctx.font = `700 ${nameSz}px "Playfair Display", Georgia, serif`;
+                        nLines = getWrappedLines(ctx, nameVal, maxTextW, 2);
+                        if (nLines.length <= 2) break;
+                    }
+                    ctx.fillStyle = RED;
+                    ctx.font = `700 ${nameSz}px "Playfair Display", Georgia, serif`;
+                    const nh = drawWrappedLines(ctx, nLines, tx, personY + Math.round(24 * scale), Math.round(nameSz * 1.15));
+
+                    if (desigVal) {
+                        ctx.fillStyle = '#1E293B';
+                        ctx.font = `500 ${Math.round(17.5 * scale)}px "Plus Jakarta Sans", sans-serif`;
+                        const dLines = getWrappedLines(ctx, desigVal, maxTextW, 3);
+                        drawWrappedLines(ctx, dLines, tx, personY + Math.round(28 * scale) + nh, Math.round(23 * scale));
+                    }
+                    ctx.restore();
+                };
+
+                const spName = fields.speakerName.value.trim() || 'Speaker Name';
+                const spDesig = fields.speakerDesignation.value.trim();
+
+                if (hasChairperson) {
+                    const colSpan = Math.round((W - padX * 2) / 2);
+                    const avOffset = Math.round(Math.max(36, 52 * scale) * 2 + 28 * scale);
+                    drawMinimalPerson(padX, colSpan - avOffset - 20, 'Speaker', spName, spDesig, speakerPhotoImg);
+                    const chName = (fields.chairpersonName ? fields.chairpersonName.value.trim() : '') || 'Chairperson Name';
+                    const chDesig = fields.chairpersonDesignation ? fields.chairpersonDesignation.value.trim() : '';
+                    drawMinimalPerson(Math.round(W / 2) + Math.round(18 * scale), colSpan - avOffset - 20, 'Chairperson', chName, chDesig, null);
+                } else {
+                    drawMinimalPerson(padX, W - padX * 2 - Math.round(160 * scale), 'Speaker', spName, spDesig, speakerPhotoImg);
+                }
+
+                // Legal footer pinned cleanly at true bottom edge
+                drawLegalFooterFull(W, H, '#334155', '#64748B', padX, scale);
+            }
+
+            function renderInvitationCard(W = canvas.width, H = canvas.height, isExport = false) {
+                if (!isExport) {
+                    syncCanvasPreviewSize();
+                    W = canvas.width;
+                    H = canvas.height;
+                }
+
+                const mt = getSelectedMeetingType();
+                const templateKey = mt.background_template || 'classic_crimson';
+
+                ctx.save();
+                if (templateKey === 'midnight_wave') {
+                    // Full-bleed responsive layout (no letterboxing)
+                    drawMidnightWaveCard(W, H, mt);
+                } else if (templateKey === 'minimal_navy_arc') {
+                    // Full-bleed responsive layout (no letterboxing)
+                    drawMinimalNavyArcCard(W, H, mt);
+                } else {
+                    // Classic Crimson: white full-bleed background + centered crisp 1080 layout
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, W, H);
+                    const scale = Math.min(W / CARD_LOGICAL_SIZE, H / CARD_LOGICAL_SIZE);
+                    const offsetX = (W - CARD_LOGICAL_SIZE * scale) / 2;
+                    const offsetY = (H - CARD_LOGICAL_SIZE * scale) / 2;
+                    ctx.translate(offsetX, offsetY);
+                    ctx.scale(scale, scale);
+                    drawClassicCrimsonCard(CARD_LOGICAL_SIZE, CARD_LOGICAL_SIZE, mt);
+                }
+                ctx.restore();
 
                 if (!isExport && !captionManuallyEdited) {
                     fields.captionText.value = buildAutoCaption();
@@ -1471,20 +2230,23 @@
                 return Math.floor((base64.length * 3) / 4) - padding;
             }
 
-            function renderExportCanvas(size) {
+            function renderExportCanvas(maxEdge) {
+                const { width: baseW, height: baseH } = getCardDimensions();
+                const ratio = baseW / baseH;
+                const outW = ratio >= 1 ? maxEdge : Math.round(maxEdge * ratio);
+                const outH = ratio >= 1 ? Math.round(maxEdge / ratio) : maxEdge;
+
                 const exportCanvas = document.createElement('canvas');
-                exportCanvas.width = size;
-                exportCanvas.height = size;
+                exportCanvas.width = outW;
+                exportCanvas.height = outH;
                 const exportCtx = exportCanvas.getContext('2d');
-                const scale = size / CARD_LOGICAL_SIZE;
                 exportCtx.imageSmoothingEnabled = true;
                 exportCtx.imageSmoothingQuality = 'high';
-                exportCtx.scale(scale, scale);
 
                 const prevCtx = ctx;
                 ctx = exportCtx;
                 try {
-                    renderInvitationCard(CARD_LOGICAL_SIZE, CARD_LOGICAL_SIZE, true);
+                    renderInvitationCard(outW, outH, true);
                 } finally {
                     ctx = prevCtx;
                 }

@@ -27,6 +27,10 @@ class Invitation extends Model
         'employee_name_snapshot',
         'meeting_type_id',
         'meeting_type_name',
+        'background_template',
+        'card_size',
+        'card_width',
+        'card_height',
         'event_title',
         'speaker_name',
         'speaker_designation',
@@ -47,6 +51,8 @@ class Invitation extends Model
     protected function casts(): array
     {
         return [
+            'card_width' => 'integer',
+            'card_height' => 'integer',
             'created_at' => 'datetime',
         ];
     }

@@ -6,9 +6,30 @@ use App\Http\Controllers\Controller;
 use App\Models\InvitationMeetingType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class InvitationAdminMeetingTypeController extends Controller
 {
+    private function resolveDimensions(Request $request, array $validated): array
+    {
+        $cardSize = $validated['card_size'] ?? InvitationMeetingType::DEFAULT_CARD_SIZE;
+        $preset = InvitationMeetingType::CARD_SIZES[$cardSize] ?? InvitationMeetingType::CARD_SIZES[InvitationMeetingType::DEFAULT_CARD_SIZE];
+
+        if ($cardSize === 'custom') {
+            return [
+                'card_size' => 'custom',
+                'card_width' => (int) $request->input('card_width', 1080),
+                'card_height' => (int) $request->input('card_height', 1080),
+            ];
+        }
+
+        return [
+            'card_size' => $cardSize,
+            'card_width' => (int) $preset['width'],
+            'card_height' => (int) $preset['height'],
+        ];
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -16,10 +37,15 @@ class InvitationAdminMeetingTypeController extends Controller
             'short_code' => ['nullable', 'string', 'max:24'],
             'hero_title' => ['nullable', 'string', 'max:150'],
             'requires_chairperson' => ['nullable', 'boolean'],
-            'show_round_table' => ['nullable', 'boolean'],
+            'background_template' => ['nullable', 'string', Rule::in(array_keys(InvitationMeetingType::TEMPLATES))],
+            'card_size' => ['nullable', 'string', Rule::in(array_keys(InvitationMeetingType::CARD_SIZES))],
+            'card_width' => ['required_if:card_size,custom', 'nullable', 'integer', 'min:400', 'max:5000'],
+            'card_height' => ['required_if:card_size,custom', 'nullable', 'integer', 'min:400', 'max:5000'],
             'is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ]);
+
+        $dimensions = $this->resolveDimensions($request, $validated);
 
         $meetingType = InvitationMeetingType::create([
             'name' => trim($validated['name']),
@@ -30,7 +56,10 @@ class InvitationAdminMeetingTypeController extends Controller
                 ? strtoupper(trim($validated['hero_title']))
                 : strtoupper(trim($validated['name'])),
             'requires_chairperson' => $request->boolean('requires_chairperson'),
-            'show_round_table' => $request->boolean('show_round_table'),
+            'background_template' => $validated['background_template'] ?? InvitationMeetingType::DEFAULT_TEMPLATE,
+            'card_size' => $dimensions['card_size'],
+            'card_width' => $dimensions['card_width'],
+            'card_height' => $dimensions['card_height'],
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
             'sort_order' => isset($validated['sort_order'])
                 ? (int) $validated['sort_order']
@@ -49,10 +78,21 @@ class InvitationAdminMeetingTypeController extends Controller
             'short_code' => ['nullable', 'string', 'max:24'],
             'hero_title' => ['nullable', 'string', 'max:150'],
             'requires_chairperson' => ['nullable', 'boolean'],
-            'show_round_table' => ['nullable', 'boolean'],
+            'background_template' => ['nullable', 'string', Rule::in(array_keys(InvitationMeetingType::TEMPLATES))],
+            'card_size' => ['nullable', 'string', Rule::in(array_keys(InvitationMeetingType::CARD_SIZES))],
+            'card_width' => ['required_if:card_size,custom', 'nullable', 'integer', 'min:400', 'max:5000'],
+            'card_height' => ['required_if:card_size,custom', 'nullable', 'integer', 'min:400', 'max:5000'],
             'is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ]);
+
+        $dimensions = $request->filled('card_size')
+            ? $this->resolveDimensions($request, $validated)
+            : [
+                'card_size' => $meetingType->card_size ?: InvitationMeetingType::DEFAULT_CARD_SIZE,
+                'card_width' => (int) ($meetingType->card_width ?: 1080),
+                'card_height' => (int) ($meetingType->card_height ?: 1080),
+            ];
 
         $meetingType->update([
             'name' => trim($validated['name']),
@@ -63,7 +103,10 @@ class InvitationAdminMeetingTypeController extends Controller
                 ? strtoupper(trim($validated['hero_title']))
                 : strtoupper(trim($validated['name'])),
             'requires_chairperson' => $request->boolean('requires_chairperson'),
-            'show_round_table' => $request->boolean('show_round_table'),
+            'background_template' => $validated['background_template'] ?? $meetingType->background_template ?? InvitationMeetingType::DEFAULT_TEMPLATE,
+            'card_size' => $dimensions['card_size'],
+            'card_width' => $dimensions['card_width'],
+            'card_height' => $dimensions['card_height'],
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : $meetingType->is_active,
             'sort_order' => isset($validated['sort_order']) ? (int) $validated['sort_order'] : $meetingType->sort_order,
         ]);

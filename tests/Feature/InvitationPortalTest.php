@@ -143,23 +143,48 @@ class InvitationPortalTest extends TestCase
             'short_code' => 'ABM',
             'hero_title' => 'ADVISORY BOARD MEET',
             'requires_chairperson' => '1',
-            'show_round_table' => '1',
+            'background_template' => 'midnight_wave',
+            'card_size' => 'a4_portrait',
             'is_active' => '1',
         ])->assertRedirect(route('invitation.admin.dashboard', ['tab' => 'meeting_types']));
 
         $customType = InvitationMeetingType::where('name', 'Advisory Board Meet')->firstOrFail();
         $this->assertTrue($customType->requires_chairperson);
+        $this->assertSame('midnight_wave', $customType->background_template);
+        $this->assertSame('a4_portrait', $customType->card_size);
+        $this->assertSame(1240, $customType->card_width);
+        $this->assertSame(1754, $customType->card_height);
 
         $this->put(route('invitation.admin.meeting-types.update', $customType), [
             'name' => 'Expert Advisory Board',
             'short_code' => 'EAB',
             'hero_title' => 'EXPERT ADVISORY BOARD',
             'requires_chairperson' => '1',
-            'show_round_table' => '0',
+            'background_template' => 'minimal_navy_arc',
+            'card_size' => 'custom',
+            'card_width' => 1600,
+            'card_height' => 900,
         ])->assertRedirect(route('invitation.admin.dashboard', ['tab' => 'meeting_types']));
 
         $this->assertSame('Expert Advisory Board', $customType->fresh()->name);
-        $this->assertFalse($customType->fresh()->show_round_table);
+        $this->assertSame('minimal_navy_arc', $customType->fresh()->background_template);
+        $this->assertSame('custom', $customType->fresh()->card_size);
+        $this->assertSame(1600, $customType->fresh()->card_width);
+        $this->assertSame(900, $customType->fresh()->card_height);
+
+        // Invalid template rejected
+        $this->put(route('invitation.admin.meeting-types.update', $customType), [
+            'name' => 'Expert Advisory Board',
+            'background_template' => 'non_existent_template',
+        ])->assertSessionHasErrors('background_template');
+
+        // Invalid custom size rejected
+        $this->put(route('invitation.admin.meeting-types.update', $customType), [
+            'name' => 'Expert Advisory Board',
+            'card_size' => 'custom',
+            'card_width' => 100,
+            'card_height' => 9000,
+        ])->assertSessionHasErrors(['card_width', 'card_height']);
 
         // Employee logs in and sees active types in panel, then saves with chairperson
         $this->post(route('invitation.verify.submit'), [
