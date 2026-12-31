@@ -883,22 +883,17 @@ document.addEventListener('click', (e) => {
         const selected = getSelectedBrandLogos();
         if (selected.length === 0) return;
 
-        // First logo sits immediately to the right of the vertical crimson divider
-        if (selected.length === 1) {
-            drawSingleBrandLogo(c, selected[0], 404, 62, 460, 174, tpl);
-            return;
-        }
+        // All selected brand logos stack vertically on the right side with identical slot dimensions
+        const slotW = 300;
+        const slotH = 122;
+        const x = W - 64 - slotW;
+        const gap = 18;
+        const startY = selected.length === 1 ? 84 : (selected.length === 2 ? 62 : 52);
 
-        // Primary logo next to divider
-        drawSingleBrandLogo(c, selected[0], 400, 64, 420, 168, tpl);
-
-        // Additional logos stacked neatly on the right side
-        if (selected.length === 2) {
-            drawSingleBrandLogo(c, selected[1], W - 300, 128, 240, 96, tpl);
-        } else {
-            drawSingleBrandLogo(c, selected[1], W - 300, 88, 240, 86, tpl);
-            drawSingleBrandLogo(c, selected[2], W - 300, 196, 240, 86, tpl);
-        }
+        selected.forEach((entry, idx) => {
+            const y = startY + idx * (slotH + gap);
+            drawSingleBrandLogo(c, entry, x, y, slotW, slotH, tpl);
+        });
     }
 
     function showBanner(message, type = 'info') {
@@ -1536,11 +1531,8 @@ document.addEventListener('click', (e) => {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, W, H);
 
-        // 2. Top Brand Row: Evonile (Left) | Crimson Divider | Brand Logo(s)
+        // 2. Top Brand Row: Evonile (Left) & Equal-Sized Brand Logo Stack (Right)
         drawEvonileLogo(ctx, 200, 62, tpl);
-
-        ctx.fillStyle = tpl.cardBorder;
-        ctx.fillRect(362, 74, 4, 162);
 
         const selectedBrands = getSelectedBrandLogos();
         drawSelectedBrandLogos(ctx, W, tpl);
@@ -1549,7 +1541,7 @@ document.addEventListener('click', (e) => {
         const docBarX = 52;
         const docBarY = 290;
         const docTextX = 96;
-        const docMaxW = selectedBrands.length > 1 ? 800 : 1080;
+        const docMaxW = selectedBrands.length > 0 ? 760 : 1080;
 
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
