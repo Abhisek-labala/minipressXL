@@ -634,23 +634,27 @@ document.addEventListener('click', (e) => {
 
     const TEMPLATES = [
         {
-            id: 'evonile-brand',
-            name: 'Evonile Brand',
-            short: 'Evonile',
-            swatch: 'from-[#1D1B5A] to-[#EC008C]',
-            bgTop: '#f5f3ff',
-            bgBottom: '#fdf2f8',
-            wave1: '#fbcfe8',
-            wave2: '#EC008C',
-            primaryDark: '#1D1B5A',
-            accent: '#EC008C',
+            id: 'evonile-crimson',
+            name: 'Evonile Crimson',
+            short: 'Crimson',
+            swatch: 'from-[#590116] to-[#C40C38]',
+            bgTop: '#ffffff',
+            bgBottom: '#ffffff',
+            wave1: '#9E072A',
+            wave2: '#590116',
+            primaryDark: '#1E2430',
+            evonileNavy: '#1D1B5A',
+            evonileMagenta: '#EC008C',
+            accent: '#C40C38',
+            accentDark: '#590116',
+            accentMid: '#8F0626',
             accentSoft: '#fce7f3',
-            cardBorder: '#f472b6',
-            tabBg: '#1D1B5A',
-            tabAccent: '#EC008C',
-            footerStart: '#1D1B5A',
-            footerEnd: '#EC008C',
-            headerStyle: 'teal-banner',
+            cardBorder: '#B80C32',
+            tabBg: '#590116',
+            tabAccent: '#C40C38',
+            footerStart: '#590116',
+            footerEnd: '#C40C38',
+            headerStyle: 'crimson-ribbon',
         },
     ];
 
@@ -789,8 +793,8 @@ document.addEventListener('click', (e) => {
     function drawEvonileLogo(c, cx, topY, tpl) {
         if (evonileLogoLoaded && evonileLogoImg.width > 0 && evonileLogoImg.height > 0) {
             c.save();
-            const maxW = 210;
-            const maxH = 156;
+            const maxW = 240;
+            const maxH = 168;
             const scale = Math.min(maxW / evonileLogoImg.width, maxH / evonileLogoImg.height);
             const drawW = evonileLogoImg.width * scale;
             const drawH = evonileLogoImg.height * scale;
@@ -798,21 +802,23 @@ document.addEventListener('click', (e) => {
             c.restore();
             return;
         }
+        const navy = tpl.evonileNavy || '#1D1B5A';
+        const magenta = tpl.evonileMagenta || '#EC008C';
         c.save();
         // Tilted 3x3 diamond dot-matrix mark
         const dotCoords = [
-            { dx: 0, dy: -2, color: tpl.primaryDark },
-            { dx: -1, dy: -1, color: tpl.primaryDark },
-            { dx: 1, dy: -1, color: tpl.accent },
-            { dx: -2, dy: 0, color: tpl.accent },
-            { dx: 0, dy: 0, color: tpl.primaryDark },
-            { dx: 2, dy: 0, color: tpl.primaryDark },
-            { dx: -1, dy: 1, color: tpl.primaryDark },
-            { dx: 1, dy: 1, color: tpl.accent },
-            { dx: 0, dy: 2, color: tpl.primaryDark },
-            { dx: 0, dy: -3, color: tpl.accent },
-            { dx: -1, dy: -2, color: tpl.primaryDark },
-            { dx: 1, dy: -2, color: tpl.primaryDark },
+            { dx: 0, dy: -2, color: navy },
+            { dx: -1, dy: -1, color: navy },
+            { dx: 1, dy: -1, color: magenta },
+            { dx: -2, dy: 0, color: magenta },
+            { dx: 0, dy: 0, color: navy },
+            { dx: 2, dy: 0, color: navy },
+            { dx: -1, dy: 1, color: navy },
+            { dx: 1, dy: 1, color: magenta },
+            { dx: 0, dy: 2, color: navy },
+            { dx: 0, dy: -3, color: magenta },
+            { dx: -1, dy: -2, color: navy },
+            { dx: 1, dy: -2, color: navy },
         ];
         const stepX = 13;
         const stepY = 12;
@@ -826,7 +832,7 @@ document.addEventListener('click', (e) => {
 
         c.textAlign = 'center';
         c.textBaseline = 'top';
-        c.fillStyle = tpl.primaryDark;
+        c.fillStyle = navy;
         c.font = '800 54px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
         c.fillText('Evonile', cx, topY + 74);
 
@@ -877,15 +883,21 @@ document.addEventListener('click', (e) => {
         const selected = getSelectedBrandLogos();
         if (selected.length === 0) return;
 
+        // First logo sits immediately to the right of the vertical crimson divider
         if (selected.length === 1) {
-            drawSingleBrandLogo(c, selected[0], W - 460, 72, 392, 160, tpl);
-        } else if (selected.length === 2) {
-            drawSingleBrandLogo(c, selected[0], W - 430, 64, 360, 128, tpl);
-            drawSingleBrandLogo(c, selected[1], W - 430, 208, 360, 120, tpl);
+            drawSingleBrandLogo(c, selected[0], 404, 62, 460, 174, tpl);
+            return;
+        }
+
+        // Primary logo next to divider
+        drawSingleBrandLogo(c, selected[0], 400, 64, 420, 168, tpl);
+
+        // Additional logos stacked neatly on the right side
+        if (selected.length === 2) {
+            drawSingleBrandLogo(c, selected[1], W - 300, 128, 240, 96, tpl);
         } else {
-            drawSingleBrandLogo(c, selected[0], W - 430, 40, 360, 102, tpl);
-            drawSingleBrandLogo(c, selected[1], W - 430, 152, 360, 102, tpl);
-            drawSingleBrandLogo(c, selected[2], W - 430, 264, 360, 102, tpl);
+            drawSingleBrandLogo(c, selected[1], W - 300, 88, 240, 86, tpl);
+            drawSingleBrandLogo(c, selected[2], W - 300, 196, 240, 86, tpl);
         }
     }
 
@@ -1234,305 +1246,329 @@ document.addEventListener('click', (e) => {
         return renderPortrait(data, tpl);
     }
 
-    function drawNumberTeardrop(c, cx, cy, num, tpl, fontBase) {
+    function drawCrimsonNumberCircle(c, cx, cy, num, tpl, fontBase) {
         c.save();
-        c.fillStyle = '#B8C8EB';
+        c.fillStyle = tpl.accent;
         c.beginPath();
-        const r = 24;
-        // Teardrop / pin pointing down
-        c.arc(cx, cy - 4, r, Math.PI * 0.85, Math.PI * 0.15, false);
-        c.quadraticCurveTo(cx + 12, cy + 16, cx, cy + 32);
-        c.quadraticCurveTo(cx - 12, cy + 16, cx - r * Math.cos(Math.PI * 0.15), cy - 4 + r * Math.sin(Math.PI * 0.15));
-        c.closePath();
+        c.arc(cx, cy, 33, 0, Math.PI * 2);
         c.fill();
 
         c.fillStyle = '#ffffff';
-        c.font = `800 22px ${fontBase}`;
+        c.font = `800 33px ${fontBase}`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText(String(num), cx, cy - 3);
+        c.fillText(String(num), cx, cy + 1);
         c.restore();
     }
 
-    function drawPharmacyCounterScene(c, x, y, tpl) {
+    function drawCrimsonRibbonBanner(c, W, bannerY, bannerH, selectedBrands, tpl, fontBase) {
         c.save();
-        // Two rounded blue-purple wall shelves on the left
-        const shelfColors = ['#5B63B7', '#6E74C6'];
-        [0, 1].forEach((row) => {
-            const sy = y + row * 94;
-            roundRectPath(c, x, sy, 275, 76, 38);
-            c.fillStyle = shelfColors[row];
-            c.fill();
+        c.beginPath();
+        c.rect(0, bannerY, W, bannerH);
+        c.clip();
 
-            // Shelf base bar
-            roundRectPath(c, x + 22, sy + 56, 230, 8, 4);
-            c.fillStyle = '#9BA3E0';
-            c.fill();
+        // Rich deep burgundy-to-crimson base gradient
+        const grad = c.createLinearGradient(0, bannerY, W, bannerY + bannerH);
+        grad.addColorStop(0, '#520114');
+        grad.addColorStop(0.55, '#8F0626');
+        grad.addColorStop(1, '#5A0116');
+        c.fillStyle = grad;
+        c.fillRect(0, bannerY, W, bannerH);
 
-            // Medicine bottles & boxes on shelf
-            c.fillStyle = '#ffffff';
-            c.fillRect(x + 48, sy + 24, 14, 32);
-            c.fillRect(x + 68, sy + 18, 16, 38);
-            c.fillRect(x + 92, sy + 28, 24, 28);
-            c.fillStyle = '#E2E8F0';
-            c.fillRect(x + 124, sy + 34, 28, 22);
-            c.fillStyle = '#ffffff';
-            c.fillRect(x + 160, sy + 26, 22, 30);
-            c.fillRect(x + 190, sy + 20, 14, 36);
-            c.fillStyle = '#CBD5E1';
-            c.fillRect(x + 210, sy + 32, 18, 24);
-        });
+        // Soft glossy highlight sweep
+        const glow = c.createRadialGradient(W * 0.72, bannerY + bannerH * 0.25, 20, W * 0.72, bannerY + bannerH * 0.5, 420);
+        glow.addColorStop(0, 'rgba(224, 30, 72, 0.38)');
+        glow.addColorStop(1, 'rgba(82, 1, 20, 0)');
+        c.fillStyle = glow;
+        c.fillRect(0, bannerY, W, bannerH);
 
-        // Pharmacist behind counter
-        const phX = x + 195;
-        const phY = y + 128;
-        // Head & hair
-        c.fillStyle = '#1E293B';
-        c.beginPath();
-        c.arc(phX, phY - 12, 16, Math.PI * 0.9, Math.PI * 2.1);
-        c.fill();
-        c.fillStyle = '#F3C6A5';
-        c.beginPath();
-        c.arc(phX, phY - 6, 13, 0, Math.PI * 2);
-        c.fill();
-        // White lab coat
-        c.fillStyle = '#ffffff';
-        c.beginPath();
-        c.moveTo(phX - 24, phY + 12);
-        c.lineTo(phX + 24, phY + 12);
-        c.lineTo(phX + 34, phY + 86);
-        c.lineTo(phX - 34, phY + 86);
-        c.closePath();
-        c.fill();
-        c.strokeStyle = '#CBD5E1';
-        c.lineWidth = 2;
-        c.stroke();
-        // Extended arm handing prescription/box
-        c.fillStyle = '#ffffff';
-        c.beginPath();
-        c.moveTo(phX + 16, phY + 26);
-        c.lineTo(phX + 62, phY + 54);
-        c.lineTo(phX + 54, phY + 66);
-        c.lineTo(phX + 10, phY + 40);
-        c.closePath();
-        c.fill();
-
-        // Counter desk
-        const cntY = y + 210;
-        roundRectPath(c, x - 20, cntY, 420, 125, 10);
-        c.fillStyle = '#DCE4F7';
-        c.fill();
-        c.fillStyle = '#C7D3F0';
-        c.fillRect(x - 20, cntY, 420, 14);
-
-        // POS / Monitor on right side of counter
-        c.fillStyle = '#94A3B8';
-        c.beginPath();
-        c.moveTo(x + 335, cntY - 38);
-        c.lineTo(x + 365, cntY - 48);
-        c.lineTo(x + 372, cntY - 18);
-        c.lineTo(x + 342, cntY - 10);
-        c.closePath();
-        c.fill();
-        c.fillStyle = '#64748B';
-        c.fillRect(x + 348, cntY - 14, 8, 14);
-
-        // Customer standing in front of counter (right-center)
-        const cuX = x + 300;
-        const cuY = y + 114;
-        // Legs / dark pants
-        c.fillStyle = '#1E293B';
-        c.fillRect(cuX - 18, cuY + 120, 16, 102);
-        c.fillRect(cuX + 2, cuY + 120, 16, 102);
-        // Blue jacket torso
-        c.fillStyle = '#536FD6';
-        roundRectPath(c, cuX - 24, cuY + 18, 48, 108, 16);
-        c.fill();
-        // Arm reaching to counter
-        c.fillStyle = '#435EC4';
-        c.beginPath();
-        c.moveTo(cuX - 18, cuY + 32);
-        c.lineTo(cuX - 52, cuY + 72);
-        c.lineTo(cuX - 42, cuY + 82);
-        c.lineTo(cuX - 6, cuY + 46);
-        c.closePath();
-        c.fill();
-        // Head & dark hair
-        c.fillStyle = '#F3C6A5';
-        c.beginPath();
-        c.arc(cuX, cuY - 2, 15, 0, Math.PI * 2);
-        c.fill();
-        c.fillStyle = '#1E293B';
-        c.beginPath();
-        c.arc(cuX + 3, cuY - 5, 16, Math.PI * 0.7, Math.PI * 2.2);
-        c.fill();
-
-        // Magenta Wi-Fi / signal arcs above counter
-        const sigX = x + 368;
-        const sigY = y + 66;
-        c.fillStyle = tpl.accent;
-        c.beginPath();
-        c.arc(sigX, sigY, 6, 0, Math.PI * 2);
-        c.fill();
-        c.strokeStyle = tpl.accent;
-        c.lineWidth = 6;
-        c.lineCap = 'round';
-        [18, 32, 46].forEach((rad) => {
+        // Concentric sweeping arcs on the right side
+        const arcCx = W * 0.96;
+        const arcCy = bannerY + bannerH + 175;
+        const radii = [470, 385, 300, 215];
+        radii.forEach((r, idx) => {
+            const g = c.createRadialGradient(arcCx - 120, arcCy - 180, r * 0.15, arcCx, arcCy, r);
+            g.addColorStop(0, idx % 2 === 0 ? '#78041E' : '#96092B');
+            g.addColorStop(1, idx % 2 === 0 ? '#42000E' : '#5E0217');
+            c.fillStyle = g;
             c.beginPath();
-            c.arc(sigX, sigY, rad, -Math.PI * 0.55, 0.05 * Math.PI);
+            c.arc(arcCx, arcCy, r, 0, Math.PI * 2);
+            c.fill();
+
+            c.strokeStyle = 'rgba(255, 165, 185, 0.38)';
+            c.lineWidth = 2.5;
+            c.beginPath();
+            c.arc(arcCx, arcCy, r, 0, Math.PI * 2);
             c.stroke();
         });
-        c.restore();
-    }
 
-    function drawBottomRightStorePin(c, cx, cy, tpl) {
-        c.save();
-        // Outer soft circle
-        c.fillStyle = 'rgba(226, 230, 247, 0.65)';
+        // Subtle sweeping curve crossing the right banner with a glowing white node
+        const bP0 = { x: W * 0.62, y: bannerY + bannerH + 10 };
+        const bP1 = { x: W * 0.72, y: bannerY + 60 };
+        const bP2 = { x: W + 10, y: bannerY - 10 };
+        c.strokeStyle = 'rgba(255, 195, 210, 0.45)';
+        c.lineWidth = 2;
         c.beginPath();
-        c.arc(cx, cy, 146, 0, Math.PI * 2);
-        c.fill();
+        c.moveTo(bP0.x, bP0.y);
+        c.quadraticCurveTo(bP1.x, bP1.y, bP2.x, bP2.y);
+        c.stroke();
 
-        // Inner soft circle
-        c.fillStyle = 'rgba(213, 219, 245, 0.85)';
-        c.beginPath();
-        c.arc(cx, cy, 102, 0, Math.PI * 2);
-        c.fill();
-
-        // Large Magenta Location Pin
-        const pinY = cy - 18;
-        c.fillStyle = tpl.accent;
-        c.beginPath();
-        c.arc(cx, pinY, 54, Math.PI * 0.85, Math.PI * 0.15, false);
-        c.quadraticCurveTo(cx + 30, pinY + 52, cx, pinY + 86);
-        c.quadraticCurveTo(cx - 30, pinY + 52, cx - 54 * Math.cos(Math.PI * 0.15), pinY + 54 * Math.sin(Math.PI * 0.15));
-        c.closePath();
-        c.fill();
-
-        // White storefront icon inside pin
+        // Exact point on the quadratic curve for the glowing white dot node
+        const bt = 0.30;
+        const bDotX = (1 - bt) * (1 - bt) * bP0.x + 2 * (1 - bt) * bt * bP1.x + bt * bt * bP2.x;
+        const bDotY = (1 - bt) * (1 - bt) * bP0.y + 2 * (1 - bt) * bt * bP1.y + bt * bt * bP2.y;
         c.fillStyle = '#ffffff';
-        // Awning roof
         c.beginPath();
-        c.moveTo(cx - 24, pinY - 12);
-        c.lineTo(cx + 24, pinY - 12);
-        c.lineTo(cx + 28, pinY - 2);
-        c.lineTo(cx - 28, pinY - 2);
-        c.closePath();
+        c.arc(bDotX, bDotY, 5.5, 0, Math.PI * 2);
         c.fill();
-        // Store body
-        c.fillRect(cx - 22, pinY + 2, 44, 22);
-        // Door cutout
-        c.fillStyle = tpl.accent;
-        c.fillRect(cx - 7, pinY + 10, 14, 14);
+
+        c.restore();
+
+        // Banner headline text
+        const line1 = selectedBrands.length === 1
+            ? `${selectedBrands[0].name} is available at`
+            : 'Our brands are available at';
+        const line2 = 'these nearby pharmacies';
+        const fontSize = line1.length > 29 ? 43 : 49;
+
+        c.save();
+        c.fillStyle = '#ffffff';
+        c.textAlign = 'left';
+        c.textBaseline = 'top';
+        c.font = `700 ${fontSize}px ${fontBase}`;
+        c.fillText(line1, 70, bannerY + 42, W * 0.68);
+        c.fillText(line2, 70, bannerY + 42 + fontSize + 10, W * 0.68);
+
+        // Short white accent underline
+        c.fillStyle = '#ffffff';
+        c.fillRect(70, bannerY + bannerH - 42, 130, 5);
         c.restore();
     }
 
-    function renderFooter(W, H, footerTopY, data, tpl, fontBase) {
-        ctx.save();
-        // Upper sweeping magenta wave
-        ctx.fillStyle = tpl.accent;
-        ctx.globalAlpha = 0.85;
-        ctx.beginPath();
-        ctx.moveTo(0, H - 72);
-        ctx.quadraticCurveTo(W * 0.58, H - 60, W * 0.78, H - 115);
-        ctx.quadraticCurveTo(W * 0.92, H - 155, W, H - 225);
-        ctx.lineTo(W, H);
-        ctx.lineTo(0, H);
-        ctx.closePath();
-        ctx.fill();
-        ctx.globalAlpha = 1;
+    function drawBottomConcentricPin(c, W, H, tpl) {
+        const cx = W * 0.618;
+        const cy = H - 148; // keeps the entire graphic comfortably below all 6 pharmacies
 
-        // Lower sweeping dark navy wave
-        ctx.fillStyle = tpl.primaryDark;
-        ctx.beginPath();
-        ctx.moveTo(0, H - 46);
-        ctx.quadraticCurveTo(W * 0.60, H - 38, W * 0.80, H - 96);
-        ctx.quadraticCurveTo(W * 0.93, H - 135, W, H - 195);
-        ctx.lineTo(W, H);
-        ctx.lineTo(0, H);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+        const cubicPoint = (p0, p1, p2, p3, t) => {
+            const mt = 1 - t;
+            return {
+                x: mt * mt * mt * p0.x + 3 * mt * mt * t * p1.x + 3 * mt * t * t * p2.x + t * t * t * p3.x,
+                y: mt * mt * mt * p0.y + 3 * mt * mt * t * p1.y + 3 * mt * t * t * p2.y + t * t * t * p3.y,
+            };
+        };
+
+        const drawHollowNode = (nx, ny, radius = 9) => {
+            c.save();
+            c.fillStyle = '#ffffff';
+            c.strokeStyle = '#C41239';
+            c.lineWidth = 2.8;
+            c.beginPath();
+            c.arc(nx, ny, radius, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+            c.restore();
+        };
+
+        const drawSolidWhiteDot = (nx, ny, radius = 6.5) => {
+            c.save();
+            c.fillStyle = '#ffffff';
+            c.beginPath();
+            c.arc(nx, ny, radius, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+        };
+
+        // Concentric layers (subtle oval compression to fit below 6 pharmacies while keeping round feel)
+        const sy = 0.72;
+        const outerR = 445;
+
+        const layers = [
+            { r: outerR, inner: '#B81136', outer: '#7D051F', stroke: null, lw: 0, shadow: false },
+            { r: 325,    inner: '#C2143B', outer: '#850622', stroke: 'rgba(255, 255, 255, 0.85)', lw: 2.0, shadow: true },
+            { r: 232,    inner: '#B20E33', outer: '#6E041B', stroke: 'rgba(255, 210, 220, 0.35)', lw: 1.5, shadow: true },
+            { r: 162,    inner: '#C6163C', outer: '#8A0724', stroke: 'rgba(255, 255, 255, 0.85)', lw: 2.0, shadow: true },
+            { r: 108,    inner: '#D11A42', outer: '#990829', stroke: 'rgba(255, 255, 255, 0.92)', lw: 2.2, shadow: true },
+            { r: 62,     inner: '#D91D46', outer: '#A30A2E', stroke: 'rgba(255, 240, 244, 0.95)', lw: 1.8, shadow: true },
+        ];
+
+        // Define Curve A (left branch from bullseye ring down-left off canvas)
+        const leftCurve = {
+            p0: { x: 105, y: H + 8 },
+            p1: { x: 255, y: H - 235 },
+            p2: { x: 525, y: H - 285 },
+            p3: { x: cx - 86, y: cy - 42 },
+        };
+
+        // Define Curve B (right branch from top of bullseye ring sweeping up-right off canvas)
+        const rightCurve = {
+            p0: { x: cx - 6, y: cy - 76 },
+            p1: { x: cx + 95, y: H - 415 },
+            p2: { x: cx + 315, y: H - 460 },
+            p3: { x: W + 24, y: H - 315 },
+        };
+
+        const strokeOrbitalCurves = (color, lw) => {
+            c.save();
+            c.strokeStyle = color;
+            c.lineWidth = lw;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.moveTo(leftCurve.p0.x, leftCurve.p0.y);
+            c.bezierCurveTo(leftCurve.p1.x, leftCurve.p1.y, leftCurve.p2.x, leftCurve.p2.y, leftCurve.p3.x, leftCurve.p3.y);
+            c.stroke();
+
+            c.beginPath();
+            c.moveTo(rightCurve.p0.x, rightCurve.p0.y);
+            c.bezierCurveTo(rightCurve.p1.x, rightCurve.p1.y, rightCurve.p2.x, rightCurve.p2.y, rightCurve.p3.x, rightCurve.p3.y);
+            c.stroke();
+            c.restore();
+        };
+
+        c.save();
+
+        // 1. Draw orbital curves in CRIMSON across the full white canvas first
+        strokeOrbitalCurves('#C41239', 2.4);
+
+        // 2. Draw concentric dome discs
+        layers.forEach((layer) => {
+            const ry = layer.r * sy;
+            c.save();
+            if (layer.shadow) {
+                c.shadowColor = 'rgba(38, 0, 10, 0.45)';
+                c.shadowBlur = 16;
+                c.shadowOffsetY = 5;
+            }
+            const g = c.createRadialGradient(cx - layer.r * 0.16, cy - ry * 0.28, ry * 0.08, cx, cy, layer.r);
+            g.addColorStop(0, layer.inner);
+            g.addColorStop(1, layer.outer);
+            c.fillStyle = g;
+            c.beginPath();
+            c.ellipse(cx, cy, layer.r, ry, 0, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+
+            if (layer.stroke) {
+                c.save();
+                c.strokeStyle = layer.stroke;
+                c.lineWidth = layer.lw;
+                c.beginPath();
+                c.ellipse(cx, cy, layer.r, ry, 0, 0, Math.PI * 2);
+                c.stroke();
+                c.restore();
+            }
+        });
+
+        // 3. Re-draw the exact same orbital curves in WHITE clipped strictly INSIDE the outer red dome
+        c.save();
+        c.beginPath();
+        c.ellipse(cx, cy, outerR, outerR * sy, 0, 0, Math.PI * 2);
+        c.clip();
+        strokeOrbitalCurves('rgba(255, 255, 255, 0.88)', 2.2);
+        c.restore();
+
+        // 4. Re-stamp the innermost bullseye circle + pin ON TOP so curves cleanly originate from its edge
+        const core = layers[layers.length - 1];
+        const coreRy = core.r * sy;
+        c.save();
+        c.shadowColor = 'rgba(38, 0, 10, 0.45)';
+        c.shadowBlur = 14;
+        c.shadowOffsetY = 4;
+        const cg = c.createRadialGradient(cx - 10, cy - 12, 4, cx, cy, core.r);
+        cg.addColorStop(0, core.inner);
+        cg.addColorStop(1, core.outer);
+        c.fillStyle = cg;
+        c.beginPath();
+        c.ellipse(cx, cy, core.r, coreRy, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+
+        c.save();
+        c.strokeStyle = core.stroke;
+        c.lineWidth = core.lw;
+        c.beginPath();
+        c.ellipse(cx, cy, core.r, coreRy, 0, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+
+        // 5. Place hollow white/crimson nodes and solid white dot EXACTLY on the Bezier curves
+        const leftHollow = cubicPoint(leftCurve.p0, leftCurve.p1, leftCurve.p2, leftCurve.p3, 0.14);
+        const leftSolid = cubicPoint(leftCurve.p0, leftCurve.p1, leftCurve.p2, leftCurve.p3, 0.56);
+        const rightHollow = cubicPoint(rightCurve.p0, rightCurve.p1, rightCurve.p2, rightCurve.p3, 0.67);
+
+        drawHollowNode(leftHollow.x, leftHollow.y, 9.5);
+        drawSolidWhiteDot(leftSolid.x, leftSolid.y, 6.5);
+        drawHollowNode(rightHollow.x, rightHollow.y, 9.5);
+
+        // 6. Centered white location pin icon inside innermost bullseye disc
+        const pinX = cx;
+        const pinY = cy - 7;
+        c.save();
+        c.shadowColor = 'rgba(40, 0, 10, 0.42)';
+        c.shadowBlur = 10;
+        c.shadowOffsetY = 3;
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(pinX, pinY - 6, 18, Math.PI * 0.82, Math.PI * 0.18, false);
+        c.quadraticCurveTo(pinX + 12, pinY + 14, pinX, pinY + 30);
+        c.quadraticCurveTo(pinX - 12, pinY + 14, pinX - 18 * Math.cos(Math.PI * 0.18), pinY - 6 + 18 * Math.sin(Math.PI * 0.18));
+        c.closePath();
+        c.fill();
+        c.restore();
+
+        // Inner hole of pin
+        c.fillStyle = '#B81136';
+        c.beginPath();
+        c.arc(pinX, pinY - 6, 7.8, 0, Math.PI * 2);
+        c.fill();
+
+        c.restore();
     }
 
     function renderPortrait(data, tpl) {
         const pharmacies = data.pharmacies || [];
-        const extraRows = pharmacies.length > 6 ? Math.ceil((pharmacies.length - 6) / 2) : 0;
-        const extraH = extraRows * 176;
-
         const W = 1240;
-        const H = 1754 + extraH;
+        const H = 1754;
         canvas.width = W;
         canvas.height = H;
         const fontBase = '"Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
 
-        // 1. Soft Background Gradient
-        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-        bgGrad.addColorStop(0, tpl.bgTop);
-        bgGrad.addColorStop(0.45, '#ffffff');
-        bgGrad.addColorStop(1, tpl.bgBottom);
-        ctx.fillStyle = bgGrad;
+        // 1. Crisp Pure White Background
+        ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, W, H);
 
-        // Top lavender bar
-        ctx.fillStyle = '#E2DEFA';
-        ctx.fillRect(0, 0, W, 22);
+        // 2. Top Brand Row: Evonile (Left) | Crimson Divider | Brand Logo(s)
+        drawEvonileLogo(ctx, 200, 62, tpl);
 
-        // Soft lavender circle on right edge
-        ctx.save();
-        ctx.fillStyle = 'rgba(214, 220, 245, 0.35)';
-        ctx.beginPath();
-        ctx.arc(W + 30, 610, 210, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        ctx.fillStyle = tpl.cardBorder;
+        ctx.fillRect(362, 74, 4, 162);
 
-        // Top-right dashed magenta curve
-        ctx.save();
-        ctx.strokeStyle = tpl.accent;
-        ctx.lineWidth = 3.5;
-        ctx.setLineDash([12, 14]);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(W * 0.58, 22);
-        ctx.bezierCurveTo(W * 0.50, 230, W * 0.60, 480, W + 10, 415);
-        ctx.stroke();
-        ctx.restore();
-
-        // Pink circle with white '+' cross on right
-        ctx.save();
-        ctx.fillStyle = tpl.accentSoft;
-        ctx.beginPath();
-        ctx.arc(W - 140, 560, 68, 0, Math.PI * 2);
-        ctx.fill();
-        drawMedicalCross(ctx, W - 140, 560, 58, '#ffffff');
-        ctx.restore();
-
-        // 2. Top Brand Row: Evonile (Left) & Selected Brand Logos (Right)
-        drawEvonileLogo(ctx, 172, 74, tpl);
+        const selectedBrands = getSelectedBrandLogos();
         drawSelectedBrandLogos(ctx, W, tpl);
 
-        // 3. Doctor Details Section (Clean Left-Aligned Typography, No Box)
+        // 3. Doctor Details Section with Thick Crimson Left Bar
+        const docBarX = 52;
+        const docBarY = 290;
+        const docTextX = 96;
+        const docMaxW = selectedBrands.length > 1 ? 800 : 1080;
+
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        let dy = 344;
-        ctx.fillStyle = tpl.primaryDark;
-        ctx.font = `800 44px ${fontBase}`;
-        dy = wrapText(ctx, data.doctorName, 78, dy, 820, 52, 2);
+        let dy = docBarY - 2;
+
+        ctx.fillStyle = tpl.cardBorder;
+        ctx.font = `800 54px ${fontBase}`;
+        dy = wrapText(ctx, data.doctorName, docTextX, dy, docMaxW, 62, 2);
 
         if (data.clinicName) {
-            ctx.fillStyle = '#334155';
-            ctx.font = `500 32px ${fontBase}`;
-            dy = wrapText(ctx, data.clinicName, 78, dy + 2, 820, 40, 2);
-        } else if (data.doctorQualification) {
-            ctx.fillStyle = '#334155';
-            ctx.font = `500 28px ${fontBase}`;
-            dy = wrapText(ctx, data.doctorQualification, 78, dy + 2, 820, 36, 2);
+            ctx.fillStyle = '#1E2430';
+            ctx.font = `600 36px ${fontBase}`;
+            dy = wrapText(ctx, data.clinicName, docTextX, dy + 4, docMaxW, 44, 1);
         }
 
-        if (data.clinicName && data.doctorQualification) {
-            ctx.fillStyle = '#64748b';
-            ctx.font = `500 22px ${fontBase}`;
-            dy = wrapText(ctx, data.doctorQualification, 78, dy + 4, 820, 30, 1);
+        if (data.doctorQualification) {
+            ctx.fillStyle = '#334155';
+            ctx.font = `600 28px ${fontBase}`;
+            dy = wrapText(ctx, data.doctorQualification, docTextX, dy + 4, docMaxW, 36, 1);
         }
 
         const contactLine = [
@@ -1541,127 +1577,70 @@ document.addEventListener('click', (e) => {
         ].filter(Boolean).join(' • ');
 
         if (contactLine) {
-            ctx.fillStyle = '#334155';
-            ctx.font = `400 25px ${fontBase}`;
-            wrapText(ctx, contactLine, 78, dy + 18, 820, 34, 3);
+            ctx.fillStyle = '#1E2430';
+            ctx.font = `400 26px ${fontBase}`;
+            dy = wrapText(ctx, contactLine, docTextX, dy + 8, docMaxW, 34, 2);
         }
 
-        // 4. Main White Rounded Pharmacies Container Card
-        const cardX = 76;
-        const cardY = 678;
-        const cardW = 1088;
-        const cardH = 652 + extraH;
-
-        ctx.save();
-        ctx.shadowColor = 'rgba(29, 27, 90, 0.06)';
-        ctx.shadowBlur = 28;
-        ctx.shadowOffsetY = 8;
-        roundRectPath(ctx, cardX, cardY, cardW, cardH, 42);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.restore();
-
-        roundRectPath(ctx, cardX, cardY, cardW, cardH, 42);
-        ctx.strokeStyle = tpl.primaryDark;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        // Floating Magenta Header Pill on Top Border
-        const pillW = 564;
-        const pillH = 104;
-        const pillX = (W - pillW) / 2;
-        const pillY = cardY - pillH / 2;
-        roundRectPath(ctx, pillX, pillY, pillW, pillH, 24);
+        // Draw left crimson accent bar matching height of text block
+        const docBarH = Math.max(170, dy - docBarY);
         ctx.fillStyle = tpl.accent;
-        ctx.fill();
+        ctx.fillRect(docBarX, docBarY, 14, docBarH);
 
-        const selectedBrands = getSelectedBrandLogos();
-        const pillHeading = selectedBrands.length === 1
-            ? `${selectedBrands[0].name} is available`
-            : 'Our Brands are available';
+        // 4. Full-Width Crimson Ribbon Banner
+        const bannerY = Math.max(524, docBarY + docBarH + 34);
+        const bannerH = 204;
+        drawCrimsonRibbonBanner(ctx, W, bannerY, bannerH, selectedBrands, tpl, fontBase);
 
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        ctx.font = `700 30px ${fontBase}`;
-        ctx.fillText(pillHeading, W / 2, pillY + 18);
-        ctx.fillText(
-            pharmacies.length === 1 ? 'at this nearby pharmacy' : 'at these nearby pharmacies',
-            W / 2,
-            pillY + 56
-        );
-        ctx.textAlign = 'left';
-
-        // 5. Pharmacy Cards inside Main Card (2-column grid, column-major like reference: 1,2,3 left | 4,5,6 right)
-        const pCardW = 446;
-        const pCardH = 152;
-        const colX = [154, 668];
-        const startY = cardY + 96;
-        const rowStep = 180;
+        // 5. Nearest Pharmacies — Clean 2-Column Editorial List (No Cards/Boxes)
+        const colX = [84, 646];
         const rowsPerCol = pharmacies.length <= 1 ? 1 : Math.ceil(pharmacies.length / 2);
+        const startY = bannerY + bannerH + (rowsPerCol <= 2 ? 78 : 54);
+        const rowStep = rowsPerCol <= 2 ? 192 : 162;
 
         pharmacies.forEach((ph, idx) => {
             const col = pharmacies.length === 1 ? 0 : Math.floor(idx / rowsPerCol);
             const row = pharmacies.length === 1 ? 0 : idx % rowsPerCol;
-            const x = pharmacies.length === 1 ? (W - 560) / 2 : colX[col];
-            const w = pharmacies.length === 1 ? 560 : pCardW;
+            const x = colX[col];
             const y = startY + row * rowStep;
 
-            ctx.save();
-            ctx.shadowColor = 'rgba(29, 27, 90, 0.08)';
-            ctx.shadowBlur = 16;
-            ctx.shadowOffsetY = 6;
-            roundRectPath(ctx, x, y, w, pCardH, 24);
-            ctx.fillStyle = '#F2EFFB';
-            ctx.fill();
-            ctx.restore();
+            // Crimson Number Circle Badge
+            drawCrimsonNumberCircle(ctx, x + 33, y + 36, idx + 1, tpl, fontBase);
 
-            // Numbered Teardrop Badge on left edge
-            drawNumberTeardrop(ctx, x - 2, y + 36, idx + 1, tpl, fontBase);
+            // Vertical Crimson Divider Line
+            const divX = x + 90;
+            const textX = x + 114;
+            const maxTextW = 446;
 
-            const textX = x + 64;
-            const maxTextW = w - 82;
+            ctx.textAlign = 'left';
             ctx.textBaseline = 'top';
-            ctx.fillStyle = tpl.primaryDark;
-            ctx.font = `800 28px ${fontBase}`;
-            let py = wrapText(ctx, ph.name, textX, y + 20, maxTextW, 34, 1);
+            ctx.fillStyle = '#1E2430';
+            ctx.font = `800 31px ${fontBase}`;
+            let py = wrapText(ctx, ph.name, textX, y, maxTextW, 38, 1);
 
             const addressWithPin = [
                 ph.address,
                 ph.pincode ? `PIN: ${ph.pincode}` : '',
             ].filter(Boolean).join(' - ');
 
-            ctx.fillStyle = '#334155';
-            ctx.font = `500 20px ${fontBase}`;
-            py = wrapText(ctx, addressWithPin, textX, py + 4, maxTextW, 25, 2);
+            ctx.fillStyle = '#1E2430';
+            ctx.font = `400 23px ${fontBase}`;
+            py = wrapText(ctx, addressWithPin, textX, py + 4, maxTextW, 30, 2);
 
             if (ph.phone) {
-                ctx.fillStyle = '#334155';
-                ctx.font = `500 20px ${fontBase}`;
-                wrapText(ctx, `Call: ${ph.phone}`, textX, Math.min(py + 10, y + pCardH - 34), maxTextW, 24, 1);
+                ctx.fillStyle = tpl.cardBorder;
+                ctx.font = `500 25px ${fontBase}`;
+                py = wrapText(ctx, `Call: ${ph.phone}`, textX, py + 6, maxTextW, 30, 1);
             }
+
+            const dividerH = Math.max(106, py - y - 4);
+            ctx.fillStyle = tpl.cardBorder;
+            ctx.fillRect(divX, y + 2, 3.5, dividerH);
         });
 
-        // 6. Bottom-Right Dashed Loop + Storefront Pin
-        ctx.save();
-        ctx.strokeStyle = tpl.accent;
-        ctx.lineWidth = 3.5;
-        ctx.setLineDash([10, 12]);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(W - 185, H - 190);
-        ctx.bezierCurveTo(W - 220, H - 70, W * 0.72, H - 290, W * 0.56, H - 315);
-        ctx.bezierCurveTo(W * 0.44, H - 335, W * 0.44, H - 150, W * 0.46, H - 75);
-        ctx.stroke();
-        ctx.restore();
+        // 6. Bottom Concentric Burgundy Arcs + White Location Pin
+        drawBottomConcentricPin(ctx, W, H, tpl);
 
-        drawBottomRightStorePin(ctx, W - 185, H - 255, tpl);
-
-        // 7. Bottom-Left Pharmacy Counter Illustration
-        drawPharmacyCounterScene(ctx, 20, H - 405, tpl);
-
-        // 8. Sweeping Bottom Wave Footer
-        renderFooter(W, H, H - 100, data, tpl, fontBase);
         return canvas.toDataURL('image/png');
     }
 
