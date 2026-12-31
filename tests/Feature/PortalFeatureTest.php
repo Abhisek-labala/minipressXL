@@ -43,7 +43,10 @@ class PortalFeatureTest extends TestCase
 
         $this->get('/generate')
             ->assertOk()
-            ->assertSee('Active Rep');
+            ->assertSee('Active Rep')
+            ->assertDontSee('Landscape (Wide)')
+            ->assertSee('doctor_pincode', false)
+            ->assertSee('Min 4, Max 6 pharmacies');
     }
 
     public function test_deactivating_employee_immediately_revokes_portal_access_while_preserving_logs(): void
@@ -59,7 +62,14 @@ class PortalFeatureTest extends TestCase
 
         $samplePng = 'data:image/png;base64,'.base64_encode('fakepngbinarydata');
 
-        // Reject invalid phone number in pharmacies payload
+        $fourPharmacies = [
+            ['name' => 'City Pharmacy', 'address' => '12 Main Road', 'pincode' => '400001', 'phone' => '9820054321'],
+            ['name' => 'Apollo Care', 'address' => '14 Park Street', 'pincode' => '400002', 'phone' => '9820054322'],
+            ['name' => 'MedPlus Store', 'address' => '22 Lake View', 'pincode' => '400003', 'phone' => '9820054323'],
+            ['name' => 'Wellness Hub', 'address' => '88 Station Road', 'pincode' => '400004', 'phone' => '9820054324'],
+        ];
+
+        // Reject missing qualification, doctor_pincode, and fewer than 4 pharmacies
         $this->postJson('/generate/log', [
             'doctor_name' => 'Dr. Sharma',
             'pharmacy_name' => 'City Pharmacy',
@@ -67,11 +77,20 @@ class PortalFeatureTest extends TestCase
                 ['name' => 'City Pharmacy', 'address' => '12 Main Road', 'phone' => 'dfskds vknjk'],
             ],
             'action_taken' => 'Generated',
-        ])->assertStatus(422)->assertJsonValidationErrors(['pharmacies.0.phone']);
+        ])->assertStatus(422)->assertJsonValidationErrors([
+            'doctor_qualification',
+            'doctor_pincode',
+            'pharmacies',
+            'pharmacies.0.pincode',
+            'pharmacies.0.phone',
+        ]);
 
         $logResponse = $this->postJson('/generate/log', [
             'doctor_name' => 'Dr. Sharma',
-            'pharmacy_name' => 'City Pharmacy',
+            'doctor_qualification' => 'MBBS, MD',
+            'doctor_pincode' => '400001',
+            'pharmacy_name' => 'City Pharmacy, Apollo Care, MedPlus Store, Wellness Hub',
+            'pharmacies' => $fourPharmacies,
             'action_taken' => 'Generated',
             'image_data' => $samplePng,
         ])->assertCreated();
@@ -108,7 +127,9 @@ class PortalFeatureTest extends TestCase
         $this->assertDatabaseHas('activity_logs', [
             'employee_id_snapshot' => 'EMP-101',
             'doctor_name' => 'Dr. Sharma',
-            'pharmacy_name' => 'City Pharmacy',
+            'doctor_qualification' => 'MBBS, MD',
+            'doctor_pincode' => '400001',
+            'pharmacy_name' => 'City Pharmacy, Apollo Care, MedPlus Store, Wellness Hub',
             'action_taken' => 'Generated',
         ]);
     }

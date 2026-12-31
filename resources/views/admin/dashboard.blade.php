@@ -493,7 +493,7 @@
                                                 default => 'bg-slate-100 text-slate-700',
                                             };
                                             $pharmacySearch = is_array($log->pharmacies_details)
-                                                ? collect($log->pharmacies_details)->map(fn ($p) => ($p['name'] ?? '').' '.($p['address'] ?? '').' '.($p['phone'] ?? ''))->implode(' ')
+                                                ? collect($log->pharmacies_details)->map(fn ($p) => ($p['name'] ?? '').' '.($p['address'] ?? '').' '.($p['pincode'] ?? '').' '.($p['phone'] ?? ''))->implode(' ')
                                                 : ($log->pharmacy_name ?? '');
                                             $rowSearch = strtolower(trim(implode(' ', [
                                                 $log->formatted_log_id,
@@ -503,6 +503,7 @@
                                                 $log->doctor_qualification,
                                                 $log->clinic_name,
                                                 $log->clinic_contact,
+                                                $log->doctor_pincode,
                                                 $pharmacySearch,
                                                 $log->action_taken,
                                             ])));
@@ -529,6 +530,9 @@
                                                 @if ($log->clinic_contact)
                                                     <div class="text-xs text-slate-500">{{ $log->clinic_contact }}</div>
                                                 @endif
+                                                @if ($log->doctor_pincode)
+                                                    <div class="text-xs font-medium text-slate-600">PIN: {{ $log->doctor_pincode }}</div>
+                                                @endif
                                             </td>
                                             <td class="px-4 py-3 text-slate-800 min-w-[220px]">
                                                 @if (is_array($log->pharmacies_details) && count($log->pharmacies_details) > 0)
@@ -538,6 +542,9 @@
                                                                 <div class="font-semibold text-slate-900">{{ count($log->pharmacies_details) > 1 ? ($pIdx + 1).'. ' : '' }}{{ $ph['name'] ?? '' }}</div>
                                                                 @if (! empty($ph['address']))
                                                                     <div class="text-slate-600">{{ $ph['address'] }}</div>
+                                                                @endif
+                                                                @if (! empty($ph['pincode']))
+                                                                    <div class="text-slate-500 font-medium">PIN: {{ $ph['pincode'] }}</div>
                                                                 @endif
                                                                 @if (! empty($ph['phone']))
                                                                     <div class="text-emerald-700 font-medium">Ph: {{ $ph['phone'] }}</div>

@@ -27,6 +27,7 @@ class ActivityLog extends Model
         'doctor_qualification',
         'clinic_name',
         'clinic_contact',
+        'doctor_pincode',
         'pharmacy_name',
         'pharmacies_details',
         'org_name',

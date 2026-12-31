@@ -56,6 +56,7 @@ class AdminActivityLogController extends Controller
             'Qualification',
             'Clinic Name',
             'Clinic Address & Phone',
+            'Doctor Pincode',
             'Pharmacy Details',
             'Organization',
             'Action Taken',
@@ -69,6 +70,7 @@ class AdminActivityLogController extends Controller
                     $parts = array_filter([
                         ($idx + 1).'. '.($ph['name'] ?? ''),
                         $ph['address'] ?? '',
+                        ! empty($ph['pincode']) ? 'PIN: '.$ph['pincode'] : '',
                         ! empty($ph['phone']) ? 'Ph: '.$ph['phone'] : '',
                     ]);
 
@@ -84,6 +86,7 @@ class AdminActivityLogController extends Controller
                 $log->doctor_qualification ?? '',
                 $log->clinic_name ?? '',
                 $log->clinic_contact ?? '',
+                $log->doctor_pincode ?? '',
                 $pharmacyText,
                 $log->org_name ?? '',
                 $log->action_taken,

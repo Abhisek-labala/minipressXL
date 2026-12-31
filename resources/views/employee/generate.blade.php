@@ -157,61 +157,42 @@
             {{-- Left: Data Entry Form --}}
             <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
                 <form id="promo-form" class="space-y-6" novalidate>
-                    {{-- Orientation --}}
-                    <div class="space-y-4">
-                        <div>
-                            <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Poster Orientation</span>
-                            <div class="grid grid-cols-2 gap-2.5" id="orientation-selector">
-                                <button type="button" data-orientation="portrait"
-                                    class="orientation-btn flex items-center justify-center gap-2 rounded-xl border-2 border-[#EC008C] bg-[#fdf2f8] px-3 py-2 text-xs font-semibold text-[#1D1B5A] transition cursor-pointer">
-                                    <span class="w-3 h-4 rounded-xs border-2 border-current"></span>
-                                    Portrait (A5/A4)
-                                </button>
-                                <button type="button" data-orientation="landscape"
-                                    class="orientation-btn flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition cursor-pointer">
-                                    <span class="w-4 h-3 rounded-xs border-2 border-current"></span>
-                                    Landscape (Wide)
-                                </button>
-                            </div>
+                    {{-- Brand Logos Multi-Select Dropdown (Max 3) --}}
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Brand Logos</span>
+                            <span id="brand-logo-count" class="text-[11px] font-semibold text-[#EC008C]">1 / 3 selected</span>
                         </div>
+                        <div class="relative" id="brand-dropdown-wrapper">
+                            <button type="button" id="brand-dropdown-btn"
+                                class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white hover:border-[#EC008C]/60 px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 focus:outline-none transition cursor-pointer">
+                                <span id="brand-dropdown-label" class="truncate text-left font-medium">
+                                    {{ optional($brandLogos->firstWhere('id', $defaultBrandId))->name ?? 'Select Brand Logos' }}
+                                </span>
+                                <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
 
-                        {{-- Brand Logos Multi-Select Dropdown (Max 3) --}}
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Brand Logos</span>
-                                <span id="brand-logo-count" class="text-[11px] font-semibold text-[#EC008C]">1 / 3 selected</span>
-                            </div>
-                            <div class="relative" id="brand-dropdown-wrapper">
-                                <button type="button" id="brand-dropdown-btn"
-                                    class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white hover:border-[#EC008C]/60 px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 focus:outline-none transition cursor-pointer">
-                                    <span id="brand-dropdown-label" class="truncate text-left font-medium">
-                                        {{ optional($brandLogos->firstWhere('id', $defaultBrandId))->name ?? 'Select Brand Logos' }}
-                                    </span>
-                                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                                    </svg>
-                                </button>
-
-                                <div id="brand-dropdown-menu"
-                                    class="hidden absolute left-0 right-0 mt-1.5 z-30 rounded-xl border border-slate-200 bg-white shadow-xl py-1.5 max-h-60 overflow-y-auto">
-                                    @forelse ($brandLogos as $brandLogo)
-                                        <label class="flex items-center gap-3 px-3.5 py-2 hover:bg-slate-50 cursor-pointer select-none">
-                                            <input type="checkbox"
-                                                name="brand_logo_ids[]"
-                                                value="{{ $brandLogo->id }}"
-                                                data-brand-name="{{ $brandLogo->name }}"
-                                                @checked($brandLogo->id === $defaultBrandId)
-                                                class="brand-logo-checkbox h-4 w-4 rounded border-slate-300 text-[#EC008C] focus:ring-[#EC008C]">
-                                            <img src="{{ $brandLogo->image_url }}" alt="{{ $brandLogo->name }}"
-                                                class="h-6 w-12 object-contain shrink-0 bg-white rounded border border-slate-100 p-0.5">
-                                            <span class="text-sm font-medium text-slate-800 truncate">{{ $brandLogo->name }}</span>
-                                        </label>
-                                    @empty
-                                        <div class="px-3.5 py-2.5 text-xs text-slate-500">No active brand logos configured.</div>
-                                    @endforelse
-                                    <div class="px-3.5 pt-1.5 pb-1 border-t border-slate-100 text-[11px] text-slate-400">
-                                        Select up to 3 brand logos to display on the poster.
-                                    </div>
+                            <div id="brand-dropdown-menu"
+                                class="hidden absolute left-0 right-0 mt-1.5 z-30 rounded-xl border border-slate-200 bg-white shadow-xl py-1.5 max-h-60 overflow-y-auto">
+                                @forelse ($brandLogos as $brandLogo)
+                                    <label class="flex items-center gap-3 px-3.5 py-2 hover:bg-slate-50 cursor-pointer select-none">
+                                        <input type="checkbox"
+                                            name="brand_logo_ids[]"
+                                            value="{{ $brandLogo->id }}"
+                                            data-brand-name="{{ $brandLogo->name }}"
+                                            @checked($brandLogo->id === $defaultBrandId)
+                                            class="brand-logo-checkbox h-4 w-4 rounded border-slate-300 text-[#EC008C] focus:ring-[#EC008C]">
+                                        <img src="{{ $brandLogo->image_url }}" alt="{{ $brandLogo->name }}"
+                                            class="h-6 w-12 object-contain shrink-0 bg-white rounded border border-slate-100 p-0.5">
+                                        <span class="text-sm font-medium text-slate-800 truncate">{{ $brandLogo->name }}</span>
+                                    </label>
+                                @empty
+                                    <div class="px-3.5 py-2.5 text-xs text-slate-500">No active brand logos configured.</div>
+                                @endforelse
+                                <div class="px-3.5 pt-1.5 pb-1 border-t border-slate-100 text-[11px] text-slate-400">
+                                    Select up to 3 brand logos to display on the poster.
                                 </div>
                             </div>
                         </div>
@@ -235,9 +216,9 @@
 
                             <div>
                                 <label for="doctor_qualification" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
-                                    Qualification / Specialization <span class="text-slate-400 font-normal normal-case">(Optional)</span>
+                                    Qualification / Specialization <span class="text-red-500">*</span>
                                 </label>
-                                <input id="doctor_qualification" name="doctor_qualification" type="text" maxlength="120" placeholder="e.g. MBBS, MD (General Medicine)"
+                                <input id="doctor_qualification" name="doctor_qualification" type="text" required minlength="2" maxlength="120" placeholder="e.g. MBBS, MD (General Medicine)"
                                     class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition">
                             </div>
 
@@ -256,6 +237,14 @@
                                 <textarea id="clinic_contact" name="clinic_contact" rows="2" maxlength="300" placeholder="e.g. 14 MG Road, Near Central Park • +91 98100 12345"
                                     class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition"></textarea>
                             </div>
+
+                            <div>
+                                <label for="doctor_pincode" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+                                    Pincode <span class="text-red-500">*</span>
+                                </label>
+                                <input id="doctor_pincode" name="doctor_pincode" type="text" inputmode="numeric" required maxlength="6" pattern="^[0-9]{6}$" title="Enter a valid 6-digit pincode" placeholder="e.g. 400001"
+                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition">
+                            </div>
                         </div>
                     </div>
 
@@ -264,7 +253,10 @@
                         <div class="flex items-center justify-between gap-2 pb-2.5 mb-4 border-b border-slate-100">
                             <div class="flex items-center gap-2.5">
                                 <span class="w-6 h-6 rounded-lg bg-[#EC008C]/10 text-[#EC008C] flex items-center justify-center text-xs font-bold">2</span>
-                                <h2 class="text-base font-bold text-slate-900">Nearest Pharmacies</h2>
+                                <div>
+                                    <h2 class="text-base font-bold text-slate-900 leading-tight">Nearest Pharmacies</h2>
+                                    <p class="text-[11px] font-medium text-slate-500">Min 4, Max 6 pharmacies</p>
+                                </div>
                             </div>
                             <button type="button" id="btn-add-pharmacy"
                                 class="inline-flex items-center gap-1 rounded-lg bg-[#fdf2f8] hover:bg-[#fce7f3] text-[#EC008C] border border-[#EC008C]/25 px-3 py-1.5 text-xs font-semibold transition cursor-pointer">
@@ -273,38 +265,50 @@
                         </div>
 
                         <div id="pharmacies-container" class="space-y-4">
-                            <div class="pharmacy-item rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3" data-index="0">
-                                <div class="flex items-center justify-between">
-                                    <span class="pharmacy-label text-xs font-bold uppercase tracking-wider text-emerald-700">Pharmacy 1</span>
-                                    <button type="button" class="btn-remove-pharmacy hidden text-xs font-semibold text-red-600 hover:text-red-700 cursor-pointer">
-                                        Remove
-                                    </button>
-                                </div>
+                            @for ($i = 0; $i < 4; $i++)
+                                <div class="pharmacy-item rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3" data-index="{{ $i }}">
+                                    <div class="flex items-center justify-between">
+                                        <span class="pharmacy-label text-xs font-bold uppercase tracking-wider text-emerald-700">Pharmacy {{ $i + 1 }}</span>
+                                        <button type="button" class="btn-remove-pharmacy hidden text-xs font-semibold text-red-600 hover:text-red-700 cursor-pointer">
+                                            Remove
+                                        </button>
+                                    </div>
 
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">
-                                        Pharmacy Name <span class="text-red-500">*</span>
-                                    </label>
-                                    <input name="pharmacy_name[]" type="text" required minlength="2" maxlength="120" placeholder="e.g. Apollo Care Pharmacy"
-                                        class="pharmacy-name w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition">
-                                </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">
+                                            Pharmacy Name <span class="text-red-500">*</span>
+                                        </label>
+                                        <input name="pharmacy_name[]" type="text" required minlength="2" maxlength="120" placeholder="e.g. Apollo Care Pharmacy"
+                                            class="pharmacy-name w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition">
+                                    </div>
 
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">
-                                        Pharmacy Address / Landmark <span class="text-red-500">*</span>
-                                    </label>
-                                    <textarea name="pharmacy_address[]" rows="2" required minlength="5" maxlength="300" placeholder="e.g. Shop 4, Ground Floor, Opposite City Hospital"
-                                        class="pharmacy-address w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition"></textarea>
-                                </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">
+                                            Pharmacy Address / Landmark <span class="text-red-500">*</span>
+                                        </label>
+                                        <textarea name="pharmacy_address[]" rows="2" required minlength="5" maxlength="300" placeholder="e.g. Shop 4, Ground Floor, Opposite City Hospital"
+                                            class="pharmacy-address w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition"></textarea>
+                                    </div>
 
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">
-                                        Contact Number <span class="text-slate-400 font-normal">(Optional)</span>
-                                    </label>
-                                    <input name="pharmacy_phone[]" type="tel" inputmode="tel" pattern="^[+]?[0-9\s\-()]{7,18}$" title="Enter a valid 7–18 digit phone number (e.g. +91 98200 54321)" placeholder="e.g. +91 98200 54321"
-                                        class="pharmacy-phone w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-600 mb-1">
+                                                Pincode <span class="text-red-500">*</span>
+                                            </label>
+                                            <input name="pharmacy_pincode[]" type="text" inputmode="numeric" required maxlength="6" pattern="^[0-9]{6}$" title="Enter a valid 6-digit pincode" placeholder="e.g. 400001"
+                                                class="pharmacy-pincode w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition">
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-600 mb-1">
+                                                Contact Number <span class="text-slate-400 font-normal">(Optional)</span>
+                                            </label>
+                                            <input name="pharmacy_phone[]" type="tel" inputmode="tel" pattern="^[+]?[0-9\s\-()]{7,18}$" title="Enter a valid 7–18 digit phone number (e.g. +91 98200 54321)" placeholder="e.g. +91 98200 54321"
+                                                class="pharmacy-phone w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none transition">
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
+                            @endfor
                         </div>
                     </div>
 
@@ -464,7 +468,7 @@
                                             default => 'bg-slate-100 text-slate-700',
                                         };
                                         $phSearch = is_array($log->pharmacies_details)
-                                            ? collect($log->pharmacies_details)->map(fn ($p) => ($p['name'] ?? '').' '.($p['address'] ?? '').' '.($p['phone'] ?? ''))->implode(' ')
+                                            ? collect($log->pharmacies_details)->map(fn ($p) => ($p['name'] ?? '').' '.($p['address'] ?? '').' '.($p['pincode'] ?? '').' '.($p['phone'] ?? ''))->implode(' ')
                                             : ($log->pharmacy_name ?? '');
                                         $rowSearch = strtolower(trim(implode(' ', [
                                             $log->formatted_log_id,
@@ -472,6 +476,7 @@
                                             $log->doctor_qualification,
                                             $log->clinic_name,
                                             $log->clinic_contact,
+                                            $log->doctor_pincode,
                                             $phSearch,
                                             $log->action_taken,
                                         ])));
@@ -494,6 +499,9 @@
                                             @if ($log->clinic_contact)
                                                 <div class="text-xs text-slate-500">{{ $log->clinic_contact }}</div>
                                             @endif
+                                            @if ($log->doctor_pincode)
+                                                <div class="text-xs font-medium text-slate-600">PIN: {{ $log->doctor_pincode }}</div>
+                                            @endif
                                         </td>
                                         <td class="px-4 py-3 text-slate-800 min-w-[220px]">
                                             @if (is_array($log->pharmacies_details) && count($log->pharmacies_details) > 0)
@@ -503,6 +511,9 @@
                                                             <div class="font-semibold text-slate-900">{{ count($log->pharmacies_details) > 1 ? ($pIdx + 1).'. ' : '' }}{{ $ph['name'] ?? '' }}</div>
                                                             @if (! empty($ph['address']))
                                                                 <div class="text-slate-600">{{ $ph['address'] }}</div>
+                                                            @endif
+                                                            @if (! empty($ph['pincode']))
+                                                                <div class="text-slate-500 font-medium">PIN: {{ $ph['pincode'] }}</div>
                                                             @endif
                                                             @if (! empty($ph['phone']))
                                                                 <div class="text-emerald-700 font-medium">Ph: {{ $ph['phone'] }}</div>
@@ -619,9 +630,6 @@ document.addEventListener('click', (e) => {
     const btnAddPharmacy = document.getElementById('btn-add-pharmacy');
     const pharmaciesContainer = document.getElementById('pharmacies-container');
     const statusBanner = document.getElementById('status-banner');
-    const orientationButtons = document.querySelectorAll('.orientation-btn');
-    const previewDimensionsLabel = document.getElementById('preview-dimensions-label');
-    const printPageStyle = document.getElementById('print-page-style');
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
     const TEMPLATES = [
@@ -647,11 +655,10 @@ document.addEventListener('click', (e) => {
     ];
 
     let activeTemplateId = TEMPLATES[0].id;
-    let activeOrientation = 'portrait';
     let generatedDataUrl = null;
     let lastStoredImagePath = null;
     let lastFormData = null;
-    let lastGeneratedMeta = { doctorName: '', pharmacyName: '', primaryPharmacyName: '' };
+    let lastGeneratedMeta = { doctorName: '', doctorQualification: '', doctorPincode: '', pharmacyName: '', primaryPharmacyName: '' };
 
     const brandLogoCatalog = @json($brandLogoCatalog);
     const defaultBrandLogoId = @json($defaultBrandId);
@@ -866,61 +873,21 @@ document.addEventListener('click', (e) => {
         return false;
     }
 
-    function drawSelectedBrandLogos(c, W, orientation, tpl) {
+    function drawSelectedBrandLogos(c, W, tpl) {
         const selected = getSelectedBrandLogos();
         if (selected.length === 0) return;
 
-        if (orientation === 'portrait') {
-            if (selected.length === 1) {
-                drawSingleBrandLogo(c, selected[0], W - 460, 72, 392, 160, tpl);
-            } else if (selected.length === 2) {
-                drawSingleBrandLogo(c, selected[0], W - 430, 64, 360, 128, tpl);
-                drawSingleBrandLogo(c, selected[1], W - 430, 208, 360, 120, tpl);
-            } else {
-                drawSingleBrandLogo(c, selected[0], W - 430, 40, 360, 102, tpl);
-                drawSingleBrandLogo(c, selected[1], W - 430, 152, 360, 102, tpl);
-                drawSingleBrandLogo(c, selected[2], W - 430, 264, 360, 102, tpl);
-            }
-            return;
-        }
-
-        // Landscape
         if (selected.length === 1) {
-            drawSingleBrandLogo(c, selected[0], W - 460, 52, 392, 150, tpl);
+            drawSingleBrandLogo(c, selected[0], W - 460, 72, 392, 160, tpl);
+        } else if (selected.length === 2) {
+            drawSingleBrandLogo(c, selected[0], W - 430, 64, 360, 128, tpl);
+            drawSingleBrandLogo(c, selected[1], W - 430, 208, 360, 120, tpl);
         } else {
-            const areaX = W - 660;
-            const areaW = 596;
-            const gap = 20;
-            const slotW = (areaW - gap * (selected.length - 1)) / selected.length;
-            selected.forEach((entry, idx) => {
-                drawSingleBrandLogo(c, entry, areaX + idx * (slotW + gap), 56, slotW, 130, tpl);
-            });
+            drawSingleBrandLogo(c, selected[0], W - 430, 40, 360, 102, tpl);
+            drawSingleBrandLogo(c, selected[1], W - 430, 152, 360, 102, tpl);
+            drawSingleBrandLogo(c, selected[2], W - 430, 264, 360, 102, tpl);
         }
     }
-
-    orientationButtons.forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            activeOrientation = btn.dataset.orientation || 'portrait';
-            orientationButtons.forEach((b) => {
-                const selected = b.dataset.orientation === activeOrientation;
-                b.className = selected
-                    ? 'orientation-btn flex items-center justify-center gap-2 rounded-xl border-2 border-[#EC008C] bg-[#fdf2f8] px-3 py-2 text-xs font-semibold text-[#1D1B5A] transition cursor-pointer'
-                    : 'orientation-btn flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition cursor-pointer';
-            });
-            if (printPageStyle) {
-                printPageStyle.textContent = `@page { size: A5 ${activeOrientation}; margin: 6mm; }`;
-            }
-            if (previewDimensionsLabel) {
-                previewDimensionsLabel.textContent = activeOrientation === 'landscape'
-                    ? 'High-resolution 1754×1240 Landscape PNG • Print-ready'
-                    : 'High-resolution 1240×1754 Portrait PNG • Print-ready for A5 / A4';
-            }
-
-            if (typeof updateLivePreview === 'function') {
-                await updateLivePreview();
-            }
-        });
-    });
 
     function showBanner(message, type = 'info') {
         const styles = {
@@ -937,6 +904,7 @@ document.addEventListener('click', (e) => {
         statusBanner.classList.add('hidden');
     }
 
+    const MIN_PHARMACIES = 4;
     const MAX_PHARMACIES = 6;
 
     function refreshPharmacyLabels() {
@@ -945,7 +913,7 @@ document.addEventListener('click', (e) => {
             item.dataset.index = String(idx);
             item.querySelector('.pharmacy-label').textContent = `Pharmacy ${idx + 1}`;
             const removeBtn = item.querySelector('.btn-remove-pharmacy');
-            removeBtn.classList.toggle('hidden', items.length === 1);
+            removeBtn.classList.toggle('hidden', items.length <= MIN_PHARMACIES);
         });
         const atMax = items.length >= MAX_PHARMACIES;
         btnAddPharmacy.disabled = atMax;
@@ -955,6 +923,8 @@ document.addEventListener('click', (e) => {
         btnAddPharmacy.title = atMax ? 'Maximum 6 pharmacies allowed' : '';
     }
 
+    refreshPharmacyLabels();
+
     btnAddPharmacy.addEventListener('click', () => {
         const items = pharmaciesContainer.querySelectorAll('.pharmacy-item');
         if (items.length >= MAX_PHARMACIES) return;
@@ -962,6 +932,7 @@ document.addEventListener('click', (e) => {
         clone.querySelectorAll('input, textarea').forEach((el) => {
             el.value = '';
             delete el.dataset.touched;
+            setFieldError(el, '');
         });
         pharmaciesContainer.appendChild(clone);
         refreshPharmacyLabels();
@@ -972,7 +943,7 @@ document.addEventListener('click', (e) => {
         const removeBtn = e.target.closest('.btn-remove-pharmacy');
         if (!removeBtn) return;
         const items = pharmaciesContainer.querySelectorAll('.pharmacy-item');
-        if (items.length <= 1) return;
+        if (items.length <= MIN_PHARMACIES) return;
         removeBtn.closest('.pharmacy-item').remove();
         refreshPharmacyLabels();
         if (typeof updateLivePreview === 'function') updateLivePreview();
@@ -1219,6 +1190,7 @@ document.addEventListener('click', (e) => {
                 doctor_qualification: lastGeneratedMeta.doctorQualification,
                 clinic_name: lastGeneratedMeta.clinicName,
                 clinic_contact: lastGeneratedMeta.clinicContact,
+                doctor_pincode: lastGeneratedMeta.doctorPincode,
                 pharmacy_name: lastGeneratedMeta.pharmacyName,
                 pharmacies: lastGeneratedMeta.pharmacies,
                 org_name: lastGeneratedMeta.orgName,
@@ -1259,9 +1231,6 @@ document.addEventListener('click', (e) => {
         }
 
         const tpl = TEMPLATES.find((item) => item.id === activeTemplateId) || TEMPLATES[0];
-        if (activeOrientation === 'landscape') {
-            return renderLandscape(data, tpl);
-        }
         return renderPortrait(data, tpl);
     }
 
@@ -1540,7 +1509,7 @@ document.addEventListener('click', (e) => {
 
         // 2. Top Brand Row: Evonile (Left) & Selected Brand Logos (Right)
         drawEvonileLogo(ctx, 172, 74, tpl);
-        drawSelectedBrandLogos(ctx, W, 'portrait', tpl);
+        drawSelectedBrandLogos(ctx, W, tpl);
 
         // 3. Doctor Details Section (Clean Left-Aligned Typography, No Box)
         ctx.textAlign = 'left';
@@ -1566,10 +1535,15 @@ document.addEventListener('click', (e) => {
             dy = wrapText(ctx, data.doctorQualification, 78, dy + 4, 820, 30, 1);
         }
 
-        if (data.clinicContact) {
+        const contactLine = [
+            data.clinicContact,
+            data.doctorPincode ? `PIN: ${data.doctorPincode}` : '',
+        ].filter(Boolean).join(' • ');
+
+        if (contactLine) {
             ctx.fillStyle = '#334155';
             ctx.font = `400 25px ${fontBase}`;
-            wrapText(ctx, data.clinicContact, 78, dy + 22, 820, 35, 3);
+            wrapText(ctx, contactLine, 78, dy + 18, 820, 34, 3);
         }
 
         // 4. Main White Rounded Pharmacies Container Card
@@ -1652,9 +1626,14 @@ document.addEventListener('click', (e) => {
             ctx.font = `800 28px ${fontBase}`;
             let py = wrapText(ctx, ph.name, textX, y + 20, maxTextW, 34, 1);
 
+            const addressWithPin = [
+                ph.address,
+                ph.pincode ? `PIN: ${ph.pincode}` : '',
+            ].filter(Boolean).join(' - ');
+
             ctx.fillStyle = '#334155';
             ctx.font = `500 20px ${fontBase}`;
-            py = wrapText(ctx, ph.address, textX, py + 4, maxTextW, 26, 2);
+            py = wrapText(ctx, addressWithPin, textX, py + 4, maxTextW, 25, 2);
 
             if (ph.phone) {
                 ctx.fillStyle = '#334155';
@@ -1686,178 +1665,16 @@ document.addEventListener('click', (e) => {
         return canvas.toDataURL('image/png');
     }
 
-    function renderLandscape(data, tpl) {
-        const pharmacies = data.pharmacies || [];
-        const extraRows = pharmacies.length > 4 ? Math.ceil((pharmacies.length - 4) / 2) : 0;
-        const extraH = extraRows * 176;
-
-        const W = 1754;
-        const H = 1240 + extraH;
-        canvas.width = W;
-        canvas.height = H;
-        const fontBase = '"Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
-
-        // 1. Background
-        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-        bgGrad.addColorStop(0, tpl.bgTop);
-        bgGrad.addColorStop(0.45, '#ffffff');
-        bgGrad.addColorStop(1, tpl.bgBottom);
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, W, H);
-
-        // Top lavender bar
-        ctx.fillStyle = '#E2DEFA';
-        ctx.fillRect(0, 0, W, 20);
-
-        // Soft lavender circle & pink '+' on right
-        ctx.save();
-        ctx.fillStyle = 'rgba(214, 220, 245, 0.35)';
-        ctx.beginPath();
-        ctx.arc(W + 20, 380, 190, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = tpl.accentSoft;
-        ctx.beginPath();
-        ctx.arc(W - 120, 320, 56, 0, Math.PI * 2);
-        ctx.fill();
-        drawMedicalCross(ctx, W - 120, 320, 48, '#ffffff');
-        ctx.restore();
-
-        // Top Header: Evonile Logo Left, Selected Brand Logos Right
-        drawEvonileLogo(ctx, 172, 54, tpl);
-        drawSelectedBrandLogos(ctx, W, 'landscape', tpl);
-
-        // Left Column: Doctor Details (Clean Typography) + Counter Illustration below
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        let dy = 285;
-        ctx.fillStyle = tpl.primaryDark;
-        ctx.font = `800 42px ${fontBase}`;
-        dy = wrapText(ctx, data.doctorName, 76, dy, 460, 50, 2);
-
-        if (data.clinicName) {
-            ctx.fillStyle = '#334155';
-            ctx.font = `500 30px ${fontBase}`;
-            dy = wrapText(ctx, data.clinicName, 76, dy + 4, 460, 38, 2);
-        } else if (data.doctorQualification) {
-            ctx.fillStyle = '#334155';
-            ctx.font = `500 26px ${fontBase}`;
-            dy = wrapText(ctx, data.doctorQualification, 76, dy + 4, 460, 34, 2);
-        }
-        if (data.clinicName && data.doctorQualification) {
-            ctx.fillStyle = '#64748b';
-            ctx.font = `500 21px ${fontBase}`;
-            dy = wrapText(ctx, data.doctorQualification, 76, dy + 4, 460, 28, 1);
-        }
-        if (data.clinicContact) {
-            ctx.fillStyle = '#334155';
-            ctx.font = `400 23px ${fontBase}`;
-            wrapText(ctx, data.clinicContact, 76, dy + 18, 460, 32, 3);
-        }
-
-        drawPharmacyCounterScene(ctx, 20, H - 405, tpl);
-
-        // Right Area: White Rounded Pharmacies Card
-        const cardX = 580;
-        const cardY = 260;
-        const cardW = 1096;
-        const cardH = 820 + extraH;
-
-        ctx.save();
-        ctx.shadowColor = 'rgba(29, 27, 90, 0.06)';
-        ctx.shadowBlur = 28;
-        ctx.shadowOffsetY = 8;
-        roundRectPath(ctx, cardX, cardY, cardW, cardH, 40);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.restore();
-
-        roundRectPath(ctx, cardX, cardY, cardW, cardH, 40);
-        ctx.strokeStyle = tpl.primaryDark;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        // Floating Magenta Pill Header
-        const pillW = 540;
-        const pillH = 96;
-        const pillX = cardX + (cardW - pillW) / 2;
-        const pillY = cardY - pillH / 2;
-        roundRectPath(ctx, pillX, pillY, pillW, pillH, 22);
-        ctx.fillStyle = tpl.accent;
-        ctx.fill();
-
-        const selectedBrands = getSelectedBrandLogos();
-        const pillHeading = selectedBrands.length === 1
-            ? `${selectedBrands[0].name} is available`
-            : 'Our Brands are available';
-
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        ctx.font = `700 28px ${fontBase}`;
-        ctx.fillText(pillHeading, cardX + cardW / 2, pillY + 16);
-        ctx.fillText(
-            pharmacies.length === 1 ? 'at this nearby pharmacy' : 'at these nearby pharmacies',
-            cardX + cardW / 2,
-            pillY + 52
-        );
-        ctx.textAlign = 'left';
-
-        const pCardW = 446;
-        const pCardH = 148;
-        const colX = [cardX + 76, cardX + 576];
-        const startY = cardY + 90;
-        const rowStep = 172;
-        const rowsPerCol = pharmacies.length <= 1 ? 1 : Math.ceil(pharmacies.length / 2);
-
-        pharmacies.forEach((ph, idx) => {
-            const col = pharmacies.length === 1 ? 0 : Math.floor(idx / rowsPerCol);
-            const row = pharmacies.length === 1 ? 0 : idx % rowsPerCol;
-            const x = pharmacies.length === 1 ? cardX + (cardW - 560) / 2 : colX[col];
-            const w = pharmacies.length === 1 ? 560 : pCardW;
-            const y = startY + row * rowStep;
-
-            ctx.save();
-            ctx.shadowColor = 'rgba(29, 27, 90, 0.08)';
-            ctx.shadowBlur = 16;
-            ctx.shadowOffsetY = 6;
-            roundRectPath(ctx, x, y, w, pCardH, 22);
-            ctx.fillStyle = '#F2EFFB';
-            ctx.fill();
-            ctx.restore();
-
-            drawNumberTeardrop(ctx, x - 2, y + 36, idx + 1, tpl, fontBase);
-
-            const textX = x + 64;
-            const maxTextW = w - 82;
-            ctx.textBaseline = 'top';
-            ctx.fillStyle = tpl.primaryDark;
-            ctx.font = `800 26px ${fontBase}`;
-            let py = wrapText(ctx, ph.name, textX, y + 18, maxTextW, 32, 1);
-
-            ctx.fillStyle = '#334155';
-            ctx.font = `500 19px ${fontBase}`;
-            py = wrapText(ctx, ph.address, textX, py + 4, maxTextW, 24, 2);
-
-            if (ph.phone) {
-                ctx.fillStyle = '#334155';
-                ctx.font = `500 19px ${fontBase}`;
-                wrapText(ctx, `Call: ${ph.phone}`, textX, Math.min(py + 8, y + pCardH - 32), maxTextW, 22, 1);
-            }
-        });
-
-        drawBottomRightStorePin(ctx, W - 170, H - 220, tpl);
-        renderFooter(W, H, H - 100, data, tpl, fontBase);
-        return canvas.toDataURL('image/png');
-    }
-
     function collectFormData(withPlaceholders = false) {
         const rawPharmacies = Array.from(pharmaciesContainer.querySelectorAll('.pharmacy-item')).map((item, idx) => {
             const name = item.querySelector('.pharmacy-name').value.trim();
             const address = item.querySelector('.pharmacy-address').value.trim();
+            const pincode = item.querySelector('.pharmacy-pincode').value.trim();
             const phone = item.querySelector('.pharmacy-phone').value.trim();
             return {
                 name: name || (withPlaceholders ? `Pharmacy ${idx + 1} Name` : ''),
                 address: address || (withPlaceholders ? 'Pharmacy Address / Landmark' : ''),
+                pincode: pincode || (withPlaceholders ? '400001' : ''),
                 phone,
             };
         });
@@ -1866,12 +1683,14 @@ document.addEventListener('click', (e) => {
         const docQual = document.getElementById('doctor_qualification').value.trim();
         const clinicName = document.getElementById('clinic_name').value.trim();
         const clinicContact = document.getElementById('clinic_contact').value.trim();
+        const docPincode = document.getElementById('doctor_pincode').value.trim();
 
         return {
             doctorName: docName || (withPlaceholders ? 'Dr. Doctor Name' : ''),
             doctorQualification: docQual || (withPlaceholders && !docName ? 'Qualification / Specialization' : ''),
             clinicName: clinicName || (withPlaceholders && !docName ? 'Clinic / Hospital Name' : ''),
             clinicContact: clinicContact || (withPlaceholders && !docName ? 'Clinic Address & Phone' : ''),
+            doctorPincode: docPincode || (withPlaceholders && !docName ? '400001' : ''),
             orgName: '',
             pharmacies: rawPharmacies,
         };
@@ -1886,17 +1705,24 @@ document.addEventListener('click', (e) => {
             if (val.length < 2) return 'Doctor Name must be at least 2 characters.';
             if (!/[a-zA-Z]/.test(val)) return 'Doctor Name must contain letters.';
         } else if (id === 'doctor_qualification') {
-            if (val && val.length < 2) return 'Qualification must be at least 2 characters.';
+            if (!val) return 'Qualification / Specialization is required.';
+            if (val.length < 2) return 'Qualification must be at least 2 characters.';
         } else if (id === 'clinic_name') {
             if (val && val.length < 2) return 'Clinic Name must be at least 2 characters.';
         } else if (id === 'clinic_contact') {
             if (val && val.length < 5) return 'Clinic Address & Phone must be at least 5 characters.';
+        } else if (id === 'doctor_pincode') {
+            if (!val) return 'Pincode is required.';
+            if (!/^[0-9]{6}$/.test(val)) return 'Enter a valid 6-digit pincode.';
         } else if (el.classList.contains('pharmacy-name')) {
             if (!val) return 'Pharmacy Name is required.';
             if (val.length < 2) return 'Pharmacy Name must be at least 2 characters.';
         } else if (el.classList.contains('pharmacy-address')) {
             if (!val) return 'Pharmacy Address / Landmark is required.';
             if (val.length < 5) return 'Pharmacy Address must be at least 5 characters.';
+        } else if (el.classList.contains('pharmacy-pincode')) {
+            if (!val) return 'Pincode is required.';
+            if (!/^[0-9]{6}$/.test(val)) return 'Enter a valid 6-digit pincode.';
         } else if (el.classList.contains('pharmacy-phone')) {
             if (val) {
                 const digitsOnly = val.replace(/\D/g, '');
@@ -1970,6 +1796,7 @@ document.addEventListener('click', (e) => {
                     doctorQualification: strictData.doctorQualification,
                     clinicName: strictData.clinicName,
                     clinicContact: strictData.clinicContact,
+                    doctorPincode: strictData.doctorPincode,
                     orgName: strictData.orgName,
                     pharmacies: strictData.pharmacies,
                     pharmacyName: strictData.pharmacies.map((p) => p.name).join(', ').slice(0, 255),
@@ -1996,6 +1823,12 @@ document.addEventListener('click', (e) => {
         e.preventDefault();
         hideBanner();
 
+        const pharmacyCount = pharmaciesContainer.querySelectorAll('.pharmacy-item').length;
+        if (pharmacyCount < MIN_PHARMACIES || pharmacyCount > MAX_PHARMACIES) {
+            showBanner(`Please add between ${MIN_PHARMACIES} and ${MAX_PHARMACIES} pharmacies.`, 'error');
+            return;
+        }
+
         if (!validateAllFields(true)) {
             showBanner('Please fix the highlighted fields before generating.', 'error');
             return;
@@ -2012,6 +1845,7 @@ document.addEventListener('click', (e) => {
                 doctorQualification: data.doctorQualification,
                 clinicName: data.clinicName,
                 clinicContact: data.clinicContact,
+                doctorPincode: data.doctorPincode,
                 orgName: data.orgName,
                 pharmacies: data.pharmacies,
                 pharmacyName: combinedPharmacyNames,
@@ -2064,10 +1898,10 @@ document.addEventListener('click', (e) => {
             delete el.dataset.touched;
             setFieldError(el, '');
         });
-        const extraItems = pharmaciesContainer.querySelectorAll('.pharmacy-item:not(:first-child)');
-        extraItems.forEach((el) => el.remove());
+        const allItems = Array.from(pharmaciesContainer.querySelectorAll('.pharmacy-item'));
+        allItems.slice(MIN_PHARMACIES).forEach((el) => el.remove());
         refreshPharmacyLabels();
-        lastGeneratedMeta = { doctorName: '', pharmacyName: '', primaryPharmacyName: '' };
+        lastGeneratedMeta = { doctorName: '', doctorQualification: '', doctorPincode: '', pharmacyName: '', primaryPharmacyName: '' };
         hideBanner();
         updateLivePreview();
     });
